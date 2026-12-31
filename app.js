@@ -9,31 +9,34 @@ var visibleCount = 20;
 
 function getAIImage(promptText, seed) {
   var num = usedPhotoIndex++;
-  var ethnicities = new Array("Korean", "Brazilian", "Italian", "Black Afro-descendant", "Latino", "Japanese", "European", "Arab");
-  var hairStyles = new Array("messy black hair", "blonde hair", "silver hair", "brown wavy hair", "short fade haircut", "long dark hair");
-  var eth = ethnicities[num % ethnicities.length];
-  var hair = hairStyles[(num * 3) % hairStyles.length];
+  var menIds = new Array(
+    "1506794778202-cad84cf45f1d", "1519085360753-af0119f7cbe7", "1500648767791-00dcc994a43e",
+    "1513956589380-bad6acb9b9d4", "1504257432389-52343af06ae3", "1539571696357-5a69c17a67c6",
+    "1521119989659-a83eee488004", "1534030347209-467a5b0ad3e6", "1492562080023-ab3db95bfbce",
+    "1522075469751-3a6694fb2f61", "1519345182560-3f2917c472ef", "1488161628813-04466f872be2",
+    "1501196354995-cbb51c65aaea", "1528892952291-009c663ce843", "1514222709107-a180c68d72b4"
+  );
+  var womenIds = new Array(
+    "1534528741775-53994a69daeb", "1524504388940-b1c1722653e1", "1531746020798-e6953c6e8e04",
+    "1529626455594-4ff0802cfb7e", "1488426862026-3ee34a7d66df", "1544005313-94ddf0286df2",
+    "1517841905240-472988babdf9", "1524502397800-2eeaad7c3fe5", "1502823403499-6ccfcf4fb453",
+    "1515886657613-9f3515b0c78f", "1529139574466-a303027c120b", "1513379733131-47fc74b45b1a"
+  );
+  var tacIds = new Array(
+    "1509198397868-475647b2a1e5", "1542296332-2e4473faf563", "1518709268805-4e9042af9f23"
+  );
 
-  var subject = "handsome masculine young man, sharp jawline, " + eth + ", " + hair + ", ";
-  if (promptText.indexOf("GL") !== -1) {
-    subject = "gorgeous young woman, " + eth + ", " + hair + ", glamorous makeup, ";
-  } else if (promptText.indexOf("BL") !== -1) {
-    subject = "two handsome masculine young men together, " + eth + ", " + hair + ", ";
+  var list = menIds;
+  if (promptText.indexOf("COD") !== -1) {
+    list = tacIds;
+  } else if (promptText.indexOf("GL") !== -1) {
+    list = womenIds;
   }
 
-  var style = "photorealistic candid portrait, 8k, DSLR, ";
-  if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
-    style += "dark gothic vampire romance, crimson shadows, moody dark lighting";
-  } else if (promptText.indexOf("COD") !== -1) {
-    style += "tactical military soldier wearing skull mask and headset, realistic action movie lighting";
-  } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
-    style += "kpop idol on stage, colorful neon pastel lighting, concert glow";
-  } else {
-    style += "luxury Italian tailored suit, modern penthouse, warm golden sunlight";
-  }
-
-  var host = ["image", "pollinations", "ai"].join(".");
-  return "https://" + host + "/prompt/" + encodeURIComponent(subject + style) + "?width=500&height=750&nologo=true&seed=" + (num * 131);
+  var chosen = list[num % list.length];
+  var p1 = "https:" + "//images.";
+  var p2 = "unsplash." + "com/photo-";
+  return p1 + p2 + chosen + "?auto=format&fit=crop&w=500&q=85";
 }
 var universes = [
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Idol", themeClass: "theme-idol", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble Oficial 🫧", titles: ["Bastidores da Fama", "Flagra no Estúdio B", "Turnê Mundial Proibida"], partners: [{ name: "Vesper ❤️", role: "Vocalista Principal" }, { name: "Haruto", role: "Dançarino Líder" }], opening: "O Star Shot acabou de soltar nossa foto juntos. Você quer que eu assuma nosso namoro agora?" },
