@@ -201,27 +201,53 @@
     var stories = [];
     var storyIdCounter = 1;
 
+        var ethnicities = [
+      "Korean", "Brazilian", "Italian", "Black Afro-descendant",
+      "Latina Hispanic", "Japanese", "Middle Eastern", "Scandinavian", "Mixed-race"
+    ];
+
+    function getAIImage(promptText, seed) {
+      var eth = ethnicities[seed % ethnicities.length];
+      var sceneStyle = "photorealistic candid photo real person 8k DSLR natural lighting";
+
+      if (promptText.indexOf("Máfia") !== -1) {
+        sceneStyle = "cinematic movie still luxury Italian suit dark moody lighting photorealistic 8k";
+      } else if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
+        sceneStyle = "dark fantasy live-action movie portrait gothic aesthetic dramatic lighting photorealistic 8k";
+      } else if (promptText.indexOf("COD") !== -1 || promptText.indexOf("Militar") !== -1 || promptText.indexOf("Guarda") !== -1) {
+        sceneStyle = "Call of Duty tactical operator soldier cinematic live-action movie still photorealistic 8k";
+      } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
+        sceneStyle = "authentic iPhone selfie aesthetic kpop star candid photography 8k";
+      }
+
+      var fullPrompt = encodeURIComponent(eth + " person, " + sceneStyle + ", " + promptText);
+            return "https://pollinations.ai" + fullPrompt + "?width=512&height=768&nologo=true&model=flux&seed=" + seed;
+    }
     function buildStoryObject(u, title, partner, secondPartner) {
-      var id = "story_" + (storyIdCounter++);
+      var seedNum = storyIdCounter++;
+      var id = "story_" + seedNum;
+      var coverImg = getAIImage(u.badge + " " + title + " " + partner.name, seedNum);
+      var widgetImg = getAIImage(u.category + " aesthetic character portrait " + partner.name, seedNum + 500);
       return {
         id: id, category: u.category, romanceType: u.romanceType, badge: u.badge, title: title,
         desc: "Com " + partner.name + " (" + partner.role + ").",
-        cover: u.cover, themeClass: u.themeClass, time: "21:20", date: "modo romance • interativo",
-        specialAppLabel: u.specialAppLabel, specialAppTitle: u.specialAppTitle, widgetPhoto: u.widget,
+        cover: coverImg, themeClass: u.themeClass, time: "21:20", date: "modo romance • interativo",
+        specialAppLabel: u.specialAppLabel, specialAppTitle: u.specialAppTitle, widgetPhoto: widgetImg,
         notifications: [{ app: "WhatsChat", target: "main", title: partner.name, text: u.opening, time: "Agora" }],
         chats: {
-          main: { name: partner.name, role: partner.role, avatar: u.cover, affinity: 65, messages: [{ sender: "received", text: u.opening }], options: [{ text: "Eu quero ficar com você ❤️", love: 15, reply: "Você não faz ideia do quanto eu esperei para ouvir isso." }, { text: "Isso é perigoso demais...", love: -5, reply: "Eu enfrento qualquer perigo se você estiver ao meu lado." }] },
-          second: { name: secondPartner.name, role: secondPartner.role, avatar: u.widget, affinity: 45, messages: [{ sender: "received", text: "Não confie totalmente em " + partner.name + "." }], options: [{ text: "O que você está propondo? 👀", love: 15, reply: "Encontre-me hoje à meia-noite." }] }
+          main: { name: partner.name, role: partner.role, avatar: coverImg, affinity: 65, messages: [{ sender: "received", text: u.opening }], options: [{ text: "Eu quero ficar com você ❤️", love: 15, reply: "Você não faz ideia do quanto eu esperei para ouvir isso." }, { text: "Isso é perigoso demais...", love: -5, reply: "Eu enfrento qualquer perigo se você estiver ao meu lado." }] },
+          second: { name: secondPartner.name, role: secondPartner.role, avatar: widgetImg, affinity: 45, messages: [{ sender: "received", text: "Não confie totalmente em " + partner.name + "." }], options: [{ text: "O que você está propondo? 👀", love: 15, reply: "Encontre-me hoje à meia-noite." }] }
         },
         specialChat: { messages: [{ sender: "received", text: "[" + u.specialAppLabel + "]: Canal aberto com " + partner.name + "." }], options: [{ text: "Declarar meu amor ❤️", love: 20, reply: "❤️ Vocês agora estão oficialmente juntos!" }] },
         xdms: [{ sender: "received", text: "Oi... podemos conversar em segredo aqui?" }],
         tweets: [{ id: 1, user: "Fofocas & Trending", handle: "@trend_buzz", text: "URGENTE: Clima intenso entre você e " + partner.name + " em " + title + "! 👀🔥", likes: 4200, retweets: 980, liked: false, retweeted: false, replies: ["@moonchild: Shippo muito ❤️"] }],
-        instaPosts: [{ id: 1, user: partner.name, photo: u.cover, likes: 19400, liked: false, caption: title + " 🖤✨", comments: ["Perfeitos demais!! ❤️"] }],
-        gallery: [{ label: "Memória 1", src: u.cover }],
+        instaPosts: [{ id: 1, user: partner.name, photo: coverImg, likes: 19400, liked: false, caption: title + " 🖤✨", comments: ["Perfeitos demais!! ❤️"] }],
+        gallery: [{ label: "Memória 1", src: coverImg }, { label: "Memória 2", src: widgetImg }],
         mail: "<strong>Mensagem Confidencial</strong><p>Assunto: " + title + "</p>",
         notes: "<strong>Segredo:</strong><p>Converse no WhatsChat e mande DMs no XTrends para subir o afeto.</p>"
       };
     }
+
 
     universes.forEach(function(u) {
       u.titles.forEach(function(t, i) {
