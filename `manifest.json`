@@ -1,0 +1,17 @@
+```json
+{
+  "name": "Lives Sim - Infinito",
+  "short_name": "Lives Sim",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c0b10",
+  "theme_color": "#0c0b10",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/capa_idol.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
