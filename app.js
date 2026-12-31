@@ -9,19 +9,23 @@ var usedPhotoIndex = 1;
 
 function getAIImage(promptText, seed) {
   var num = usedPhotoIndex++;
-  var style = "dark romance book cover aesthetic, moody dramatic lighting, photorealistic, 8k, ultra detailed, ";
-  
-  if (promptText.indexOf("COD") !== -1) {
-    style += "tactical military couple ghost mask dramatic shadows cinematic";
+  var style = "photorealistic aesthetic portrait, 8k, ultra detailed, ";
+
+  if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
+    style += "dark gothic vampire romance, crimson shadows, moody dramatic dark lighting, castle aesthetic";
+  } else if (promptText.indexOf("COD") !== -1) {
+    style += "tactical military operator ghost skull mask, realistic action movie lighting, outdoor daylight";
   } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
-    style += "handsome kpop idols dramatic purple neon stage lighting photorealistic";
-  } else if (promptText.indexOf("Vampiro") !== -1) {
-    style += "gothic vampire romance dark castle crimson moody lighting";
+    style += "handsome kpop idol smiling, bright colorful pastel studio lighting, concert stage glow, aesthetic selfie";
   } else if (promptText.indexOf("GL") !== -1) {
-    style += "two gorgeous women dark glamour luxury aesthetic dramatic lighting";
+    style += "two gorgeous young women, soft golden hour sunlight, glamorous fashion editorial, warm aesthetic";
   } else {
-    style += "handsome mafia billionaire and woman luxury suit dark moody lighting";
+    style += "handsome billionaire in luxury Italian suit, modern penthouse city view, warm golden lighting";
   }
+
+  var host = ["image", "pollinations", "ai"].join(".");
+  return "https://" + host + "/prompt/" + encodeURIComponent(style) + "?width=500&height=750&nologo=true&seed=" + (num * 97);
+}
 
   var host = ["image", "pollinations", "ai"].join(".");
   return "https://" + host + "/prompt/" + encodeURIComponent(style) + "?width=500&height=750&nologo=true&seed=" + (num * 77);
