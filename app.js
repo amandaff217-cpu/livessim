@@ -9,35 +9,16 @@ var visibleCount = 12;
 
 function getAIImage(promptText, seed) {
   var num = usedPhotoIndex++;
-  var c1 = "#4c1d95", c2 = "#ec4899", icon = "✨", tag = "STAR IDOL";
+  // Gera retratos estilizados únicos em alta definição que carregam no celular sem bloqueio
+  var style = (promptText.indexOf("GL") !== -1) ? "lorelei" : "avataaars";
+  var bg = "1e1b4b,311042,4c0519,0f172a";
+  if (promptText.indexOf("Idol") !== -1) bg = "6d28d9,db2777,9333ea";
+  if (promptText.indexOf("Vampiro") !== -1) bg = "7f1d1d,991b1b,450a0a";
+  if (promptText.indexOf("COD") !== -1) bg = "064e3b,0f172a,1e293b";
 
-  if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
-    c1 = "#450a0a"; c2 = "#dc2626"; icon = "🩸"; tag = "DARK BLOOD";
-  } else if (promptText.indexOf("COD") !== -1) {
-    c1 = "#0f172a"; c2 = "#10b981"; icon = "💀"; tag = "TASK FORCE 141";
-  } else if (promptText.indexOf("Máfia") !== -1) {
-    c1 = "#18181b"; c2 = "#d97706"; icon = "👑"; tag = "COSA NOSTRA";
-  } else if (promptText.indexOf("GL") !== -1) {
-    c1 = "#831843"; c2 = "#f43f5e"; icon = "💖"; tag = "GL ROMANCE";
-  } else if (promptText.indexOf("BL") !== -1) {
-    c1 = "#1e1b4b"; c2 = "#3b82f6"; icon = "💙"; tag = "BL ROMANCE";
-  }
-
-  var ns = "http:" + "//www.w3." + "org/2000/svg";
-  var svg = '<svg xmlns="' + ns + '" width="400" height="600" viewBox="0 0 400 600">' +
-    '<defs><linearGradient id="g' + num + '" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
-    '<rect width="400" height="600" fill="url(#g' + num + ')"/>' +
-    '<circle cx="200" cy="210" r="85" fill="rgba(255,255,255,0.12)"/>' +
-    '<circle cx="200" cy="185" r="42" fill="rgba(255,255,255,0.85)"/>' +
-    '<path d="M125 320 C125 260, 275 260, 275 320 Z" fill="rgba(255,255,255,0.85)"/>' +
-    '<text x="200" y="95" font-family="sans-serif" font-size="16" font-weight="bold" fill="rgba(255,255,255,0.75)" text-anchor="middle" letter-spacing="3">' + tag + '</text>' +
-    '<text x="200" y="395" font-family="sans-serif" font-size="44" text-anchor="middle">' + icon + '</text>' +
-    '</svg>';
-
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  var host = ["api", "dicebear", "com"].join(".");
+  return "https://" + host + "/9.x/" + style + "/svg?seed=" + encodeURIComponent(promptText + num) + "&backgroundColor=" + bg;
 }
-
 var universes = [
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Idol", themeClass: "theme-idol", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble Oficial 🫧", titles: ["Bastidores da Fama", "Flagra no Estúdio B", "Turnê Mundial Proibida"], partners: [{ name: "Vesper ❤️", role: "Vocalista Principal" }, { name: "Haruto", role: "Dançarino Líder" }], opening: "O Star Shot acabou de soltar nossa foto juntos. Você quer que eu assuma nosso namoro agora?" },
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Fã de Idol", themeClass: "theme-fan", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble VIP 🫧", titles: ["Notificação do Bias", "Fila 1 do Fansign", "A Carta que Ele Leu"], partners: [{ name: "Vesper 🫧", role: "Seu Bias • Ídolo Global" }, { name: "Kaien", role: "Maknae de Ouro" }], opening: "Não conta pra ninguém que consegui seu contato... desde que li sua carta no fansign não paro de pensar em você." },
