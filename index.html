@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lives Sim - BL, GL & Hétero</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0c0b10" />
+</head>
+<body>
+  <div id="phone-container" class="theme-idol">
+    <div class="status-bar">
+      <span id="status-time">21:20</span>
+      <span id="status-network">5G • 100%</span>
+    </div>
+
+    <!-- 0. HUB DE HISTÓRIAS ILIMITADAS -->
+    <section id="screen-hub" class="screen active">
+      <div class="hub-header">
+        <div class="hub-title-row">
+          <h1>Lives <span class="tag-novo">∞ ILIMITADO</span></h1>
+          <span class="user-badge">Modo Privado</span>
+        </div>
+
+        <div class="hub-actions-row">
+          <button class="btn-infinite" onclick="generateInfiniteStory()">🎲 Gerar História Nova</button>
+          <button class="btn-create" onclick="openCreatorModal()">+ Criar Minha</button>
+        </div>
+
+        <input type="text" id="hub-search" class="hub-search" placeholder="🔍 Buscar Hétero, BL, GL, idol, vampiro, máfia..." oninput="searchStories(this.value)" />
+
+        <div class="filter-pills">
+          <button class="pill active" onclick="filterStories('all', this)">Todas</button>
+          <button class="pill" onclick="filterStories('hetero', this)">Hétero ❤️</button>
+          <button class="pill" onclick="filterStories('bl', this)">BL 💙</button>
+          <button class="pill" onclick="filterStories('gl', this)">GL 💖</button>
+          <button class="pill" onclick="filterStories('idol', this)">Idol & Fã</button>
+          <button class="pill" onclick="filterStories('mafia', this)">Máfia</button>
+          <button class="pill" onclick="filterStories('sobrenatural', this)">Vampiro & Demônio</button>
+        </div>
+      </div>
+
+      <div id="stories-grid" class="stories-grid"></div>
+    </section>
+
+    <!-- MODAL: CRIAR HISTÓRIA PRÓPRIA -->
+    <div id="creator-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3>Criar Nova História ✨</h3>
+        <input type="text" id="custom-title" placeholder="Título (ex: Nosso Segredo no Palco)" />
+        <select id="custom-romance-type">
+          <option value="hetero">Romance Hétero ❤️</option>
+          <option value="bl">Romance BL 💙</option>
+          <option value="gl">Romance GL 💖</option>
+        </select>
+        <input type="text" id="custom-partner" placeholder="Nome do Interesse Romântico (ex: Vesper ou Sora)" />
+        <input type="text" id="custom-role" placeholder="Papel/Profissão (ex: Idol, Vampira, Chefão)" />
+        <select id="custom-theme">
+          <option value="theme-idol">Celular Pastel Pop (Idol)</option>
+          <option value="theme-fan">Celular Roxo Neon (Fã)</option>
+          <option value="theme-mafia">Celular Luxo Dourado (Máfia)</option>
+          <option value="theme-sobrenatural">Celular Gótico Sangue (Vampiro/Demônio)</option>
+          <option value="theme-romance">Celular Rosé (Romance)</option>
+          <option value="theme-fantasia">Celular Esmeralda (Realeza/Sci-Fi)</option>
+        </select>
+        <textarea id="custom-msg" rows="3" placeholder="Primeira mensagem que envia para você..."></textarea>
+        <div class="modal-btns">
+          <button class="btn-cancel" onclick="closeCreatorModal()">Cancelar</button>
+          <button class="btn-save" onclick="saveCustomStory()">Criar & Jogar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. TELA DE BLOQUEIO -->
+    <section id="screen-lock" class="screen">
+      <div class="lock-header">
+        <p id="lock-date" class="lock-date">quinta-feira, 31 de dezembro</p>
+        <h1 id="lock-clock" class="lock-clock">21:20</h1>
+        <span id="lock-subtitle" class="lock-subtitle">Modo Privado</span>
+      </div>
+      <div id="lock-notifications" class="notifications-list"></div>
+      <button class="unlock-btn" onclick="goHome()">Deslize ou toque para desbloquear</button>
+    </section>
+
+    <!-- 2. TELA INICIAL (HOME DO CELULAR) -->
+    <section id="screen-home" class="screen">
+      <div class="home-top-controls">
+        <button class="exit-story-btn" onclick="exitToHub()">‹ Sair</button>
+        <button class="relationship-btn" onclick="openApp('relacionamentos')">
+          <span id="home-status-rel">❤️ Afeto: 60%</span>
+        </button>
+      </div>
+
+      <div class="widgets-row">
+        <div class="widget photo-widget" onclick="openApp('fotos')">
+          <img id="home-widget-photo" src="" alt="Fotos" />
+          <span>Fotos</span>
+        </div>
+        <div class="widget clock-widget" onclick="openApp('relacionamentos')">
+          <div class="analog-face">
+            <div class="hand hour"></div>
+            <div class="hand minute"></div>
+            <div class="hand second"></div>
+            <div class="center-dot"></div>
+          </div>
+          <span>Relógio</span>
+        </div>
+      </div>
+
+      <div class="apps-grid">
+        <div class="app-icon" onclick="openApp('whatschat')">
+          <div class="icon-box app-1">💬<span class="badge">3</span></div>
+          <span>WhatsChat</span>
+        </div>
+        <div class="app-icon" onclick="openApp('special')">
+          <div class="icon-box app-2">🫧<span class="dot-notif"></span></div>
+          <span id="name-app-2">StarBubble</span>
+        </div>
+        <div class="app-icon" onclick="openApp('xtrends')">
+          <div class="icon-box app-3">𝕏</div>
+          <span>XTrends</span>
+        </div>
+        <div class="app-icon" onclick="openApp('instasnap')">
+          <div class="icon-box app-4">📸</div>
+          <span>Instasnap</span>
+        </div>
+        <div class="app-icon" onclick="openApp('relacionamentos')">
+          <div class="icon-box app-5">💘</div>
+          <span>Romance</span>
+        </div>
+        <div class="app-icon" onclick="openApp('mail')">
+          <div class="icon-box app-6">✉️</div>
+          <span>Mail</span>
+        </div>
+        <div class="app-icon" onclick="openApp('notas')">
+          <div class="icon-box app-7">📝</div>
+          <span>Segredos</span>
+        </div>
+        <div class="app-icon" onclick="openApp('fotos')">
+          <div class="icon-box app-8">🖼️</div>
+          <span>Galeria</span>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="dock-btn" onclick="openApp('whatschat')">📞</button>
+        <button class="dock-btn" onclick="openApp('special')">💬</button>
+        <button class="dock-btn" onclick="openApp('relacionamentos')">❤️</button>
+        <button class="dock-btn" onclick="openApp('xtrends')">🌐</button>
+      </div>
+    </section>
+
+    <!-- 3. APP: WHATSCHAT -->
+    <section id="app-whatschat" class="screen app-view dark-theme">
+      <header class="app-header">
+        <button onclick="goBack()">← Voltar</button>
+        <h2 id="chat-title">WhatsChat</h2>
+        <span class="affinity-badge" id="chat-affinity">❤️ 60%</span>
+      </header>
+      <div id="chat-list" class="app-content"></div>
+      <div id="chat-room" class="hidden">
+        <div id="messages-box" class="messages-container"></div>
+        <div id="quick-replies" class="quick-replies"></div>
+        <div class="chat-input-bar">
+          <input type="text" id="user-msg-input" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter') sendUserMessage()" />
+          <button onclick="sendUserMessage()">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. APP ESPECIAL DA HISTÓRIA -->
+    <section id="app-special" class="screen app-view special-theme">
+      <header class="app-header">
+        <button onclick="goHome()">← Início</button>
+        <h2 id="special-app-title">StarBubble</h2>
+        <span class="affinity-badge">VIP</span>
+      </header>
+      <div id="bubble-messages" class="messages-container"></div>
+      <div id="bubble-replies" class="quick-replies"></div>
+      <div class="chat-input-bar">
+        <input type="text" id="bubble-input" placeholder="Responder..." onkeydown="if(event.key==='Enter') sendBubbleMessage()" />
+        <button onclick="sendBubbleMessage()">Enviar</button>
+      </div>
+    </section>
+
+    <!-- 5. APP: XTRENDS 100% INTERATIVO -->
+    <section id="app-xtrends" class="screen app-view light-theme">
+      <header class="app-header">
+        <button onclick="goHome()">← Início</button>
+        <h2>𝕏 Trends</h2>
+        <button class="tab-switch-btn" id="x-dm-toggle" onclick="toggleXTab()">✉️ DMs</button>
+      </header>
+
+      <div id="x-timeline-view" class="app-content feed-scroll">
+        <div class="compose-tweet-box">
+          <textarea id="new-tweet-text" rows="2" placeholder="O que está acontecendo? Poste algo..."></textarea>
+          <div class="compose-actions">
+            <small>@voce_oficial</small>
+            <button class="btn-tweet" onclick="postNewTweet()">Tweetar</button>
+          </div>
+        </div>
+        <div id="xtrends-feed"></div>
+      </div>
+
+      <div id="x-dm-view" class="hidden" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="dm-banner">Mensagens Diretas Privadas (𝕏 DM)</div>
+        <div id="x-dm-messages" class="messages-container" style="background:#f8fafc;"></div>
+        <div class="chat-input-bar" style="background:#e2e8f0;">
+          <input type="text" id="x-dm-input" style="background:#fff; color:#111;" placeholder="Mandar DM privada..." onkeydown="if(event.key==='Enter') sendXDM()" />
+          <button onclick="sendXDM()">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. APP: INSTASNAP 100% INTERATIVO -->
+    <section id="app-instasnap" class="screen app-view light-theme">
+      <header class="app-header">
+        <button onclick="goHome()">← Início</button>
+        <h2 style="font-family: cursive;">Instasnap</h2>
++ Postar
+
+
+Nova Publicação 📸
+
+
+
+Cancelar
+Publicar
+
+
+← Início
+Relacionamentos
+💘
+
+← Início
+Biblioteca
+• Foto
+← VoltarMail
+← VoltarSegredos
+☰
+▢
+‹
+
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
