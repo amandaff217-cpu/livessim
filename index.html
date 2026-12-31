@@ -105,29 +105,118 @@
         <button class="dock-btn" onclick="openApp('xtrends')">🌐</button>
       </div>
     </section>
-    <section id="app-whatschat" class="screen app-view dark-theme">
-      <header class="app-header"><button onclick="goBack()">← Voltar</button><h2 id="chat-title">WhatsChat</h2><span class="affinity-badge" id="chat-affinity">❤️ 65%</span></header>
-      <div id="chat-list" class="app-content"></div>
+       <!-- WHATSAPP CLONE -->
+    <section id="app-whatschat" class="screen app-view wa-theme">
+      <header class="wa-header">
+        <div class="wa-top-row">
+          <button class="wa-back" onclick="goBack()">‹</button>
+          <h2 id="chat-title">WhatsApp</h2>
+          <div class="wa-icons"><span>📷</span><span>⋮</span></div>
+        </div>
+        <div id="wa-search-bar" class="wa-search"><input type="text" placeholder="🔍 Pesquisar..." /></div>
+        <div id="wa-pills" class="wa-pills">
+          <span class="wa-pill active">Todas</span>
+          <span class="wa-pill">Não lidas 2</span>
+          <span class="wa-pill">Favoritos</span>
+          <span class="wa-pill">Grupos</span>
+        </div>
+      </header>
+      <div id="chat-list" class="app-content wa-list"></div>
+      <div id="wa-calls-view" class="app-content hidden" style="display:flex; align-items:center; justify-content:center; color:#8696a0;">Nenhuma ligação recente</div>
       <div id="chat-room" class="hidden">
-        <div id="messages-box" class="messages-container"></div>
+        <div id="messages-box" class="messages-container wa-bg"></div>
         <div id="quick-replies" class="quick-replies"></div>
-        <div class="chat-input-bar"><input type="text" id="user-msg-input" placeholder="Digite sua mensagem..." /><button onclick="sendUserMessage()">Enviar</button></div>
+        <div class="chat-input-bar wa-input"><input type="text" id="user-msg-input" placeholder="Mensagem" /><button onclick="sendUserMessage()">➤</button></div>
       </div>
+      <nav id="wa-bottom-tabs" class="sub-tabs dark-tabs">
+        <button class="active" onclick="switchWATab('chats', this)">💬<small>Conversas</small></button>
+        <button onclick="switchWATab('updates', this)">⭕<small>Atualizações</small></button>
+        <button onclick="switchWATab('communities', this)">👥<small>Comunidades</small></button>
+        <button onclick="switchWATab('calls', this)">📞<small>Chamadas</small></button>
+      </nav>
     </section>
+    <!-- STARBUBBLE CLONE -->
+    <section id="app-special" class="screen app-view sb-theme">
+      <header class="sb-header">
+        <button class="sb-back" onclick="goHome()">‹</button>
+        <h2 id="special-app-title">StarBubble ♡</h2>
+        <span class="sb-online">Online</span>
+      </header>
 
-    <section id="app-special" class="screen app-view special-theme">
-      <header class="app-header"><button onclick="goHome()">← Início</button><h2 id="special-app-title">StarBubble</h2><span class="affinity-badge">VIP</span></header>
-      <div id="bubble-messages" class="messages-container"></div>
-      <div id="bubble-replies" class="quick-replies"></div>
-      <div class="chat-input-bar"><input type="text" id="bubble-input" placeholder="Responder..." /><button onclick="sendBubbleMessage()">Enviar</button></div>
+      <div id="sb-view-home" class="app-content sb-home">
+        <div class="sb-banner-wrap">
+          <img id="sb-cover-img" src="" class="sb-cover" />
+          <img id="sb-avatar-img" src="" class="sb-avatar" />
+        </div>
+        <div class="sb-artist-info">
+          <h3 id="sb-artist-name">Artist <span class="verified">✔</span></h3>
+          <small id="sb-artist-sub">Artista oficial</small>
+        </div>
+        <div class="sb-stats-card">
+          <small>👤 Subscribers</small>
+          <div class="sb-stats-row">
+            <strong id="sb-subs-count">28.511</strong>
+            <span class="sb-today">+1.891 today</span>
+          </div>
+        </div>
+        <div class="sb-mood-pill">💬 The room feels warm</div>
+        <div class="sb-question-preview" onclick="switchSBTab('chatroom')">
+          <span class="sb-tag">Fan question</span>
+          <p id="sb-preview-q">Rolou algo engraçado esses dias... ›</p>
+        </div>
+        <button class="sb-cta-btn" onclick="switchSBTab('chatroom')">➤ Send a Bubble ♡</button>
+      </div>
+
+      <div id="sb-view-chatroom" class="hidden sb-chatroom">
+        <div id="bubble-messages" class="messages-container sb-chat-bg"></div>
+        <div id="sb-fan-question-box" class="sb-fan-box">
+          <div class="sb-fan-top"><span class="sb-tag">Fan question</span><button onclick="document.getElementById('sb-fan-question-box').classList.add('hidden')">Hide</button></div>
+          <p id="sb-fan-q-text"><strong>Bianca:</strong> Conta um segredo pra gente! ☕</p>
+          <div class="sb-fan-btns">
+            <button class="btn-ignore" onclick="document.getElementById('sb-fan-question-box').classList.add('hidden')">Ignore</button>
+            <button class="btn-answer" onclick="answerFanQuestion()">Answer</button>
+          </div>
+        </div>
+        <div id="bubble-replies" class="quick-replies"></div>
+        <div class="chat-input-bar sb-input"><input type="text" id="bubble-input" placeholder="Send a Bubble..." /><button onclick="sendBubbleMessage()">➤</button></div>
+      </div>
+
+      <div id="sb-view-me" class="app-content hidden sb-me">
+        <div class="sb-banner-wrap">
+          <img id="sb-me-cover" src="" class="sb-cover" />
+          <img id="sb-me-avatar" src="" class="sb-avatar" />
+        </div>
+        <h3 id="sb-me-name" style="margin: 38px 16px 12px;">Você</h3>
+        <div class="sb-me-list">
+          <div class="sb-me-item" onclick="editStageName()"><span>Stage name</span><strong id="sb-stage-val">Você ›</strong></div>
+          <label class="sb-me-item"><span>Avatar</span><span>Alterar Foto ›<input type="file" accept="image/*" hidden onchange="changeSBPhoto(event, 'avatar')" /></span></label>
+          <label class="sb-me-item"><span>Cover</span><span>Alterar Capa ›<input type="file" accept="image/*" hidden onchange="changeSBPhoto(event, 'cover')" /></span></label>
+        </div>
+      </div>
+
+      <nav class="sub-tabs light-tabs">
+        <button id="sb-tab-home" class="active" onclick="switchSBTab('home')">🏠<small>Home</small></button>
+        <button id="sb-tab-chatroom" onclick="switchSBTab('chatroom')">💬<small>Chatroom</small></button>
+        <button id="sb-tab-me" onclick="switchSBTab('me')">👤<small>Me</small></button>
+      </nav>
     </section>
-
+    <!-- X (TWITTER) CLONE -->
     <section id="app-xtrends" class="screen app-view light-theme">
-      <header class="app-header"><button onclick="goHome()">← Início</button><h2>𝕏 Trends</h2><button class="tab-switch-btn" id="x-dm-toggle" onclick="toggleXTab()">✉️ DMs</button></header>
+      <header class="x-header">
+        <div class="x-top-bar">
+          <button onclick="goHome()">‹</button>
+          <h2 id="x-header-title">𝕏</h2>
+          <button class="tab-switch-btn" id="x-dm-toggle" onclick="toggleXTab()">✉️ DMs</button>
+        </div>
+        <div id="x-sub-tabs" class="x-sub-tabs">
+          <button id="x-tab-foryou" class="active" onclick="switchXSub('foryou')">Para você</button>
+          <button id="x-tab-mentions" onclick="switchXSub('mentions')">@ Mentions</button>
+        </div>
+      </header>
       <div id="x-timeline-view" class="app-content feed-scroll">
-        <div class="compose-tweet-box">
-          <textarea id="new-tweet-text" rows="2" placeholder="O que está acontecendo? Poste algo..."></textarea>
-          <div class="compose-actions"><small>@voce_oficial</small><button class="btn-tweet" onclick="postNewTweet()">Tweetar</button></div>
+        <div id="x-compose-area" class="compose-tweet-box">
+          <textarea id="new-tweet-text" rows="2" placeholder="Postar algo novo..."></textarea>
+          <div class="compose-actions"><small>@voce_oficial</small><button class="btn-tweet" onclick="postNewTweet()">Postar</button></div>
         </div>
         <div id="xtrends-feed"></div>
       </div>
@@ -136,6 +225,12 @@
         <div id="x-dm-messages" class="messages-container" style="background:#f8fafc;"></div>
         <div class="chat-input-bar" style="background:#e2e8f0;"><input type="text" id="x-dm-input" style="background:#fff; color:#111;" placeholder="Mandar DM privada..." /><button onclick="sendXDM()">Enviar</button></div>
       </div>
+      <nav class="sub-tabs light-tabs">
+        <button class="active" onclick="switchXSub('foryou')">🏠</button>
+        <button onclick="switchXSub('foryou')">🔍</button>
+        <button onclick="switchXSub('mentions')">🔔</button>
+        <button onclick="toggleXTab()">✉️</button>
+      </nav>
     </section>
 
     <section id="app-instasnap" class="screen app-view light-theme">
