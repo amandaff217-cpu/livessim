@@ -9,23 +9,32 @@ var visibleCount = 12;
 
 function getAIImage(promptText, seed) {
   var num = usedPhotoIndex++;
-  var style = "semi-realistic manhwa webtoon art style, gorgeous aesthetic characters, soft dramatic lighting, digital painting, ";
+  var c1 = "#4c1d95", c2 = "#ec4899", icon = "✨", tag = "STAR IDOL";
 
   if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
-    style += "dark gothic vampire romance couple, handsome pale man red eyes, crimson moonlight";
+    c1 = "#450a0a"; c2 = "#dc2626"; icon = "🩸"; tag = "DARK BLOOD";
   } else if (promptText.indexOf("COD") !== -1) {
-    style += "handsome tactical soldier wearing skull ghost mask, dark military gear, cinematic action";
-  } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
-    style += "two gorgeous Korean kpop idols, Jeon Jungkook Kim Taehyung aesthetic, purple studio lighting";
+    c1 = "#0f172a"; c2 = "#10b981"; icon = "💀"; tag = "TASK FORCE 141";
+  } else if (promptText.indexOf("Máfia") !== -1) {
+    c1 = "#18181b"; c2 = "#d97706"; icon = "👑"; tag = "COSA NOSTRA";
   } else if (promptText.indexOf("GL") !== -1) {
-    style += "two gorgeous glamorous women together, romantic luxury aesthetic, soft golden lighting";
-  } else {
-    style += "handsome dark-haired mafia billionaire man embracing beautiful woman, luxury suit, dark romance novel cover";
+    c1 = "#831843"; c2 = "#f43f5e"; icon = "💖"; tag = "GL ROMANCE";
+  } else if (promptText.indexOf("BL") !== -1) {
+    c1 = "#1e1b4b"; c2 = "#3b82f6"; icon = "💙"; tag = "BL ROMANCE";
   }
 
-  var p1 = "https:" + "//image.";
-  var p2 = "pollinations." + "ai/prompt/";
-  return p1 + p2 + encodeURIComponent(style) + "?width=400&height=600&nologo=true&seed=" + (num * 53);
+  var svg = '<svg xmlns="http://w3.org" width="400" height="600" viewBox="0 0 400 600">' +
+    '<defs><linearGradient id="g' + num + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
+    '<rect width="400" height="600" fill="url(#g' + num + ')"/>' +
+    '<circle cx="200" cy="210" r="85" fill="rgba(255,255,255,0.12)"/>' +
+    '<circle cx="200" cy="185" r="42" fill="rgba(255,255,255,0.85)"/>' +
+    '<path d="M125 320 C125 260, 275 260, 275 320 Z" fill="rgba(255,255,255,0.85)"/>' +
+    '<text x="200" y="95" font-family="sans-serif" font-size="16" font-weight="bold" fill="rgba(255,255,255,0.75)" text-anchor="middle" letter-spacing="3">' + tag + '</text>' +
+    '<text x="200" y="395" font-family="sans-serif" font-size="44" text-anchor="middle">' + icon + '</text>' +
+    '</svg>';
+
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
   var chosen = list[num % list.length];
   var p1 = "https:" + "//images.";
@@ -125,18 +134,11 @@ function renderHub() {
     return matchCat && matchText;
   });
 
-  var fbHost = ["api", "dicebear", "com"].join(".");
   var slice = filtered.slice(0, visibleCount);
-  slice.forEach(function(s, idx) {
+  slice.forEach(function(s) {
     var card = document.createElement('div');
     card.className = 'story-card';
-    var fbUrl = "https://" + fbHost + "/9.x/lorelei/svg?seed=" + encodeURIComponent(s.title + idx) + "&backgroundColor=1e1b4b,311042,4c0519";
-    card.innerHTML = '<img src="' + s.cover + '" style="background:#1c1926" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
-    var imgEl = card.querySelector('img');
-    imgEl.onerror = function() {
-      this.onerror = null;
-      this.src = fbUrl;
-    };
+    card.innerHTML = '<img src="' + s.cover + '" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
     card.onclick = function() { startStory(s.id); };
     grid.appendChild(card);
   });
