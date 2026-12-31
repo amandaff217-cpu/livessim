@@ -34,6 +34,7 @@
           <button class="pill" onclick="filterStories('idol', this)">Idol & Fã</button>
           <button class="pill" onclick="filterStories('mafia', this)">Máfia</button>
           <button class="pill" onclick="filterStories('sobrenatural', this)">Vampiro & Demônio</button>
+          <button class="pill" onclick="filterStories('cod', this)">COD 💀</button>
         </div>
       </div>
       <div id="stories-grid" class="stories-grid"></div>
@@ -49,11 +50,11 @@
           <option value="gl">Romance GL 💖</option>
         </select>
         <input type="text" id="custom-partner" placeholder="Nome do Interesse Romântico" />
-        <input type="text" id="custom-role" placeholder="Papel/Profissão (ex: Idol, Vampiro, Chefe)" />
+        <input type="text" id="custom-role" placeholder="Papel/Profissão (ex: Idol, Vampiro, Tenente)" />
         <select id="custom-theme">
           <option value="theme-idol">Celular Pastel Pop (Idol)</option>
           <option value="theme-fan">Celular Roxo Neon (Fã)</option>
-          <option value="theme-mafia">Celular Luxo Dourado (Máfia)</option>
+          <option value="theme-mafia">Celular Luxo Dourado (Máfia / COD)</option>
           <option value="theme-sobrenatural">Celular Gótico Sangue (Vampiro/Demônio)</option>
           <option value="theme-romance">Celular Rosé (Romance)</option>
         </select>
@@ -64,6 +65,7 @@
         </div>
       </div>
     </div>
+
     <section id="screen-lock" class="screen">
       <div class="lock-header">
         <p id="lock-date" class="lock-date">quinta-feira, 31 de dezembro</p>
@@ -103,7 +105,6 @@
         <button class="dock-btn" onclick="openApp('xtrends')">🌐</button>
       </div>
     </section>
-
     <section id="app-whatschat" class="screen app-view dark-theme">
       <header class="app-header"><button onclick="goBack()">← Voltar</button><h2 id="chat-title">WhatsChat</h2><span class="affinity-badge" id="chat-affinity">❤️ 65%</span></header>
       <div id="chat-list" class="app-content"></div>
@@ -120,6 +121,7 @@
       <div id="bubble-replies" class="quick-replies"></div>
       <div class="chat-input-bar"><input type="text" id="bubble-input" placeholder="Responder..." /><button onclick="sendBubbleMessage()">Enviar</button></div>
     </section>
+
     <section id="app-xtrends" class="screen app-view light-theme">
       <header class="app-header"><button onclick="goHome()">← Início</button><h2>𝕏 Trends</h2><button class="tab-switch-btn" id="x-dm-toggle" onclick="toggleXTab()">✉️ DMs</button></header>
       <div id="x-timeline-view" class="app-content feed-scroll">
@@ -177,307 +179,6 @@
       <button onclick="goBack()">‹</button>
     </nav>
   </div>
-  <script>
-    window.onerror = function(msg, url, line) { alert("Erro na linha " + line + ": " + msg); };
-
-    var currentStoryId = null;
-    var currentScreen = 'screen-hub';
-    var activeContact = null;
-    var currentFilter = 'all';
-    var currentSearch = '';
-    var isXDMOpen = false;
-
-    var universes = [
-      { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Idol", themeClass: "theme-idol", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble Oficial 🫧", cover: "assets/capa_idol.jpg", widget: "assets/selfie_idol.jpg", titles: ["Bastidores da Fama", "Flagra no Estúdio B", "Turnê Mundial Proibida", "O Colar da Lua"], partners: [{ name: "Vesper ❤️", role: "Vocalista Principal" }, { name: "Haruto", role: "Dançarino Líder" }], opening: "O Star Shot acabou de soltar nossa foto juntos. Você quer que eu assuma nosso namoro agora?" },
-      { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Fã de Idol", themeClass: "theme-fan", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble VIP 🫧", cover: "assets/capa_fa.jpg", widget: "assets/vesper_show.jpg", titles: ["Notificação do Bias", "Fila 1 do Fansign", "A Carta que Ele Leu", "Encontro em Hongdae"], partners: [{ name: "Vesper 🫧", role: "Seu Bias • Ídolo Global" }, { name: "Kaien", role: "Maknae de Ouro" }], opening: "Não conta pra ninguém que consegui seu contato... desde que li sua carta no fansign não paro de pensar em você." },
-      { category: "mafia", romanceType: "hetero", badge: "Hétero ❤️ • Máfia", themeClass: "theme-mafia", specialAppLabel: "BlackLine", specialAppTitle: "BlackLine Criptografado 🔒", cover: "assets/capa_mafia.jpg", widget: "assets/capa_mafia.jpg", titles: ["A Obsessão do Chefão", "Rainha da Cosa Nostra", "Noites em Milão", "O Pacto da Máfia"], partners: [{ name: "Lorenzo Moretti", role: "Don da Família Moretti" }, { name: "Dante Valenti", role: "Subchefe" }], opening: "Pra te ter, eu não recuo de nada. O pior: eu chamo isso de amor. Entre no carro agora." },
-      { category: "sobrenatural", romanceType: "hetero", badge: "Hétero ❤️ • Vampiro & Demônio", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Noturno 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["Entre Sangue e Chamas", "Mordida da Meia-Noite", "Lua de Sangue", "Beijo Imortal"], partners: [{ name: "Damian Nocturne 🩸", role: "Vampiro Original" }, { name: "Azazel 🔥", role: "Príncipe Demônio" }], opening: "O cheiro do seu sangue atraiu todo o submundo esta noite. Deixe eu proteger você antes da meia-noite." },
-      { category: "idol", romanceType: "bl", badge: "BL 💙 • Idol & Fã", themeClass: "theme-fan", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble BL 💙", cover: "assets/capa_idol.jpg", widget: "assets/vesper_show.jpg", titles: ["Dois Idols, Um Segredo (BL)", "Dueto Proibido no Palco (BL)", "O Vocalista e o Fã Nº 1 (BL)", "Dormitório Secreto em Seul (BL)"], partners: [{ name: "Min-jae 💙", role: "Líder do Grupo" }, { name: "Taehyun 💙", role: "Vocalista" }], opening: "Quando as câmeras desligam, você é o único que eu quero por perto. Não quero mais esconder o que temos." },
-      { category: "mafia", romanceType: "bl", badge: "BL 💙 • Máfia", themeClass: "theme-mafia", specialAppLabel: "BlackLine", specialAppTitle: "BlackLine Privado 🔒", cover: "assets/capa_mafia.jpg", widget: "assets/capa_mafia.jpg", titles: ["O Don e seu Guarda-Costas (BL)", "Herdeiros Rivais (BL)", "Lealdade e Desejo em Roma (BL)"], partners: [{ name: "Alessandro Conti 💙", role: "Chefe da Família" }, { name: "Viktor Volkov 💙", role: "Líder da Bratva" }], opening: "Eu comando a cidade inteira, mas bastou um olhar seu para me deixar sem defesa. Fique comigo esta noite." },
-      { category: "sobrenatural", romanceType: "bl", badge: "BL 💙 • Vampiro & Demônio", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Sombrio 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["O Vampiro e o Caçador (BL)", "Pacto com o Príncipe Demônio (BL)", "Eternidade Sob a Lua (BL)"], partners: [{ name: "Lucien Vlad 🩸", role: "Lorde dos Vampiros" }, { name: "Malakor 🔥", role: "Demônio das Sombras" }], opening: "Eu atravessei séculos na escuridão até encontrar você. Não tente fugir do nosso destino agora." },
-      { category: "idol", romanceType: "gl", badge: "GL 💖 • Idol & Fã", themeClass: "theme-romance", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble GL 💖", cover: "assets/selfie_idol.jpg", widget: "assets/selfie_idol.jpg", titles: ["A Vocalista e a Bailarina (GL)", "Minha Bias Me Notou (GL)", "Segredo nos Camarins (GL)", "Amor no Comeback (GL)"], partners: [{ name: "Sora 💖", role: "Main Dancer" }, { name: "Yuna 💖", role: "Visual & Líder" }], opening: "Todo mundo acha que somos apenas colegas de grupo, mas meu coração dispara toda vez que você segura minha mão." },
-      { category: "mafia", romanceType: "gl", badge: "GL 💖 • Máfia", themeClass: "theme-mafia", specialAppLabel: "BlackLine", specialAppTitle: "BlackLine VIP 🔒", cover: "assets/capa_mafia.jpg", widget: "assets/capa_mafia.jpg", titles: ["A Rainha da Máfia e a Espiã (GL)", "A Herdeira de Milão (GL)", "Imperatrizes da Noite (GL)"], partners: [{ name: "Valentina Moretti 💖", role: "Chefe Suprema" }, { name: "Chiara Rossi 💖", role: "Atiradora" }], opening: "Você entrou na minha mansão para me trair, mas agora eu não vou deixar você sair da minha vida." },
-      { category: "sobrenatural", romanceType: "gl", badge: "GL 💖 • Vampira & Demônia", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Carmesim 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["A Vampira e a Bruxa (GL)", "Beijo da Condessa (GL)", "Pacto da Demônia (GL)"], partners: [{ name: "Carmilla 🩸", role: "Condessa Vampira" }, { name: "Lilith 🔥", role: "Rainha Demônia" }], opening: "Uma única mordida minha e você será minha para toda a eternidade. Você aceita?" },
-        { category: "cod", romanceType: "hetero", badge: "Hétero ❤️ • COD & Militar", themeClass: "theme-mafia", specialAppLabel: "Rádio", specialAppTitle: "Task Force 141 💀", cover: "", widget: "", titles: ["Missão com Ghost 💀", "Sob a Máscara de König", "Resgate na Base"], partners: [{ name: "Simon Ghost Riley 💀", role: "Tenente • Task Force 141" }, { name: "König 🪖", role: "Sniper • KorTac" }], opening: "Abaixa a cabeça e fica perto de mim. Ninguém toca em você enquanto eu estiver aqui." },
-      { category: "cod", romanceType: "bl", badge: "BL 💙 • COD & Militar", themeClass: "theme-mafia", specialAppLabel: "Rádio", specialAppTitle: "Canal 141 💀", cover: "", widget: "", titles: ["Ghost & Você (BL)", "Parceiros de Trincheira (BL)"], partners: [{ name: "Simon Ghost Riley 💀", role: "Tenente • Task Force 141" }, { name: "Soap MacTavish 💙", role: "Sargento • 141" }], opening: "Eu nunca tiro essa máscara na frente de ninguém... mas com você é diferente." },
-      { category: "cod", romanceType: "gl", badge: "GL 💖 • COD & Militar", themeClass: "theme-mafia", specialAppLabel: "Rádio", specialAppTitle: "Cartel Las Almas 💀", cover: "", widget: "", titles: ["Valeria Garza (GL)", "Comandante & Espiã (GL)"], partners: [{ name: "Valeria Garza 💖", role: "Líder do Cartel" }, { name: "Kate Laswell 💖", role: "Oficial da CIA" }], opening: "Você apontou uma arma para mim na missão passada, mas nós duas sabemos o que você sente." }
-    ];
-
-    var stories = [];
-    var storyIdCounter = 1;
-
-            function getAIImage(promptText, seed) {
-            var photoIds = new Array(1005, 1011, 1027, 338, 342, 633, 669, 823, 836, 91, 177, 447, 453, 551, 656, 804);
-
-      var chosenId = photoIds[seed % photoIds.length];
-      return "https://" + "picsum.photos" + "/id/" + chosenId + "/500/750";
-    }
-
-
-    }
-
-
-    function buildStoryObject(u, title, partner, secondPartner) {
-      var seedNum = storyIdCounter++;
-      var id = "story_" + seedNum;
-      var coverImg = getAIImage(u.badge + " " + title + " " + partner.name, seedNum);
-      var widgetImg = getAIImage(u.category + " aesthetic character portrait " + partner.name, seedNum + 500);
-      return {
-        id: id, category: u.category, romanceType: u.romanceType, badge: u.badge, title: title,
-        desc: "Com " + partner.name + " (" + partner.role + ").",
-        cover: coverImg, themeClass: u.themeClass, time: "21:20", date: "modo romance • interativo",
-        specialAppLabel: u.specialAppLabel, specialAppTitle: u.specialAppTitle, widgetPhoto: widgetImg,
-        notifications: [{ app: "WhatsChat", target: "main", title: partner.name, text: u.opening, time: "Agora" }],
-        chats: {
-          main: { name: partner.name, role: partner.role, avatar: coverImg, affinity: 65, messages: [{ sender: "received", text: u.opening }], options: [{ text: "Eu quero ficar com você ❤️", love: 15, reply: "Você não faz ideia do quanto eu esperei para ouvir isso." }, { text: "Isso é perigoso demais...", love: -5, reply: "Eu enfrento qualquer perigo se você estiver ao meu lado." }] },
-          second: { name: secondPartner.name, role: secondPartner.role, avatar: widgetImg, affinity: 45, messages: [{ sender: "received", text: "Não confie totalmente em " + partner.name + "." }], options: [{ text: "O que você está propondo? 👀", love: 15, reply: "Encontre-me hoje à meia-noite." }] }
-        },
-        specialChat: { messages: [{ sender: "received", text: "[" + u.specialAppLabel + "]: Canal aberto com " + partner.name + "." }], options: [{ text: "Declarar meu amor ❤️", love: 20, reply: "❤️ Vocês agora estão oficialmente juntos!" }] },
-        xdms: [{ sender: "received", text: "Oi... podemos conversar em segredo aqui?" }],
-        tweets: [{ id: 1, user: "Fofocas & Trending", handle: "@trend_buzz", text: "URGENTE: Clima intenso entre você e " + partner.name + " em " + title + "! 👀🔥", likes: 4200, retweets: 980, liked: false, retweeted: false, replies: ["@moonchild: Shippo muito ❤️"] }],
-        instaPosts: [{ id: 1, user: partner.name, photo: coverImg, likes: 19400, liked: false, caption: title + " 🖤✨", comments: ["Perfeitos demais!! ❤️"] }],
-        gallery: [{ label: "Memória 1", src: coverImg }, { label: "Memória 2", src: widgetImg }],
-        mail: "<strong>Mensagem Confidencial</strong><p>Assunto: " + title + "</p>",
-        notes: "<strong>Segredo:</strong><p>Converse no WhatsChat e mande DMs no XTrends para subir o afeto.</p>"
-      };
-    }
-
-
-    universes.forEach(function(u) {
-      u.titles.forEach(function(t, i) {
-        stories.push(buildStoryObject(u, t, u.partners[i % u.partners.length], u.partners[(i + 1) % u.partners.length]));
-      });
-    });
-        function generateInfiniteStory() {
-      var pool = currentFilter === 'all' ? universes : universes.filter(function(u) { return u.category === currentFilter || u.romanceType === currentFilter; });
-      var u = pool[Math.floor(Math.random() * pool.length)];
-      var p1 = u.partners[Math.floor(Math.random() * u.partners.length)];
-      var newStory = buildStoryObject(u, "Segredo Proibido #" + storyIdCounter, p1, u.partners[0]);
-      stories.unshift(newStory);
-      renderHub();
-      startStory(newStory.id);
-    }
-
-    function openCreatorModal() { document.getElementById('creator-modal').classList.remove('hidden'); }
-    function closeCreatorModal() { document.getElementById('creator-modal').classList.add('hidden'); }
-
-    function saveCustomStory() {
-      var title = document.getElementById('custom-title').value.trim() || "Minha História Secreta";
-      var rType = document.getElementById('custom-romance-type').value;
-      var partnerName = document.getElementById('custom-partner').value.trim() || "Vesper ❤️";
-      var partnerRole = document.getElementById('custom-role').value.trim() || "Meu Amor";
-      var themeClass = document.getElementById('custom-theme').value;
-      var msg = document.getElementById('custom-msg').value.trim() || "Estava esperando você aparecer...";
-      var baseU = universes.find(function(x) { return x.themeClass === themeClass; }) || universes[0];
-      var customU = Object.assign({}, baseU, { romanceType: rType, badge: rType.toUpperCase() + " • Personalizada", opening: msg });
-      var newStory = buildStoryObject(customU, title, { name: partnerName, role: partnerRole }, baseU.partners[1]);
-      stories.unshift(newStory);
-      closeCreatorModal();
-      renderHub();
-      startStory(newStory.id);
-    }
-
-    function renderHub() {
-      var grid = document.getElementById('stories-grid');
-      grid.innerHTML = '';
-      stories.filter(function(s) {
-        var matchCat = currentFilter === 'all' || s.category === currentFilter || s.romanceType === currentFilter;
-        var matchText = s.title.toLowerCase().indexOf(currentSearch) !== -1 || s.desc.toLowerCase().indexOf(currentSearch) !== -1 || s.badge.toLowerCase().indexOf(currentSearch) !== -1;
-        return matchCat && matchText;
-      }).forEach(function(s) {
-        var card = document.createElement('div');
-        card.className = 'story-card';
-        card.innerHTML = '<img src="' + s.cover + '" onerror="this.style.background=\'#27272a\'" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
-        card.onclick = function() { startStory(s.id); };
-        grid.appendChild(card);
-      });
-    }
-
-    function filterStories(cat, btn) {
-      currentFilter = cat;
-      document.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
-      btn.classList.add('active');
-      renderHub();
-    }
-
-    function searchStories(val) { currentSearch = val.toLowerCase().trim(); renderHub(); }
-    function getRelationshipLabel(score) { return score >= 90 ? "Namorados 💍" : score >= 75 ? "Apaixonados ❤️" : "Flerte Intenso 💕"; }
-
-    function updateGlobalAffinity() {
-      var s = stories.find(function(item) { return item.id === currentStoryId; });
-      var chars = Object.values(s.chats);
-      var maxLove = Math.max.apply(null, chars.map(function(c) { return c.affinity; }));
-      document.getElementById('home-status-rel').textContent = "❤️ Afeto: " + maxLove + "%";
-      if (activeContact && s.chats[activeContact]) document.getElementById('chat-affinity').textContent = "❤️ " + s.chats[activeContact].affinity + "%";
-    }
-
-    function startStory(storyId) {
-      currentStoryId = storyId;
-      var s = stories.find(function(item) { return item.id === storyId; });
-      document.getElementById('phone-container').className = s.themeClass;
-      document.getElementById('lock-subtitle').textContent = s.badge;
-      document.getElementById('home-widget-photo').src = s.widgetPhoto;
-      document.getElementById('name-app-2').textContent = s.specialAppLabel;
-      document.getElementById('special-app-title').textContent = s.specialAppTitle;
-      updateGlobalAffinity();
-      var notifContainer = document.getElementById('lock-notifications');
-      notifContainer.innerHTML = '';
-      s.notifications.forEach(function(n) {
-        var div = document.createElement('div');
-        div.className = 'notif-card';
-        div.innerHTML = '<div class="notif-header"><span>' + n.app + '</span><span>' + n.time + '</span></div><strong>' + n.title + '</strong><p>' + n.text + '</p>';
-        div.onclick = function() { openApp('whatschat', n.target); };
-        notifContainer.appendChild(div);
-      });
-      renderChatList(); renderSpecialChat(); renderXTrends(); renderXDM(); renderInstasnap(); renderGallery();
-      document.getElementById('mail-content').innerHTML = '<div class="card-box">' + s.mail + '</div>';
-      document.getElementById('notes-content').innerHTML = '<div class="card-box">' + s.notes + '</div>';
-      showScreen('screen-lock');
-    }
-
-    function renderChatList() {
-      var s = stories.find(function(item) { return item.id === currentStoryId; });
-      var chatList = document.getElementById('chat-list');
-      chatList.innerHTML = '';
-      Object.keys(s.chats).forEach(function(key) {
-        var c = s.chats[key];
-        var item = document.createElement('div');
-        item.className = 'chat-item';
-        item.innerHTML = '<img src="' + c.avatar + '" class="avatar" /><div class="chat-info"><div class="chat-top"><strong>' + c.name + '</strong><span>21:20</span></div><p>' + c.messages[c.messages.length - 1].text + '</p></div><span class="unread">❤️ ' + c.affinity + '%</span>';
-        item.onclick = function() { openChat(key); };
-        chatList.appendChild(item);
-      });
-    }
-
-    function renderXTrends() {
-      var s = stories.find(function(item) { return item.id === currentStoryId; });
-      var feed = document.getElementById('xtrends-feed');
-      feed.innerHTML = '';
-      s.tweets.forEach(function(t) {
-        var div = document.createElement('article');
-        div.className = 'tweet';
-        var repliesHtml = t.replies.map(function(r) { return '<div>' + r + '</div>'; }).join('');
-        div.innerHTML = '<strong>' + t.user + ' <small style="color:#64748b">' + t.handle + '</small></strong><p>' + t.text + '</p><div class="tweet-actions"><button onclick="toggleReplyBox(' + t.id + ')">💬 ' + t.replies.length + '</button><button class="' + (t.retweeted ? 'retweeted' : '') + '" onclick="toggleRetweet(' + t.id + ')">🔁 ' + t.retweets + '</button><button class="' + (t.liked ? 'liked' : '') + '" onclick="toggleLikeTweet(' + t.id + ')">❤️ ' + t.likes + '</button></div><div class="tweet-replies-list">' + repliesHtml + '</div><div id="reply-box-' + t.id + '" class="reply-inline hidden"><input type="text" id="reply-input-' + t.id + '" placeholder="Responder..." /><button onclick="submitTweetReply(' + t.id + ')">Enviar</button></div>';
-        feed.appendChild(div);
-      });
-    }
-
-    function postNewTweet() {
-      var input = document.getElementById('new-tweet-text');
-      if (!input.value.trim()) return;
-      var text = input.value.trim(); input.value = '';
-      var s = stories.find(function(item) { return item.id === currentStoryId; });
-      var newTweet = { id: Date.now(), user: "Você", handle: "@voce_oficial", text: text, likes: 1, retweets: 0, liked: true, retweeted: false, replies: [] };
-      s.tweets.unshift(newTweet); renderXTrends();
-      setTimeout(function() { newTweet.likes += 142; newTweet.retweets += 38; newTweet.replies.push("<strong>" + s.chats.main.name + ":</strong> Eu li isso... me chama na DM agora 👀❤️"); s.chats.main.affinity = Math.min(100, s.chats.main.affinity + 5); updateGlobalAffinity(); renderXTrends(); }, 800);
-    }
-
-    function toggleLikeTweet(id) { var t = stories.find(function(x) { return x.id === currentStoryId; }).tweets.find(function(x) { return x.id === id; }); t.liked = !t.liked; t.likes += t.liked ? 1 : -1; renderXTrends(); }
-    function toggleRetweet(id) { var t = stories.find(function(x) { return x.id === currentStoryId; }).tweets.find(function(x) { return x.id === id; }); t.retweeted = !t.retweeted; t.retweets += t.retweeted ? 1 : -1; renderXTrends(); }
-    function toggleReplyBox(id) { document.getElementById('reply-box-' + id).classList.toggle('hidden'); }
-    function submitTweetReply(id) { var input = document.getElementById('reply-input-' + id); if (!input.value.trim()) return; var t = stories.find(function(x) { return x.id === currentStoryId; }).tweets.find(function(x) { return x.id === id; }); t.replies.push("<strong>Você:</strong> " + input.value.trim()); renderXTrends(); }
-    function toggleXTab() { isXDMOpen = !isXDMOpen; document.getElementById('x-timeline-view').classList.toggle('hidden', isXDMOpen); document.getElementById('x-dm-view').classList.toggle('hidden', !isXDMOpen); document.getElementById('x-dm-toggle').textContent = isXDMOpen ? "📰 Feed" : "✉️ DMs"; }
-    function renderXDM() { var s = stories.find(function(x) { return x.id === currentStoryId; }); var box = document.getElementById('x-dm-messages'); box.innerHTML = ''; s.xdms.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); }); }
-    function sendXDM() { var input = document.getElementById('x-dm-input'); if (!input.value.trim()) return; var txt = input.value.trim(); input.value = ''; var s = stories.find(function(x) { return x.id === currentStoryId; }); s.xdms.push({ sender: 'sent', text: txt }); s.chats.main.affinity = Math.min(100, s.chats.main.affinity + 5); updateGlobalAffinity(); renderXDM(); setTimeout(function() { s.xdms.push({ sender: 'received', text: s.chats.main.name + ": Adorei sua DM secreta ❤️" }); renderXDM(); }, 700); }
-
-function renderInstasnap() {
-  var s = stories.find(function(x) { return x.id === currentStoryId; });
-  var feed = document.getElementById('instasnap-feed');
-  feed.innerHTML = '';
-  s.instaPosts.forEach(function(p) {
-    feed.innerHTML += '<div class="insta-post"><strong>' + p.user + '</strong><img src="' + p.photo + '" class="insta-photo" onerror="this.style.background=\'#334155\'" /><div class="insta-btns"><button onclick="likeInstaPost(' + p.id + ')">' + (p.liked ? '❤️' : '🤍') + '</button><button onclick="commentInstaPost(' + p.id + ')">💬</button></div><p><strong>' + p.likes + ' curtidas</strong></p><p>' + p.caption + '</p></div>';
-  });
-}
-
-function likeInstaPost(id) {
-  var p = stories.find(function(x) { return x.id === currentStoryId; }).instaPosts.find(function(x) { return x.id === id; });
-  p.liked = !p.liked;
-  p.likes += p.liked ? 1 : -1;
-  renderInstasnap();
-}
-
-function commentInstaPost(id) {
-  var txt = prompt("Seu comentário:");
-  if (!txt) return;
-  var p = stories.find(function(x) { return x.id === currentStoryId; }).instaPosts.find(function(x) { return x.id === id; });
-  p.comments.push("Você: " + txt);
-  renderInstasnap();
-}
-
-function openInstaPostModal() { document.getElementById('insta-modal').classList.remove('hidden'); }
-function closeInstaPostModal() { document.getElementById('insta-modal').classList.add('hidden'); }
-
-function publishInstaPost() {
-  var s = stories.find(function(x) { return x.id === currentStoryId; });
-  var cap = document.getElementById('insta-caption-input').value.trim() || "Momentos ✨";
-  s.instaPosts.unshift({ id: Date.now(), user: "Você", photo: s.widgetPhoto, likes: 850, liked: true, caption: cap, comments: [] });
-  closeInstaPostModal();
-  renderInstasnap();
-}
-
-function renderGallery() {
-  var s = stories.find(function(x) { return x.id === currentStoryId; });
-  var gal = document.getElementById('gallery-grid');
-  gal.innerHTML = '';
-  s.gallery.forEach(function(g) {
-    gal.innerHTML += '<div class="photo-card"><small>' + g.label + '</small><img src="' + g.src + '" /></div>';
-  });
-}
-
-function uploadGalleryPhoto(e) {
-  var f = e.target.files[0];
-  if (!f) return;
-  var r = new FileReader();
-  r.onload = function(ev) {
-    stories.find(function(x) { return x.id === currentStoryId; }).gallery.unshift({ label: "Nova", src: ev.target.result });
-    renderGallery();
-  };
-  r.readAsDataURL(f);
-}
-function renderRelationships() {
-  var s = stories.find(function(x) { return x.id === currentStoryId; });
-  var c = document.getElementById('relationships-list');
-  c.innerHTML = '';
-  Object.keys(s.chats).forEach(function(k) {
-    var ch = s.chats[k];
-    c.innerHTML += '<div class="rel-card"><div class="rel-header"><strong>' + ch.name + '</strong><span class="rel-status">' + getRelationshipLabel(ch.affinity) + '</span></div><div class="rel-bar-bg"><div class="rel-bar-fill" style="width:' + ch.affinity + '%"></div></div><button class="rel-action-btn" onclick="openApp(\'whatschat\', \'' + k + '\')">Chat 💬</button></div>';
-  });
-}
-
-function showScreen(id) { document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); }); document.getElementById(id).classList.add('active'); currentScreen = id; }
-function exitToHub() { showScreen('screen-hub'); }
-function goHome() { activeContact = null; document.getElementById('chat-list').classList.remove('hidden'); document.getElementById('chat-room').classList.add('hidden'); renderChatList(); updateGlobalAffinity(); showScreen('screen-home'); }
-function goBack() { if (activeContact) { activeContact = null; document.getElementById('chat-list').classList.remove('hidden'); document.getElementById('chat-room').classList.add('hidden'); } else if (currentScreen !== 'screen-home' && currentScreen !== 'screen-lock' && currentScreen !== 'screen-hub') { goHome(); } }
-function openApp(app, cid) { if (app === 'relacionamentos') renderRelationships(); showScreen('app-' + app); if (app === 'whatschat' && cid) openChat(cid); }
-function openChat(cid) { activeContact = cid; var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[cid]; document.getElementById('chat-title').textContent = ch.name; document.getElementById('chat-list').classList.add('hidden'); document.getElementById('chat-room').classList.remove('hidden'); renderChatMessages(); }
-
-function renderChatMessages() {
-  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
-  var box = document.getElementById('messages-box');
-  var rep = document.getElementById('quick-replies');
-  box.innerHTML = '';
-  ch.messages.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); });
-  rep.innerHTML = '';
-  ch.options.forEach(function(o) { var b = document.createElement('button'); b.textContent = o.text; b.onclick = function() { sendChatMessage(o.text, o.love, o.reply); }; rep.appendChild(b); });
-}
-
-function sendUserMessage() { var i = document.getElementById('user-msg-input'); if (!i.value.trim()) return; var t = i.value.trim(); i.value = ''; sendChatMessage(t, 8, "Você sempre sabe como mexer comigo... ❤️"); }
-function sendChatMessage(txt, love, rep) { var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact]; ch.messages.push({ sender: 'sent', text: txt }); ch.affinity = Math.min(100, Math.max(0, ch.affinity + (love || 0))); updateGlobalAffinity(); renderChatMessages(); setTimeout(function() { ch.messages.push({ sender: 'received', text: rep }); renderChatMessages(); }, 600); }
-
-function renderSpecialChat() {
-  var sp = stories.find(function(x) { return x.id === currentStoryId; }).specialChat;
-  var box = document.getElementById('bubble-messages');
-  var rep = document.getElementById('bubble-replies');
-  box.innerHTML = '';
-  sp.messages.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); });
-  rep.innerHTML = '';
-  sp.options.forEach(function(o) { var b = document.createElement('button'); b.textContent = o.text; b.onclick = function() { sendBubbleText(o.text, o.love, o.reply); }; rep.appendChild(b); });
-}
-
-function sendBubbleMessage() { var i = document.getElementById('bubble-input'); if (!i.value.trim()) return; var t = i.value.trim(); i.value = ''; sendBubbleText(t, 5, "Recebi sua mensagem ❤️"); }
-function sendBubbleText(txt, love, rep) { var s = stories.find(function(x) { return x.id === currentStoryId; }); s.specialChat.messages.push({ sender: 'sent', text: txt }); s.chats.main.affinity = Math.min(100, s.chats.main.affinity + (love || 0)); updateGlobalAffinity(); renderSpecialChat(); setTimeout(function() { s.specialChat.messages.push({ sender: 'received', text: rep }); renderSpecialChat(); }, 600); }
-
-renderHub();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
