@@ -23,7 +23,8 @@ function getAIImage(promptText, seed) {
     c1 = "#1e1b4b"; c2 = "#3b82f6"; icon = "💙"; tag = "BL ROMANCE";
   }
 
-  var svg = '<svg xmlns="http://w3.org" width="400" height="600" viewBox="0 0 400 600">' +
+  var ns = "http:" + "//www.w3." + "org/2000/svg";
+  var svg = '<svg xmlns="' + ns + '" width="400" height="600" viewBox="0 0 400 600">' +
     '<defs><linearGradient id="g' + num + '" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
     '<rect width="400" height="600" fill="url(#g' + num + ')"/>' +
@@ -36,11 +37,7 @@ function getAIImage(promptText, seed) {
 
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
-  var chosen = list[num % list.length];
-  var p1 = "https:" + "//images.";
-  var p2 = "unsplash." + "com/photo-";
-  return p1 + p2 + chosen + "?auto=format&fit=crop&w=500&q=85";
-}
+
 var universes = [
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Idol", themeClass: "theme-idol", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble Oficial 🫧", titles: ["Bastidores da Fama", "Flagra no Estúdio B", "Turnê Mundial Proibida"], partners: [{ name: "Vesper ❤️", role: "Vocalista Principal" }, { name: "Haruto", role: "Dançarino Líder" }], opening: "O Star Shot acabou de soltar nossa foto juntos. Você quer que eu assuma nosso namoro agora?" },
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Fã de Idol", themeClass: "theme-fan", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble VIP 🫧", titles: ["Notificação do Bias", "Fila 1 do Fansign", "A Carta que Ele Leu"], partners: [{ name: "Vesper 🫧", role: "Seu Bias • Ídolo Global" }, { name: "Kaien", role: "Maknae de Ouro" }], opening: "Não conta pra ninguém que consegui seu contato... desde que li sua carta no fansign não paro de pensar em você." },
@@ -153,15 +150,16 @@ function renderHub() {
     grid.appendChild(moreBtn);
   }
 }
+
 function filterStories(cat, btn) {
   currentFilter = cat;
-  visibleCount = 20;
+  visibleCount = 12;
   document.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
   btn.classList.add('active');
   renderHub();
 }
 
-function searchStories(val) { currentSearch = val.toLowerCase().trim(); visibleCount = 20; renderHub(); }
+function searchStories(val) { currentSearch = val.toLowerCase().trim(); visibleCount = 12; renderHub(); }
 function getRelationshipLabel(score) { return score >= 90 ? "Namorados 💍" : score >= 75 ? "Apaixonados ❤️" : "Flerte Intenso 💕"; }
 
 function updateGlobalAffinity() {
@@ -209,7 +207,6 @@ function renderChatList() {
     chatList.appendChild(item);
   });
 }
-
 function renderXTrends() {
   var s = stories.find(function(item) { return item.id === currentStoryId; });
   var feed = document.getElementById('xtrends-feed');
@@ -232,6 +229,7 @@ function postNewTweet() {
   s.tweets.unshift(newTweet); renderXTrends();
   setTimeout(function() { newTweet.likes += 142; newTweet.retweets += 38; newTweet.replies.push("<strong>" + s.chats.main.name + ":</strong> Eu li isso... me chama na DM agora 👀❤️"); s.chats.main.affinity = Math.min(100, s.chats.main.affinity + 5); updateGlobalAffinity(); renderXTrends(); }, 800);
 }
+
 function toggleLikeTweet(id) { var t = stories.find(function(x) { return x.id === currentStoryId; }).tweets.find(function(x) { return x.id === id; }); t.liked = !t.liked; t.likes += t.liked ? 1 : -1; renderXTrends(); }
 function toggleRetweet(id) { var t = stories.find(function(x) { return x.id === currentStoryId; }).tweets.find(function(x) { return x.id === id; }); t.retweeted = !t.retweeted; t.retweets += t.retweeted ? 1 : -1; renderXTrends(); }
 function toggleReplyBox(id) { document.getElementById('reply-box-' + id).classList.toggle('hidden'); }
