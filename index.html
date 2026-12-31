@@ -205,25 +205,15 @@
       "Korean", "Brazilian", "Italian", "Black Afro-descendant",
       "Latina Hispanic", "Japanese", "Middle Eastern", "Scandinavian", "Mixed-race"
     ];
+        function getAIImage(promptText, seed) {
+      var gender = (promptText.indexOf("GL") !== -1 || promptText.indexOf("Sora") !== -1 || promptText.indexOf("Valentina") !== -1 || promptText.indexOf("Carmilla") !== -1) ? "women" : "men";
+      var num = (seed % 95) + 1;
+            var domain = "https://" + "randomuser.me";
+      return domain + "/api/portraits/" + gender + "/" + num + ".jpg";
 
-    function getAIImage(promptText, seed) {
-      var eth = ethnicities[seed % ethnicities.length];
-      var sceneStyle = "photorealistic candid photo real person 8k DSLR natural lighting";
-
-      if (promptText.indexOf("Máfia") !== -1) {
-        sceneStyle = "cinematic movie still luxury Italian suit dark moody lighting photorealistic 8k";
-      } else if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
-        sceneStyle = "dark fantasy live-action movie portrait gothic aesthetic dramatic lighting photorealistic 8k";
-      } else if (promptText.indexOf("COD") !== -1 || promptText.indexOf("Militar") !== -1 || promptText.indexOf("Guarda") !== -1) {
-        sceneStyle = "Call of Duty tactical operator soldier cinematic live-action movie still photorealistic 8k";
-      } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
-        sceneStyle = "authentic iPhone selfie aesthetic kpop star candid photography 8k";
-      }
-
-      var fullPrompt = encodeURIComponent(eth + " person, " + sceneStyle + ", " + promptText);
-                  var baseUrl = "https://" + "image.pollinations.ai" + "/prompt/";
-      return baseUrl + fullPrompt + "?width=512&height=768&nologo=true&seed=" + seed;
     }
+
+
     function buildStoryObject(u, title, partner, secondPartner) {
       var seedNum = storyIdCounter++;
       var id = "story_" + seedNum;
