@@ -4,8 +4,8 @@ var activeContact = null;
 var currentFilter = 'all';
 var currentSearch = '';
 var isXDMOpen = false;
-
 var usedPhotoIndex = 1;
+var visibleCount = 20;
 
 function getAIImage(promptText, seed) {
   var num = usedPhotoIndex++;
@@ -34,14 +34,6 @@ function getAIImage(promptText, seed) {
 
   var host = ["image", "pollinations", "ai"].join(".");
   return "https://" + host + "/prompt/" + encodeURIComponent(subject + style) + "?width=500&height=750&nologo=true&seed=" + (num * 131);
-}
-    
-  var host = ["image", "pollinations", "ai"].join(".");
-  return "https://" + host + "/prompt/" + encodeURIComponent(style) + "?width=500&height=750&nologo=true&seed=" + (num * 97);
-}
-
-  var host = ["image", "pollinations", "ai"].join(".");
-  return "https://" + host + "/prompt/" + encodeURIComponent(style) + "?width=500&height=750&nologo=true&seed=" + (num * 77);
 }
 var universes = [
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Idol", themeClass: "theme-idol", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble Oficial 🫧", titles: ["Bastidores da Fama", "Flagra no Estúdio B", "Turnê Mundial Proibida"], partners: [{ name: "Vesper ❤️", role: "Vocalista Principal" }, { name: "Haruto", role: "Dançarino Líder" }], opening: "O Star Shot acabou de soltar nossa foto juntos. Você quer que eu assuma nosso namoro agora?" },
@@ -86,11 +78,18 @@ function buildStoryObject(u, title, partner, secondPartner) {
   };
 }
 
-universes.forEach(function(u) {
-  u.titles.forEach(function(t, i) {
-    stories.push(buildStoryObject(u, t, u.partners[i % u.partners.length], u.partners[(i + 1) % u.partners.length]));
+var extraThemes = new Array("Desejo Proibido", "Noite em Seul", "O Pacto", "Segredo da Máfia", "Missão Noturna", "Beijo de Sangue", "Contrato de Amor", "Aliança Sombria", "Chamas Eternas", "Refém do Coração");
+var extraSub = new Array("Parte I", "Edição Especial", "Capítulo Secreto", "Versão Estendida", "Meia-Noite", "Sem Limites", "A Revanche", "O Retorno", "Tentação", "Juramento");
+
+for (var loop = 0; loop < 80; loop++) {
+  universes.forEach(function(u, idx) {
+    var tName = loop === 0 ? u.titles[0] : (extraThemes[(loop + idx) % extraThemes.length] + " • " + extraSub[loop % extraSub.length]);
+    var p1 = u.partners[(loop + idx) % u.partners.length];
+    var p2 = u.partners[(loop + idx + 1) % u.partners.length];
+    stories.push(buildStoryObject(u, tName, p1, p2));
   });
-});
+}
+
 function generateInfiniteStory() {
   var pool = currentFilter === 'all' ? universes : universes.filter(function(u) { return u.category === currentFilter || u.romanceType === currentFilter; });
   var u = pool[Math.floor(Math.random() * pool.length)];
@@ -120,28 +119,49 @@ function saveCustomStory() {
   startStory(newStory.id);
 }
 
-var extraThemes = new Array("Desejo Proibido", "Noite em Seul", "O Pacto", "Segredo da Máfia", "Missão Noturna", "Beijo de Sangue", "Contrato de Amor", "Aliança Sombria", "Chamas Eternas", "Refém do Coração");
-var extraSub = new Array("Parte I", "Edição Especial", "Capítulo Secreto", "Versão Estendida", "Meia-Noite", "Sem Limites", "A Revanche", "O Retorno", "Tentação", "Juramento");
-
-for (var loop = 0; loop < 80; loop++) {
-  universes.forEach(function(u, idx) {
-    var tName = loop === 0 ? u.titles[0] : (extraThemes[(loop + idx) % extraThemes.length] + " • " + extraSub[loop % extraSub.length]);
-    var p1 = u.partners[(loop + idx) % u.partners.length];
-    var p2 = u.partners[(loop + idx + 1) % u.partners.length];
-    stories.push(buildStoryObject(u, tName, p1, p2));
+function renderHub() {
+  var grid = document.getElementById('stories-grid');
+  grid.innerHTML = '';
+  var filtered = stories.filter(function(s) {
+    var matchCat = currentFilter === 'all' || s.category === currentFilter || s.romanceType === currentFilter;
+    var matchText = s.title.toLowerCase().indexOf(currentSearch) !== -1 || s.desc.toLowerCase().indexOf(currentSearch) !== -1 || s.badge.toLowerCase().indexOf(currentSearch) !== -1;
+    return matchCat && matchText;
   });
-}
 
+  var slice = filtered.slice(0, visibleCount);
+  slice.forEach(function(s, i) {
+    var card = document.createElement('div');
+    card.className = 'story-card';
+    card.innerHTML = '<img data-src="' + s.cover + '" src="" style="background:#1c1926" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
+    card.onclick = function() { startStory(s.id); };
+    grid.appendChild(card);
+
+    var imgEl = card.querySelector('img');
+    setTimeout(function() { imgEl.src = imgEl.getAttribute('data-src'); }, i * 1100);
+  });
+
+  if (filtered.length > visibleCount) {
+    var moreBtn = document.createElement('button');
+    moreBtn.className = 'btn-infinite';
+    moreBtn.style.gridColumn = '1 / -1';
+    moreBtn.style.marginTop = '10px';
+    moreBtn.textContent = 'Carregar mais histórias (' + (filtered.length - visibleCount) + ' restantes)...';
+    moreBtn.onclick = function() { visibleCount += 20; renderHub(); };
+    grid.appendChild(moreBtn);
+  }
+}
 
 function filterStories(cat, btn) {
   currentFilter = cat;
+  visibleCount = 20;
   document.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
   btn.classList.add('active');
   renderHub();
 }
 
-function searchStories(val) { currentSearch = val.toLowerCase().trim(); renderHub(); }
+function searchStories(val) { currentSearch = val.toLowerCase().trim(); visibleCount = 20; renderHub(); }
 function getRelationshipLabel(score) { return score >= 90 ? "Namorados 💍" : score >= 75 ? "Apaixonados ❤️" : "Flerte Intenso 💕"; }
+
 function updateGlobalAffinity() {
   var s = stories.find(function(item) { return item.id === currentStoryId; });
   var chars = Object.values(s.chats);
