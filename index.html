@@ -221,7 +221,8 @@
       }
 
       var fullPrompt = encodeURIComponent(eth + " person, " + sceneStyle + ", " + promptText);
-            return "https://pollinations.ai" + fullPrompt + "?width=512&height=768&nologo=true&model=flux&seed=" + seed;
+                  var baseUrl = "https://" + "image.pollinations.ai" + "/prompt/";
+      return baseUrl + fullPrompt + "?width=512&height=768&nologo=true&seed=" + seed;
     }
     function buildStoryObject(u, title, partner, secondPartner) {
       var seedNum = storyIdCounter++;
