@@ -9,30 +9,24 @@ var visibleCount = 20;
 
 function getAIImage(promptText, seed) {
   var num = usedPhotoIndex++;
-  var menIds = new Array(
-    "1506794778202-cad84cf45f1d", "1519085360753-af0119f7cbe7", "1500648767791-00dcc994a43e",
-    "1513956589380-bad6acb9b9d4", "1504257432389-52343af06ae3", "1539571696357-5a69c17a67c6",
-    "1521119989659-a83eee488004", "1534030347209-467a5b0ad3e6", "1492562080023-ab3db95bfbce",
-    "1522075469751-3a6694fb2f61", "1519345182560-3f2917c472ef", "1488161628813-04466f872be2",
-    "1501196354995-cbb51c65aaea", "1528892952291-009c663ce843", "1514222709107-a180c68d72b4"
-  );
-  var womenIds = new Array(
-    "1534528741775-53994a69daeb", "1524504388940-b1c1722653e1", "1531746020798-e6953c6e8e04",
-    "1529626455594-4ff0802cfb7e", "1488426862026-3ee34a7d66df", "1544005313-94ddf0286df2",
-    "1517841905240-472988babdf9", "1524502397800-2eeaad7c3fe5", "1502823403499-6ccfcf4fb453",
-    "1515886657613-9f3515b0c78f", "1529139574466-a303027c120b", "1513379733131-47fc74b45b1a"
-  );
-  var tacIds = new Array(
-    "1509198397868-475647b2a1e5", "1542296332-2e4473faf563", "1518709268805-4e9042af9f23"
-  );
+  var style = "semi-realistic manhwa webtoon art style, gorgeous aesthetic characters, soft dramatic lighting, digital painting, ";
 
-  var list = menIds;
-  if (promptText.indexOf("COD") !== -1) {
-    list = tacIds;
+  if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
+    style += "dark gothic vampire romance couple, handsome pale man red eyes, crimson moonlight";
+  } else if (promptText.indexOf("COD") !== -1) {
+    style += "handsome tactical soldier wearing skull ghost mask, dark military gear, cinematic action";
+  } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
+    style += "two gorgeous Korean kpop idols, Jeon Jungkook Kim Taehyung aesthetic, purple studio lighting";
   } else if (promptText.indexOf("GL") !== -1) {
-    list = womenIds;
+    style += "two gorgeous glamorous women together, romantic luxury aesthetic, soft golden lighting";
+  } else {
+    style += "handsome dark-haired mafia billionaire man embracing beautiful woman, luxury suit, dark romance novel cover";
   }
 
+  var p1 = "https:" + "//image.";
+  var p2 = "pollinations." + "ai/prompt/";
+  return p1 + p2 + encodeURIComponent(style) + "?width=400&height=600&nologo=true&seed=" + (num * 53);
+}
   var chosen = list[num % list.length];
   var p1 = "https:" + "//images.";
   var p2 = "unsplash." + "com/photo-";
@@ -132,15 +126,12 @@ function renderHub() {
   });
 
   var slice = filtered.slice(0, visibleCount);
-  slice.forEach(function(s, i) {
+  slice.forEach(function(s) {
     var card = document.createElement('div');
     card.className = 'story-card';
-    card.innerHTML = '<img data-src="' + s.cover + '" src="" style="background:#1c1926" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
+    card.innerHTML = '<img src="' + s.cover + '" loading="lazy" style="background:#1c1926" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
     card.onclick = function() { startStory(s.id); };
     grid.appendChild(card);
-
-    var imgEl = card.querySelector('img');
-    setTimeout(function() { imgEl.src = imgEl.getAttribute('data-src'); }, i * 1100);
   });
 
   if (filtered.length > visibleCount) {
@@ -153,7 +144,6 @@ function renderHub() {
     grid.appendChild(moreBtn);
   }
 }
-
 function filterStories(cat, btn) {
   currentFilter = cat;
   visibleCount = 20;
