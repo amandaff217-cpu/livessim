@@ -86,7 +86,7 @@ const universes = [
     ],
     opening: "Quando as câmeras desligam, você é o único que eu quero por perto. Não quero mais esconder o que temos."
   },
-    {
+  {
     category: "mafia",
     romanceType: "bl",
     badge: "BL 💙 • Máfia",
