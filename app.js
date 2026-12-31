@@ -5,39 +5,26 @@ var currentFilter = 'all';
 var currentSearch = '';
 var isXDMOpen = false;
 
-var usedPhotoIndex = 0;
+var usedPhotoIndex = 1;
 
 function getAIImage(promptText, seed) {
-  var idolPortraitsMen = new Array(
-    "1534030347209-467a5b0ad3e6", "1492562080023-ab3db95bfbce", "1522075469751-3a6694fb2f61",
-    "1519345182560-3f2917c472ef", "1488161628813-04466f872be2", "1501196354995-cbb51c65aaea",
-    "1528892952291-009c663ce843", "1514222709107-a180c68d72b4", "1503443207922-dff7d543fd0e",
-    "1531891437562-4301cf35b7e4", "1520975954732-35dd22299614", "1508341591423-4347099e1f19",
-    "1521119989659-a83eee488004", "1539571696357-5a69c17a67c6", "1504257432389-52343af06ae3"
-  );
-
-  var idolPortraitsWomen = new Array(
-    "1517841905240-472988babdf9", "1524502397800-2eeaad7c3fe5", "1502823403499-6ccfcf4fb453",
-    "1515886657613-9f3515b0c78f", "1529139574466-a303027c120b", "1513379733131-47fc74b45b1a",
-    "1494790108377-be9c29b29330", "1524250502761-1ac6f2e30d43", "1534528741775-53994a69daeb",
-    "1524504388940-b1c1722653e1", "1531746020798-e6953c6e8e04", "1529626455594-4ff0802cfb7e"
-  );
-
-  var tacIds = new Array(
-    "1509198397868-475647b2a1e5", "1542296332-2e4473faf563", "1518709268805-4e9042af9f23"
-  );
-
-  var idx = usedPhotoIndex++;
-  var list = idolPortraitsMen;
+  var num = usedPhotoIndex++;
+  var style = "dark romance book cover aesthetic, moody dramatic lighting, photorealistic, 8k, ultra detailed, ";
+  
   if (promptText.indexOf("COD") !== -1) {
-    list = tacIds;
+    style += "tactical military couple ghost mask dramatic shadows cinematic";
+  } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
+    style += "handsome kpop idols dramatic purple neon stage lighting photorealistic";
+  } else if (promptText.indexOf("Vampiro") !== -1) {
+    style += "gothic vampire romance dark castle crimson moody lighting";
   } else if (promptText.indexOf("GL") !== -1) {
-    list = idolPortraitsWomen;
+    style += "two gorgeous women dark glamour luxury aesthetic dramatic lighting";
+  } else {
+    style += "handsome mafia billionaire and woman luxury suit dark moody lighting";
   }
 
-  var chosen = list[idx % list.length];
-  var host = ["images", "unsplash", "com"].join(".");
-  return "https://" + host + "/photo-" + chosen + "?auto=format&fit=crop&w=500&q=85&v=" + idx;
+  var host = ["image", "pollinations", "ai"].join(".");
+  return "https://" + host + "/prompt/" + encodeURIComponent(style) + "?width=500&height=750&nologo=true&seed=" + (num * 77);
 }
 var universes = [
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Idol", themeClass: "theme-idol", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble Oficial 🫧", titles: ["Bastidores da Fama", "Flagra no Estúdio B", "Turnê Mundial Proibida"], partners: [{ name: "Vesper ❤️", role: "Vocalista Principal" }, { name: "Haruto", role: "Dançarino Líder" }], opening: "O Star Shot acabou de soltar nossa foto juntos. Você quer que eu assuma nosso namoro agora?" },
