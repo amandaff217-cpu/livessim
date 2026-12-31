@@ -5,7 +5,7 @@ var currentFilter = 'all';
 var currentSearch = '';
 var isXDMOpen = false;
 var usedPhotoIndex = 1;
-var visibleCount = 20;
+var visibleCount = 12;
 
 function getAIImage(promptText, seed) {
   var num = usedPhotoIndex++;
@@ -126,10 +126,11 @@ function renderHub() {
   });
 
   var slice = filtered.slice(0, visibleCount);
-  slice.forEach(function(s) {
+  slice.forEach(function(s, idx) {
     var card = document.createElement('div');
     card.className = 'story-card';
-    card.innerHTML = '<img src="' + s.cover + '" loading="lazy" style="background:#1c1926" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
+    var fallbackUrl = "https://" + "https://dicebear.com" + "/9.x/lorelei/svg?seed=" + encodeURIComponent(s.title + idx) + "&backgroundColor=1e1b4b,311042,4c0519";
+    card.innerHTML = '<img src="' + s.cover + '" onerror="this.onerror=null; this.src=\'' + fallbackUrl + '\';" style="background:#1c1926" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
     card.onclick = function() { startStory(s.id); };
     grid.appendChild(card);
   });
@@ -140,7 +141,7 @@ function renderHub() {
     moreBtn.style.gridColumn = '1 / -1';
     moreBtn.style.marginTop = '10px';
     moreBtn.textContent = 'Carregar mais histórias (' + (filtered.length - visibleCount) + ' restantes)...';
-    moreBtn.onclick = function() { visibleCount += 20; renderHub(); };
+    moreBtn.onclick = function() { visibleCount += 12; renderHub(); };
     grid.appendChild(moreBtn);
   }
 }
