@@ -228,6 +228,138 @@
         stories.push(buildStoryObject(u, t, u.partners[i % u.partners.length], u.partners[(i + 1) % u.partners.length]));
       });
     });
+        function generateInfiniteStory() {
+      var pool = currentFilter === 'all' ? universes : universes.filter(function(u) { return u.category === currentFilter || u.romanceType === currentFilter; });
+      var u = pool[Math.floor(Math.random() * pool.length)];
+      var p1 = u.partners[Math.floor(Math.random() * u.partners.length)];
+      var newStory = buildStoryObject(u, "Segredo Proibido #" + storyIdCounter, p1, u.partners[0]);
+      stories.unshift(newStory);
+      renderHub();
+      startStory(newStory.id);
+    }
+
+    function openCreatorModal() { document.getElementById('creator-modal').classList.remove('hidden'); }
+    function closeCreatorModal() { document.getElementById('creator-modal').classList.add('hidden'); }
+
+    function saveCustomStory() {
+      var title = document.getElementById('custom-title').value.trim() || "Minha História Secreta";
+      var rType = document.getElementById('custom-romance-type').value;
+      var partnerName = document.getElementById('custom-partner').value.trim() || "Vesper ❤️";
+      var partnerRole = document.getElementById('custom-role').value.trim() || "Meu Amor";
+      var themeClass = document.getElementById('custom-theme').value;
+      var msg = document.getElementById('custom-msg').value.trim() || "Estava esperando você aparecer...";
+      var baseU = universes.find(function(x) { return x.themeClass === themeClass; }) || universes[0];
+      var customU = Object.assign({}, baseU, { romanceType: rType, badge: rType.toUpperCase() + " • Personalizada", opening: msg });
+      var newStory = buildStoryObject(customU, title, { name: partnerName, role: partnerRole }, baseU.partners[1]);
+      stories.unshift(newStory);
+      closeCreatorModal();
+      renderHub();
+      startStory(newStory.id);
+    }
+
+    function renderHub() {
+      var grid = document.getElementById('stories-grid');
+      grid.innerHTML = '';
+      stories.filter(function(s) {
+        var matchCat = currentFilter === 'all' || s.category === currentFilter || s.romanceType === currentFilter;
+        var matchText = s.title.toLowerCase().indexOf(currentSearch) !== -1 || s.desc.toLowerCase().indexOf(currentSearch) !== -1 || s.badge.toLowerCase().indexOf(currentSearch) !== -1;
+        return matchCat && matchText;
+      }).forEach(function(s) {
+        var card = document.createElement('div');
+        card.className = 'story-card';
+        card.innerHTML = '<img src="' + s.cover + '" onerror="this.style.background=\'#27272a\'" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
+        card.onclick = function() { startStory(s.id); };
+        grid.appendChild(card);
+      });
+    }
+
+    function filterStories(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      renderHub();
+    }
+
+    function searchStories(val) { currentSearch = val.toLowerCase().trim(); renderHub(); }
+    function getRelationshipLabel(score) { return score >= 90 ? "Namorados 💍" : score >= 75 ? "Apaixonados ❤️" : "Flerte Intenso 💕"; }
+
+    function updateGlobalAffinity() {
+      var s = stories.find(function(item) { return item.id === currentStoryId; });
+      var chars = Object.values(s.chats);
+      var maxLove = Math.max.apply(null, chars.map(function(c) { return c.affinity; }));
+      document.getElementById('home-status-rel').textContent = "❤️ Afeto: " + maxLove + "%";
+      if (activeContact && s.chats[activeContact]) document.getElementById('chat-affinity').textContent = "❤️ " + s.chats[activeContact].affinity + "%";
+    }
+
+    function startStory(storyId) {
+      currentStoryId = storyId;
+      var s = stories.find(function(item) { return item.id === storyId; });
+      document.getElementById('phone-container').className = s.themeClass;
+      document.getElementById('lock-subtitle').textContent = s.badge;
+      document.getElementById('home-widget-photo').src = s.widgetPhoto;
+      document.getElementById('name-app-2').textContent = s.specialAppLabel;
+      document.getElementById('special-app-title').textContent = s.specialAppTitle;
+      updateGlobalAffinity();
+      var notifContainer = document.getElementById('lock-notifications');
+      notifContainer.innerHTML = '';
+      s.notifications.forEach(function(n) {
+        var div = document.createElement('div');
+        div.className = 'notif-card';
+        div.innerHTML = '<div class="notif-header"><span>' + n.app + '</span><span>' + n.time + '</span></div><strong>' + n.title + '</strong><p>' + n.text + '</p>';
+        div.onclick = function() { openApp('whatschat', n.target); };
+        notifContainer.appendChild(div);
+      });
+      renderChatList(); renderSpecialChat(); renderXTrends(); renderXDM(); renderInstasnap(); renderGallery();
+      document.getElementById('mail-content').innerHTML = '<div class="card-box">' + s.mail + '</div>';
+      document.getElementById('notes-content').innerHTML = '<div class="card-box">' + s.notes + '</div>';
+      showScreen('screen-lock');
+    }
+
+    function renderChatList() {
+      var s = stories.find(function(item) { return item.id === currentStoryId; });
+      var chatList = document.getElementById('chat-list');
+      chatList.innerHTML = '';
+      Object.keys(s.chats).forEach(function(key) {
+        var c = s.chats[key];
+        var item = document.createElement('div');
+        item.className = 'chat-item';
+        item.innerHTML = '<img src="' + c.avatar + '" class="avatar" /><div class="chat-info"><div class="chat-top"><strong>' + c.name + '</strong><span>21:20</span></div><p>' + c.messages[c.messages.length - 1].text + '</p></div><span class="unread">❤️ ' + c.affinity + '%</span>';
+        item.onclick = function() { openChat(key); };
+        chatList.appendChild(item);
+      });
+    }
+
+    function renderXTrends() {
+      var s = stories.find(function(item) { return item.id === currentStoryId; });
+      var feed = document.getElementById('xtrends-feed');
+      feed.innerHTML = '';
+      s.tweets.forEach(function(t) {
+        var div = document.createElement('article');
+        div.className = 'tweet';
+        var repliesHtml = t.replies.map(function(r) { return '<div>' + r + '</div>'; }).join('');
+        div.innerHTML = '<strong>' + t.user + ' <small style="color:#64748b">' + t.handle + '</small></strong><p>' + t.text + '</p><div class="tweet-actions"><button onclick="toggleReplyBox(' + t.id + ')">💬 ' + t.replies.length + '</button><button class="' + (t.retweeted ? 'retweeted' : '') + '" onclick="toggleRetweet(' + t.id + ')">🔁 ' + t.retweets + '</button><button class="' + (t.liked ? 'liked' : '') + '" onclick="toggleLikeTweet(' + t.id + ')">❤️ ' + t.likes + '</button></div><div class="tweet-replies-list">' + repliesHtml + '</div><div id="reply-box-' + t.id + '" class="reply-inline hidden"><input type="text" id="reply-input-' + t.id + '" placeholder="Responder..." /><button onclick="submitTweetReply(' + t.id + ')">Enviar</button></div>';
+        feed.appendChild(div);
+      });
+    }
+
+    function postNewTweet() {
+      var input = document.getElementById('new-tweet-text');
+      if (!input.value.trim()) return;
+      var text = input.value.trim(); input.value = '';
+      var s = stories.find(function(item) { return item.id === currentStoryId; });
+      var newTweet = { id: Date.now(), user: "Você", handle: "@voce_oficial", text: text, likes: 1, retweets: 0, liked: true, retweeted: false, replies: [] };
+      s.tweets.unshift(newTweet); renderXTrends();
+      setTimeout(function() { newTweet.likes += 142; newTweet.retweets += 38; newTweet.replies.push("<strong>" + s.chats.main.name + ":</strong> Eu li isso... me chama na DM agora 👀❤️"); s.chats.main.affinity = Math.min(100, s.chats.main.affinity + 5); updateGlobalAffinity(); renderXTrends(); }, 800);
+    }
+
+    function toggleLikeTweet(id) { var t = stories.find(function(x) { return x.id === currentStoryId; }).tweets.find(function(x) { return x.id === id; }); t.liked = !t.liked; t.likes += t.liked ? 1 : -1; renderXTrends(); }
+    function toggleRetweet(id) { var t = stories.find(function(x) { return x.id === currentStoryId; }).tweets.find(function(x) { return x.id === id; }); t.retweeted = !t.retweeted; t.retweets += t.retweeted ? 1 : -1; renderXTrends(); }
+    function toggleReplyBox(id) { document.getElementById('reply-box-' + id).classList.toggle('hidden'); }
+    function submitTweetReply(id) { var input = document.getElementById('reply-input-' + id); if (!input.value.trim()) return; var t = stories.find(function(x) { return x.id === currentStoryId; }).tweets.find(function(x) { return x.id === id; }); t.replies.push("<strong>Você:</strong> " + input.value.trim()); renderXTrends(); }
+    function toggleXTab() { isXDMOpen = !isXDMOpen; document.getElementById('x-timeline-view').classList.toggle('hidden', isXDMOpen); document.getElementById('x-dm-view').classList.toggle('hidden', !isXDMOpen); document.getElementById('x-dm-toggle').textContent = isXDMOpen ? "📰 Feed" : "✉️ DMs"; }
+    function renderXDM() { var s = stories.find(function(x) { return x.id === currentStoryId; }); var box = document.getElementById('x-dm-messages'); box.innerHTML = ''; s.xdms.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); }); }
+    function sendXDM() { var input = document.getElementById('x-dm-input'); if (!input.value.trim()) return; var txt = input.value.trim(); input.value = ''; var s = stories.find(function(x) { return x.id === currentStoryId; }); s.xdms.push({ sender: 'sent', text: txt }); s.chats.main.affinity = Math.min(100, s.chats.main.affinity + 5); updateGlobalAffinity(); renderXDM(); setTimeout(function() { s.xdms.push({ sender: 'received', text: s.chats.main.name + ": Adorei sua DM secreta ❤️" }); renderXDM(); }, 700); }
+
 function renderInstasnap() {
   var s = stories.find(function(x) { return x.id === currentStoryId; });
   var feed = document.getElementById('instasnap-feed');
