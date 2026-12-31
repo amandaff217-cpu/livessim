@@ -15,21 +15,17 @@
       <span id="status-network">5G • 100%</span>
     </div>
 
-    <!-- 0. HUB DE HISTÓRIAS ILIMITADAS -->
     <section id="screen-hub" class="screen active">
       <div class="hub-header">
         <div class="hub-title-row">
           <h1>Lives <span class="tag-novo">∞ ILIMITADO</span></h1>
           <span class="user-badge">Modo Privado</span>
         </div>
-
         <div class="hub-actions-row">
           <button class="btn-infinite" onclick="generateInfiniteStory()">🎲 Gerar História Nova</button>
           <button class="btn-create" onclick="openCreatorModal()">+ Criar Minha</button>
         </div>
-
         <input type="text" id="hub-search" class="hub-search" placeholder="🔍 Buscar Hétero, BL, GL, idol, vampiro, máfia..." oninput="searchStories(this.value)" />
-
         <div class="filter-pills">
           <button class="pill active" onclick="filterStories('all', this)">Todas</button>
           <button class="pill" onclick="filterStories('hetero', this)">Hétero ❤️</button>
@@ -40,29 +36,26 @@
           <button class="pill" onclick="filterStories('sobrenatural', this)">Vampiro & Demônio</button>
         </div>
       </div>
-
       <div id="stories-grid" class="stories-grid"></div>
     </section>
 
-    <!-- MODAL: CRIAR HISTÓRIA PRÓPRIA -->
     <div id="creator-modal" class="modal hidden">
       <div class="modal-card">
         <h3>Criar Nova História ✨</h3>
-        <input type="text" id="custom-title" placeholder="Título (ex: Nosso Segredo no Palco)" />
+        <input type="text" id="custom-title" placeholder="Título (ex: Nosso Segredo)" />
         <select id="custom-romance-type">
           <option value="hetero">Romance Hétero ❤️</option>
           <option value="bl">Romance BL 💙</option>
           <option value="gl">Romance GL 💖</option>
         </select>
-        <input type="text" id="custom-partner" placeholder="Nome do Interesse Romântico (ex: Vesper ou Sora)" />
-        <input type="text" id="custom-role" placeholder="Papel/Profissão (ex: Idol, Vampira, Chefão)" />
+        <input type="text" id="custom-partner" placeholder="Nome do Interesse Romântico" />
+        <input type="text" id="custom-role" placeholder="Papel/Profissão (ex: Idol, Vampiro, Chefe)" />
         <select id="custom-theme">
           <option value="theme-idol">Celular Pastel Pop (Idol)</option>
           <option value="theme-fan">Celular Roxo Neon (Fã)</option>
           <option value="theme-mafia">Celular Luxo Dourado (Máfia)</option>
           <option value="theme-sobrenatural">Celular Gótico Sangue (Vampiro/Demônio)</option>
           <option value="theme-romance">Celular Rosé (Romance)</option>
-          <option value="theme-fantasia">Celular Esmeralda (Realeza/Sci-Fi)</option>
         </select>
         <textarea id="custom-msg" rows="3" placeholder="Primeira mensagem que envia para você..."></textarea>
         <div class="modal-btns">
@@ -71,8 +64,6 @@
         </div>
       </div>
     </div>
-
-    <!-- 1. TELA DE BLOQUEIO -->
     <section id="screen-lock" class="screen">
       <div class="lock-header">
         <p id="lock-date" class="lock-date">quinta-feira, 31 de dezembro</p>
@@ -83,66 +74,28 @@
       <button class="unlock-btn" onclick="goHome()">Deslize ou toque para desbloquear</button>
     </section>
 
-    <!-- 2. TELA INICIAL (HOME DO CELULAR) -->
     <section id="screen-home" class="screen">
       <div class="home-top-controls">
         <button class="exit-story-btn" onclick="exitToHub()">‹ Sair</button>
-        <button class="relationship-btn" onclick="openApp('relacionamentos')">
-          <span id="home-status-rel">❤️ Afeto: 60%</span>
-        </button>
+        <button class="relationship-btn" onclick="openApp('relacionamentos')"><span id="home-status-rel">❤️ Afeto: 65%</span></button>
       </div>
-
       <div class="widgets-row">
-        <div class="widget photo-widget" onclick="openApp('fotos')">
-          <img id="home-widget-photo" src="" alt="Fotos" />
-          <span>Fotos</span>
-        </div>
+        <div class="widget photo-widget" onclick="openApp('fotos')"><img id="home-widget-photo" src="" alt="Fotos" /><span>Fotos</span></div>
         <div class="widget clock-widget" onclick="openApp('relacionamentos')">
-          <div class="analog-face">
-            <div class="hand hour"></div>
-            <div class="hand minute"></div>
-            <div class="hand second"></div>
-            <div class="center-dot"></div>
-          </div>
+          <div class="analog-face"><div class="hand hour"></div><div class="hand minute"></div><div class="hand second"></div><div class="center-dot"></div></div>
           <span>Relógio</span>
         </div>
       </div>
-
       <div class="apps-grid">
-        <div class="app-icon" onclick="openApp('whatschat')">
-          <div class="icon-box app-1">💬<span class="badge">3</span></div>
-          <span>WhatsChat</span>
-        </div>
-        <div class="app-icon" onclick="openApp('special')">
-          <div class="icon-box app-2">🫧<span class="dot-notif"></span></div>
-          <span id="name-app-2">StarBubble</span>
-        </div>
-        <div class="app-icon" onclick="openApp('xtrends')">
-          <div class="icon-box app-3">𝕏</div>
-          <span>XTrends</span>
-        </div>
-        <div class="app-icon" onclick="openApp('instasnap')">
-          <div class="icon-box app-4">📸</div>
-          <span>Instasnap</span>
-        </div>
-        <div class="app-icon" onclick="openApp('relacionamentos')">
-          <div class="icon-box app-5">💘</div>
-          <span>Romance</span>
-        </div>
-        <div class="app-icon" onclick="openApp('mail')">
-          <div class="icon-box app-6">✉️</div>
-          <span>Mail</span>
-        </div>
-        <div class="app-icon" onclick="openApp('notas')">
-          <div class="icon-box app-7">📝</div>
-          <span>Segredos</span>
-        </div>
-        <div class="app-icon" onclick="openApp('fotos')">
-          <div class="icon-box app-8">🖼️</div>
-          <span>Galeria</span>
-        </div>
+        <div class="app-icon" onclick="openApp('whatschat')"><div class="icon-box app-1">💬<span class="badge">3</span></div><span>WhatsChat</span></div>
+        <div class="app-icon" onclick="openApp('special')"><div class="icon-box app-2">🫧<span class="dot-notif"></span></div><span id="name-app-2">StarBubble</span></div>
+        <div class="app-icon" onclick="openApp('xtrends')"><div class="icon-box app-3">𝕏</div><span>XTrends</span></div>
+        <div class="app-icon" onclick="openApp('instasnap')"><div class="icon-box app-4">📸</div><span>Instasnap</span></div>
+        <div class="app-icon" onclick="openApp('relacionamentos')"><div class="icon-box app-5">💘</div><span>Romance</span></div>
+        <div class="app-icon" onclick="openApp('mail')"><div class="icon-box app-6">✉️</div><span>Mail</span></div>
+        <div class="app-icon" onclick="openApp('notas')"><div class="icon-box app-7">📝</div><span>Segredos</span></div>
+        <div class="app-icon" onclick="openApp('fotos')"><div class="icon-box app-8">🖼️</div><span>Galeria</span></div>
       </div>
-
       <div class="dock">
         <button class="dock-btn" onclick="openApp('whatschat')">📞</button>
         <button class="dock-btn" onclick="openApp('special')">💬</button>
@@ -151,97 +104,228 @@
       </div>
     </section>
 
-    <!-- 3. APP: WHATSCHAT -->
     <section id="app-whatschat" class="screen app-view dark-theme">
-      <header class="app-header">
-        <button onclick="goBack()">← Voltar</button>
-        <h2 id="chat-title">WhatsChat</h2>
-        <span class="affinity-badge" id="chat-affinity">❤️ 60%</span>
-      </header>
+      <header class="app-header"><button onclick="goBack()">← Voltar</button><h2 id="chat-title">WhatsChat</h2><span class="affinity-badge" id="chat-affinity">❤️ 65%</span></header>
       <div id="chat-list" class="app-content"></div>
       <div id="chat-room" class="hidden">
         <div id="messages-box" class="messages-container"></div>
         <div id="quick-replies" class="quick-replies"></div>
-        <div class="chat-input-bar">
-          <input type="text" id="user-msg-input" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter') sendUserMessage()" />
-          <button onclick="sendUserMessage()">Enviar</button>
-        </div>
+        <div class="chat-input-bar"><input type="text" id="user-msg-input" placeholder="Digite sua mensagem..." /><button onclick="sendUserMessage()">Enviar</button></div>
       </div>
     </section>
 
-    <!-- 4. APP ESPECIAL DA HISTÓRIA -->
     <section id="app-special" class="screen app-view special-theme">
-      <header class="app-header">
-        <button onclick="goHome()">← Início</button>
-        <h2 id="special-app-title">StarBubble</h2>
-        <span class="affinity-badge">VIP</span>
-      </header>
+      <header class="app-header"><button onclick="goHome()">← Início</button><h2 id="special-app-title">StarBubble</h2><span class="affinity-badge">VIP</span></header>
       <div id="bubble-messages" class="messages-container"></div>
       <div id="bubble-replies" class="quick-replies"></div>
-      <div class="chat-input-bar">
-        <input type="text" id="bubble-input" placeholder="Responder..." onkeydown="if(event.key==='Enter') sendBubbleMessage()" />
-        <button onclick="sendBubbleMessage()">Enviar</button>
-      </div>
+      <div class="chat-input-bar"><input type="text" id="bubble-input" placeholder="Responder..." /><button onclick="sendBubbleMessage()">Enviar</button></div>
     </section>
-
-    <!-- 5. APP: XTRENDS 100% INTERATIVO -->
     <section id="app-xtrends" class="screen app-view light-theme">
-      <header class="app-header">
-        <button onclick="goHome()">← Início</button>
-        <h2>𝕏 Trends</h2>
-        <button class="tab-switch-btn" id="x-dm-toggle" onclick="toggleXTab()">✉️ DMs</button>
-      </header>
-
+      <header class="app-header"><button onclick="goHome()">← Início</button><h2>𝕏 Trends</h2><button class="tab-switch-btn" id="x-dm-toggle" onclick="toggleXTab()">✉️ DMs</button></header>
       <div id="x-timeline-view" class="app-content feed-scroll">
         <div class="compose-tweet-box">
           <textarea id="new-tweet-text" rows="2" placeholder="O que está acontecendo? Poste algo..."></textarea>
-          <div class="compose-actions">
-            <small>@voce_oficial</small>
-            <button class="btn-tweet" onclick="postNewTweet()">Tweetar</button>
-          </div>
+          <div class="compose-actions"><small>@voce_oficial</small><button class="btn-tweet" onclick="postNewTweet()">Tweetar</button></div>
         </div>
         <div id="xtrends-feed"></div>
       </div>
-
       <div id="x-dm-view" class="hidden" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
         <div class="dm-banner">Mensagens Diretas Privadas (𝕏 DM)</div>
         <div id="x-dm-messages" class="messages-container" style="background:#f8fafc;"></div>
-        <div class="chat-input-bar" style="background:#e2e8f0;">
-          <input type="text" id="x-dm-input" style="background:#fff; color:#111;" placeholder="Mandar DM privada..." onkeydown="if(event.key==='Enter') sendXDM()" />
-          <button onclick="sendXDM()">Enviar</button>
-        </div>
+        <div class="chat-input-bar" style="background:#e2e8f0;"><input type="text" id="x-dm-input" style="background:#fff; color:#111;" placeholder="Mandar DM privada..." /><button onclick="sendXDM()">Enviar</button></div>
       </div>
     </section>
 
-    <!-- 6. APP: INSTASNAP 100% INTERATIVO -->
     <section id="app-instasnap" class="screen app-view light-theme">
-      <header class="app-header">
-        <button onclick="goHome()">← Início</button>
-        <h2 style="font-family: cursive;">Instasnap</h2>
-+ Postar
+      <header class="app-header"><button onclick="goHome()">← Início</button><h2 style="font-family: cursive;">Instasnap</h2><button class="tab-switch-btn" onclick="openInstaPostModal()">+ Postar</button></header>
+      <div class="stories-bar" id="insta-stories-bar"></div>
+      <div id="instasnap-feed" class="app-content feed-scroll"></div>
+    </section>
 
+    <div id="insta-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3>Nova Publicação 📸</h3>
+        <input type="file" id="insta-file-upload" accept="image/*" />
+        <input type="text" id="insta-caption-input" placeholder="Escreva uma legenda..." />
+        <div class="modal-btns"><button class="btn-cancel" onclick="closeInstaPostModal()">Cancelar</button><button class="btn-save" onclick="publishInstaPost()">Publicar</button></div>
+      </div>
+    </div>
 
-Nova Publicação 📸
+    <section id="app-relacionamentos" class="screen app-view dark-theme">
+      <header class="app-header"><button onclick="goHome()">← Início</button><h2>Relacionamentos</h2><span>💘</span></header>
+      <div id="relationships-list" class="app-content"></div>
+    </section>
 
+    <section id="app-fotos" class="screen app-view light-theme">
+      <header class="app-header"><button onclick="goHome()">← Início</button><h2>Biblioteca</h2><label class="tab-switch-btn" style="cursor:pointer;">+ Foto<input type="file" accept="image/*" hidden onchange="uploadGalleryPhoto(event)" /></label></header>
+      <div id="gallery-grid" class="app-content gallery-grid"></div>
+    </section>
 
+    <section id="app-mail" class="screen app-view light-theme">
+      <header class="app-header"><button onclick="goHome()">← Voltar</button><h2>Mail</h2><span></span></header>
+      <div id="mail-content" class="app-content"></div>
+    </section>
 
-Cancelar
-Publicar
+    <section id="app-notas" class="screen app-view light-theme">
+      <header class="app-header"><button onclick="goHome()">← Voltar</button><h2>Segredos</h2><span></span></header>
+      <div id="notes-content" class="app-content"></div>
+    </section>
 
+    <nav class="bottom-nav">
+      <button onclick="goBack()">☰</button>
+      <button onclick="goHome()">▢</button>
+      <button onclick="goBack()">‹</button>
+    </nav>
+  </div>
+  <script>
+    var currentStoryId = null;
+    var currentScreen = 'screen-hub';
+    var activeContact = null;
+    var currentFilter = 'all';
+    var currentSearch = '';
+    var isXDMOpen = false;
 
-← Início
-Relacionamentos
-💘
+    var universes = [
+      { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Idol", themeClass: "theme-idol", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble Oficial 🫧", cover: "assets/capa_idol.jpg", widget: "assets/selfie_idol.jpg", titles: ["Bastidores da Fama", "Flagra no Estúdio B", "Turnê Mundial Proibida", "O Colar da Lua"], partners: [{ name: "Vesper ❤️", role: "Vocalista Principal" }, { name: "Haruto", role: "Dançarino Líder" }], opening: "O Star Shot acabou de soltar nossa foto juntos. Você quer que eu assuma nosso namoro agora?" },
+      { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Fã de Idol", themeClass: "theme-fan", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble VIP 🫧", cover: "assets/capa_fa.jpg", widget: "assets/vesper_show.jpg", titles: ["Notificação do Bias", "Fila 1 do Fansign", "A Carta que Ele Leu", "Encontro em Hongdae"], partners: [{ name: "Vesper 🫧", role: "Seu Bias • Ídolo Global" }, { name: "Kaien", role: "Maknae de Ouro" }], opening: "Não conta pra ninguém que consegui seu contato... desde que li sua carta no fansign não paro de pensar em você." },
+      { category: "mafia", romanceType: "hetero", badge: "Hétero ❤️ • Máfia", themeClass: "theme-mafia", specialAppLabel: "BlackLine", specialAppTitle: "BlackLine Criptografado 🔒", cover: "assets/capa_mafia.jpg", widget: "assets/capa_mafia.jpg", titles: ["A Obsessão do Chefão", "Rainha da Cosa Nostra", "Noites em Milão", "O Pacto da Máfia"], partners: [{ name: "Lorenzo Moretti", role: "Don da Família Moretti" }, { name: "Dante Valenti", role: "Subchefe" }], opening: "Pra te ter, eu não recuo de nada. O pior: eu chamo isso de amor. Entre no carro agora." },
+      { category: "sobrenatural", romanceType: "hetero", badge: "Hétero ❤️ • Vampiro & Demônio", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Noturno 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["Entre Sangue e Chamas", "Mordida da Meia-Noite", "Lua de Sangue", "Beijo Imortal"], partners: [{ name: "Damian Nocturne 🩸", role: "Vampiro Original" }, { name: "Azazel 🔥", role: "Príncipe Demônio" }], opening: "O cheiro do seu sangue atraiu todo o submundo esta noite. Deixe eu proteger você antes da meia-noite." },
+      { category: "idol", romanceType: "bl", badge: "BL 💙 • Idol & Fã", themeClass: "theme-fan", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble BL 💙", cover: "assets/capa_idol.jpg", widget: "assets/vesper_show.jpg", titles: ["Dois Idols, Um Segredo (BL)", "Dueto Proibido no Palco (BL)", "O Vocalista e o Fã Nº 1 (BL)", "Dormitório Secreto em Seul (BL)"], partners: [{ name: "Min-jae 💙", role: "Líder do Grupo" }, { name: "Taehyun 💙", role: "Vocalista" }], opening: "Quando as câmeras desligam, você é o único que eu quero por perto. Não quero mais esconder o que temos." },
+      { category: "mafia", romanceType: "bl", badge: "BL 💙 • Máfia", themeClass: "theme-mafia", specialAppLabel: "BlackLine", specialAppTitle: "BlackLine Privado 🔒", cover: "assets/capa_mafia.jpg", widget: "assets/capa_mafia.jpg", titles: ["O Don e seu Guarda-Costas (BL)", "Herdeiros Rivais (BL)", "Lealdade e Desejo em Roma (BL)"], partners: [{ name: "Alessandro Conti 💙", role: "Chefe da Família" }, { name: "Viktor Volkov 💙", role: "Líder da Bratva" }], opening: "Eu comando a cidade inteira, mas bastou um olhar seu para me deixar sem defesa. Fique comigo esta noite." },
+      { category: "sobrenatural", romanceType: "bl", badge: "BL 💙 • Vampiro & Demônio", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Sombrio 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["O Vampiro e o Caçador (BL)", "Pacto com o Príncipe Demônio (BL)", "Eternidade Sob a Lua (BL)"], partners: [{ name: "Lucien Vlad 🩸", role: "Lorde dos Vampiros" }, { name: "Malakor 🔥", role: "Demônio das Sombras" }], opening: "Eu atravessei séculos na escuridão até encontrar você. Não tente fugir do nosso destino agora." },
+      { category: "idol", romanceType: "gl", badge: "GL 💖 • Idol & Fã", themeClass: "theme-romance", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble GL 💖", cover: "assets/selfie_idol.jpg", widget: "assets/selfie_idol.jpg", titles: ["A Vocalista e a Bailarina (GL)", "Minha Bias Me Notou (GL)", "Segredo nos Camarins (GL)", "Amor no Comeback (GL)"], partners: [{ name: "Sora 💖", role: "Main Dancer" }, { name: "Yuna 💖", role: "Visual & Líder" }], opening: "Todo mundo acha que somos apenas colegas de grupo, mas meu coração dispara toda vez que você segura minha mão." },
+      { category: "mafia", romanceType: "gl", badge: "GL 💖 • Máfia", themeClass: "theme-mafia", specialAppLabel: "BlackLine", specialAppTitle: "BlackLine VIP 🔒", cover: "assets/capa_mafia.jpg", widget: "assets/capa_mafia.jpg", titles: ["A Rainha da Máfia e a Espiã (GL)", "A Herdeira de Milão (GL)", "Imperatrizes da Noite (GL)"], partners: [{ name: "Valentina Moretti 💖", role: "Chefe Suprema" }, { name: "Chiara Rossi 💖", role: "Atiradora" }], opening: "Você entrou na minha mansão para me trair, mas agora eu não vou deixar você sair da minha vida." },
+      { category: "sobrenatural", romanceType: "gl", badge: "GL 💖 • Vampira & Demônia", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Carmesim 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["A Vampira e a Bruxa (GL)", "Beijo da Condessa (GL)", "Pacto da Demônia (GL)"], partners: [{ name: "Carmilla 🩸", role: "Condessa Vampira" }, { name: "Lilith 🔥", role: "Rainha Demônia" }], opening: "Uma única mordida minha e você será minha para toda a eternidade. Você aceita?" }
+    ];
 
-← Início
-Biblioteca
-• Foto
-← VoltarMail
-← VoltarSegredos
-☰
-▢
-‹
+    var stories = [];
+    var storyIdCounter = 1;
 
-if ('serviceWorker' in navigator) {
-navigator.serviceWorker.register('./sw.js').catch(() => {});
+    function buildStoryObject(u, title, partner, secondPartner) {
+      var id = "story_" + (storyIdCounter++);
+      return {
+        id: id, category: u.category, romanceType: u.romanceType, badge: u.badge, title: title,
+        desc: "Com " + partner.name + " (" + partner.role + ").",
+        cover: u.cover, themeClass: u.themeClass, time: "21:20", date: "modo romance • interativo",
+        specialAppLabel: u.specialAppLabel, specialAppTitle: u.specialAppTitle, widgetPhoto: u.widget,
+        notifications: [{ app: "WhatsChat", target: "main", title: partner.name, text: u.opening, time: "Agora" }],
+        chats: {
+          main: { name: partner.name, role: partner.role, avatar: u.cover, affinity: 65, messages: [{ sender: "received", text: u.opening }], options: [{ text: "Eu quero ficar com você ❤️", love: 15, reply: "Você não faz ideia do quanto eu esperei para ouvir isso." }, { text: "Isso é perigoso demais...", love: -5, reply: "Eu enfrento qualquer perigo se você estiver ao meu lado." }] },
+          second: { name: secondPartner.name, role: secondPartner.role, avatar: u.widget, affinity: 45, messages: [{ sender: "received", text: "Não confie totalmente em " + partner.name + "." }], options: [{ text: "O que você está propondo? 👀", love: 15, reply: "Encontre-me hoje à meia-noite." }] }
+        },
+        specialChat: { messages: [{ sender: "received", text: "[" + u.specialAppLabel + "]: Canal aberto com " + partner.name + "." }], options: [{ text: "Declarar meu amor ❤️", love: 20, reply: "❤️ Vocês agora estão oficialmente juntos!" }] },
+        xdms: [{ sender: "received", text: "Oi... podemos conversar em segredo aqui?" }],
+        tweets: [{ id: 1, user: "Fofocas & Trending", handle: "@trend_buzz", text: "URGENTE: Clima intenso entre você e " + partner.name + " em " + title + "! 👀🔥", likes: 4200, retweets: 980, liked: false, retweeted: false, replies: ["@moonchild: Shippo muito ❤️"] }],
+        instaPosts: [{ id: 1, user: partner.name, photo: u.cover, likes: 19400, liked: false, caption: title + " 🖤✨", comments: ["Perfeitos demais!! ❤️"] }],
+        gallery: [{ label: "Memória 1", src: u.cover }],
+        mail: "<strong>Mensagem Confidencial</strong><p>Assunto: " + title + "</p>",
+        notes: "<strong>Segredo:</strong><p>Converse no WhatsChat e mande DMs no XTrends para subir o afeto.</p>"
+      };
+    }
+
+    universes.forEach(function(u) {
+      u.titles.forEach(function(t, i) {
+        stories.push(buildStoryObject(u, t, u.partners[i % u.partners.length], u.partners[(i + 1) % u.partners.length]));
+      });
+    });
+function renderInstasnap() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var feed = document.getElementById('instasnap-feed');
+  feed.innerHTML = '';
+  s.instaPosts.forEach(function(p) {
+    feed.innerHTML += '<div class="insta-post"><strong>' + p.user + '</strong><img src="' + p.photo + '" class="insta-photo" onerror="this.style.background=\'#334155\'" /><div class="insta-btns"><button onclick="likeInstaPost(' + p.id + ')">' + (p.liked ? '❤️' : '🤍') + '</button><button onclick="commentInstaPost(' + p.id + ')">💬</button></div><p><strong>' + p.likes + ' curtidas</strong></p><p>' + p.caption + '</p></div>';
+  });
 }
+
+function likeInstaPost(id) {
+  var p = stories.find(function(x) { return x.id === currentStoryId; }).instaPosts.find(function(x) { return x.id === id; });
+  p.liked = !p.liked;
+  p.likes += p.liked ? 1 : -1;
+  renderInstasnap();
+}
+
+function commentInstaPost(id) {
+  var txt = prompt("Seu comentário:");
+  if (!txt) return;
+  var p = stories.find(function(x) { return x.id === currentStoryId; }).instaPosts.find(function(x) { return x.id === id; });
+  p.comments.push("Você: " + txt);
+  renderInstasnap();
+}
+
+function openInstaPostModal() { document.getElementById('insta-modal').classList.remove('hidden'); }
+function closeInstaPostModal() { document.getElementById('insta-modal').classList.add('hidden'); }
+
+function publishInstaPost() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var cap = document.getElementById('insta-caption-input').value.trim() || "Momentos ✨";
+  s.instaPosts.unshift({ id: Date.now(), user: "Você", photo: s.widgetPhoto, likes: 850, liked: true, caption: cap, comments: [] });
+  closeInstaPostModal();
+  renderInstasnap();
+}
+
+function renderGallery() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var gal = document.getElementById('gallery-grid');
+  gal.innerHTML = '';
+  s.gallery.forEach(function(g) {
+    gal.innerHTML += '<div class="photo-card"><small>' + g.label + '</small><img src="' + g.src + '" /></div>';
+  });
+}
+
+function uploadGalleryPhoto(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    stories.find(function(x) { return x.id === currentStoryId; }).gallery.unshift({ label: "Nova", src: ev.target.result });
+    renderGallery();
+  };
+  r.readAsDataURL(f);
+}
+function renderRelationships() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var c = document.getElementById('relationships-list');
+  c.innerHTML = '';
+  Object.keys(s.chats).forEach(function(k) {
+    var ch = s.chats[k];
+    c.innerHTML += '<div class="rel-card"><div class="rel-header"><strong>' + ch.name + '</strong><span class="rel-status">' + getRelationshipLabel(ch.affinity) + '</span></div><div class="rel-bar-bg"><div class="rel-bar-fill" style="width:' + ch.affinity + '%"></div></div><button class="rel-action-btn" onclick="openApp(\'whatschat\', \'' + k + '\')">Chat 💬</button></div>';
+  });
+}
+
+function showScreen(id) { document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); }); document.getElementById(id).classList.add('active'); currentScreen = id; }
+function exitToHub() { showScreen('screen-hub'); }
+function goHome() { activeContact = null; document.getElementById('chat-list').classList.remove('hidden'); document.getElementById('chat-room').classList.add('hidden'); renderChatList(); updateGlobalAffinity(); showScreen('screen-home'); }
+function goBack() { if (activeContact) { activeContact = null; document.getElementById('chat-list').classList.remove('hidden'); document.getElementById('chat-room').classList.add('hidden'); } else if (currentScreen !== 'screen-home' && currentScreen !== 'screen-lock' && currentScreen !== 'screen-hub') { goHome(); } }
+function openApp(app, cid) { if (app === 'relacionamentos') renderRelationships(); showScreen('app-' + app); if (app === 'whatschat' && cid) openChat(cid); }
+function openChat(cid) { activeContact = cid; var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[cid]; document.getElementById('chat-title').textContent = ch.name; document.getElementById('chat-list').classList.add('hidden'); document.getElementById('chat-room').classList.remove('hidden'); renderChatMessages(); }
+
+function renderChatMessages() {
+  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
+  var box = document.getElementById('messages-box');
+  var rep = document.getElementById('quick-replies');
+  box.innerHTML = '';
+  ch.messages.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); });
+  rep.innerHTML = '';
+  ch.options.forEach(function(o) { var b = document.createElement('button'); b.textContent = o.text; b.onclick = function() { sendChatMessage(o.text, o.love, o.reply); }; rep.appendChild(b); });
+}
+
+function sendUserMessage() { var i = document.getElementById('user-msg-input'); if (!i.value.trim()) return; var t = i.value.trim(); i.value = ''; sendChatMessage(t, 8, "Você sempre sabe como mexer comigo... ❤️"); }
+function sendChatMessage(txt, love, rep) { var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact]; ch.messages.push({ sender: 'sent', text: txt }); ch.affinity = Math.min(100, Math.max(0, ch.affinity + (love || 0))); updateGlobalAffinity(); renderChatMessages(); setTimeout(function() { ch.messages.push({ sender: 'received', text: rep }); renderChatMessages(); }, 600); }
+
+function renderSpecialChat() {
+  var sp = stories.find(function(x) { return x.id === currentStoryId; }).specialChat;
+  var box = document.getElementById('bubble-messages');
+  var rep = document.getElementById('bubble-replies');
+  box.innerHTML = '';
+  sp.messages.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); });
+  rep.innerHTML = '';
+  sp.options.forEach(function(o) { var b = document.createElement('button'); b.textContent = o.text; b.onclick = function() { sendBubbleText(o.text, o.love, o.reply); }; rep.appendChild(b); });
+}
+
+function sendBubbleMessage() { var i = document.getElementById('bubble-input'); if (!i.value.trim()) return; var t = i.value.trim(); i.value = ''; sendBubbleText(t, 5, "Recebi sua mensagem ❤️"); }
+function sendBubbleText(txt, love, rep) { var s = stories.find(function(x) { return x.id === currentStoryId; }); s.specialChat.messages.push({ sender: 'sent', text: txt }); s.chats.main.affinity = Math.min(100, s.chats.main.affinity + (love || 0)); updateGlobalAffinity(); renderSpecialChat(); setTimeout(function() { s.specialChat.messages.push({ sender: 'received', text: rep }); renderSpecialChat(); }, 600); }
+
+renderHub();
+  </script>
+</body>
+</html>
