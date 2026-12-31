@@ -234,10 +234,113 @@ function goBack() { if (activeContact) { activeContact = null; document.getEleme
 function openApp(app, cid) { if (app === 'relacionamentos') renderRelationships(); showScreen('app-' + app); if (app === 'whatschat' && cid) openChat(cid); }
 function openChat(cid) { activeContact = cid; var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[cid]; document.getElementById('chat-title').textContent = ch.name; document.getElementById('chat-list').classList.add('hidden'); document.getElementById('chat-room').classList.remove('hidden'); renderChatMessages(); }
 function renderChatMessages() { var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact]; var box = document.getElementById('messages-box'); var rep = document.getElementById('quick-replies'); box.innerHTML = ''; ch.messages.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); }); rep.innerHTML = ''; ch.options.forEach(function(o) { var b = document.createElement('button'); b.textContent = o.text; b.onclick = function() { sendChatMessage(o.text, o.love, o.reply); }; rep.appendChild(b); }); }
-function sendUserMessage() { var i = document.getElementById('user-msg-input'); if (!i.value.trim()) return; var t = i.value.trim(); i.value = ''; sendChatMessage(t, 8, "Você sempre sabe como mexer comigo... ❤️"); }
-function sendChatMessage(txt, love, rep) { var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact]; ch.messages.push({ sender: 'sent', text: txt }); ch.affinity = Math.min(100, Math.max(0, ch.affinity + (love || 0))); updateGlobalAffinity(); renderChatMessages(); setTimeout(function() { ch.messages.push({ sender: 'received', text: rep }); renderChatMessages(); }, 600); }
-function renderSpecialChat() { var sp = stories.find(function(x) { return x.id === currentStoryId; }).specialChat; var box = document.getElementById('bubble-messages'); var rep = document.getElementById('bubble-replies'); box.innerHTML = ''; sp.messages.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); }); rep.innerHTML = ''; sp.options.forEach(function(o) { var b = document.createElement('button'); b.textContent = o.text; b.onclick = function() { sendBubbleText(o.text, o.love, o.reply); }; rep.appendChild(b); }); }
-function sendBubbleMessage() { var i = document.getElementById('bubble-input'); if (!i.value.trim()) return; var t = i.value.trim(); i.value = ''; sendBubbleText(t, 5, "Recebi sua mensagem ❤️"); }
-function sendBubbleText(txt, love, rep) { var s = stories.find(function(x) { return x.id === currentStoryId; }); s.specialChat.messages.push({ sender: 'sent', text: txt }); s.chats.main.affinity = Math.min(100, s.chats.main.affinity + (love || 0)); updateGlobalAffinity(); renderSpecialChat(); setTimeout(function() { s.specialChat.messages.push({ sender: 'received', text: rep }); renderSpecialChat(); }, 600); }
+function getSmartReply(userText, charName, role) {
+  var t = userText.toLowerCase();
+  if (t.indexOf("amo") !== -1 || t.indexOf("amor") !== -1 || t.indexOf("paixão") !== -1) {
+    return "Meu coração disparou lendo isso... Eu também sou completamente apaixonado(a) por você. ❤️";
+  }
+  if (t.indexOf("beijo") !== -1 || t.indexOf("beijar") !== -1 || t.indexOf("saudade") !== -1) {
+    return "Vem me encontrar agora... Não aguento mais ficar longe de você nem mais um segundo. 🔥💋";
+  }
+  if (t.indexOf("segredo") !== -1 || t.indexOf("esconder") !== -1 || t.indexOf("ninguém") !== -1) {
+    return "Nosso segredo está seguro comigo. Mas confesso que queria gritar pro mundo inteiro que você é meu(minha). 🔒";
+  }
+  if (t.indexOf("ciúme") !== -1 || t.indexOf("outro") !== -1 || t.indexOf("outra") !== -1) {
+    return "Não precisa ter ciúmes de ninguém... Meu olhar só pertence a você, desde o primeiro dia. 👀❤️";
+  }
+  if (t.indexOf("encontro") !== -1 || t.indexOf("sair") !== -1 || t.indexOf("hoje") !== -1) {
+    return "Fechado! Passo para te buscar às 23h. Esteja pronto(a), vai ser uma noite inesquecível. ✨";
+  }
+  var randomReplies = new Array(
+    "Você sempre sabe exatamente como mexer comigo... O que você quer fazer agora? ❤️",
+    "Como " + role + ", eu nunca baixei a guarda para ninguém... até você aparecer na minha vida.",
+    "Fala mais... adoro quando você toma a iniciativa assim. 👀🔥",
+    "Se descobrirem o que estamos conversando aqui, vai dar o que falar... mas eu não me importo. 😈❤️"
+  );
+  return randomReplies[Math.floor(Math.random() * randomReplies.length)];
+}
+
+function getNextOptions(stepCount) {
+  var sets = [
+    [
+      { text: "Quero te encontrar hoje à noite 🔥", love: 15, reply: "Passo aí às 23h em ponto. Não se atrase! 💋" },
+      { text: "Tenho ciúmes quando olham pra você 👀", love: 10, reply: "Eu só tenho olhos para você, meu bem. ❤️" }
+    ],
+    [
+      { text: "Me dá um beijo logo... 💋", love: 20, reply: "Considera feito... agora você não escapa mais de mim. ❤️🔥" },
+      { text: "Vamos manter isso em segredo por enquanto 🔒", love: 10, reply: "Combinado. Só nós dois sabemos o que acontece quando as luzes apagam." }
+    ],
+    [
+      { text: "Você é o amor da minha vida 💍", love: 25, reply: "💍 Oficialmente juntos! Nada nem ninguém vai separar a gente." },
+      { text: "O que você está escondendo de mim? 🤨", love: -5, reply: "Prometo te contar toda a verdade quando estivermos a sós." }
+    ]
+  ];
+  return sets[stepCount % sets.length];
+}
+function sendUserMessage() {
+  var i = document.getElementById('user-msg-input');
+  if (!i.value.trim()) return;
+  var t = i.value.trim();
+  i.value = '';
+  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
+  var reply = getSmartReply(t, ch.name, ch.role);
+  sendChatMessage(t, 10, reply);
+}
+
+function sendChatMessage(txt, love, rep) {
+  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
+  ch.messages.push({ sender: 'sent', text: txt });
+  ch.affinity = Math.min(100, Math.max(0, ch.affinity + (love || 0)));
+  ch.options = getNextOptions(ch.messages.length);
+  updateGlobalAffinity();
+  renderChatMessages();
+  setTimeout(function() {
+    ch.messages.push({ sender: 'received', text: rep });
+    renderChatMessages();
+  }, 600);
+}
+
+function renderSpecialChat() {
+  var sp = stories.find(function(x) { return x.id === currentStoryId; }).specialChat;
+  var box = document.getElementById('bubble-messages');
+  var rep = document.getElementById('bubble-replies');
+  box.innerHTML = '';
+  sp.messages.forEach(function(m) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + m.sender;
+    d.textContent = m.text;
+    box.appendChild(d);
+  });
+  rep.innerHTML = '';
+  sp.options.forEach(function(o) {
+    var b = document.createElement('button');
+    b.textContent = o.text;
+    b.onclick = function() { sendBubbleText(o.text, o.love, o.reply); };
+    rep.appendChild(b);
+  });
+}
+
+function sendBubbleMessage() {
+  var i = document.getElementById('bubble-input');
+  if (!i.value.trim()) return;
+  var t = i.value.trim();
+  i.value = '';
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var reply = getSmartReply(t, s.chats.main.name, s.chats.main.role);
+  sendBubbleText(t, 10, reply);
+}
+
+function sendBubbleText(txt, love, rep) {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  s.specialChat.messages.push({ sender: 'sent', text: txt });
+  s.chats.main.affinity = Math.min(100, s.chats.main.affinity + (love || 0));
+  s.specialChat.options = getNextOptions(s.specialChat.messages.length);
+  updateGlobalAffinity();
+  renderSpecialChat();
+  setTimeout(function() {
+    s.specialChat.messages.push({ sender: 'received', text: rep });
+    renderSpecialChat();
+  }, 600);
+}
 
 renderHub();
