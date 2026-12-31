@@ -102,7 +102,67 @@ function saveCustomStory() {
   renderHub();
   startStory(newStory.id);
 }
+function switchWATab(tab, btn) {
+  document.querySelectorAll('#wa-bottom-tabs button').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('chat-list').classList.toggle('hidden', tab === 'calls');
+  document.getElementById('wa-calls-view').classList.toggle('hidden', tab !== 'calls');
+}
 
+function switchSBTab(tab) {
+  ['home', 'chatroom', 'me'].forEach(function(t) {
+    document.getElementById('sb-view-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('sb-tab-' + t).classList.toggle('active', t === tab);
+  });
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (s) {
+    document.getElementById('sb-cover-img').src = s.cover;
+    document.getElementById('sb-avatar-img').src = s.widgetPhoto;
+    document.getElementById('sb-artist-name').innerHTML = s.chats.main.name + ' <span class="verified">✔</span>';
+    document.getElementById('sb-artist-sub').textContent = s.chats.main.role;
+    document.getElementById('sb-me-cover').src = s.cover;
+    document.getElementById('sb-me-avatar').src = s.widgetPhoto;
+  }
+}
+
+function answerFanQuestion() {
+  document.getElementById('sb-fan-question-box').classList.add('hidden');
+  sendBubbleText("Respondendo à Bianca: Vocês são o motivo do meu sorriso hoje! ♡", 15, "Os fãs foram à loucura com sua resposta! +500 subscribers 🎉");
+}
+
+function editStageName() {
+  var n = prompt("Novo Stage Name:");
+  if (n) {
+    document.getElementById('sb-stage-val').textContent = n + " ›";
+    document.getElementById('sb-me-name').textContent = n;
+  }
+}
+
+function changeSBPhoto(e, type) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    if (type === 'avatar') document.getElementById('sb-me-avatar').src = ev.target.result;
+    else document.getElementById('sb-me-cover').src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function switchXSub(tab) {
+  document.getElementById('x-tab-foryou').classList.toggle('active', tab === 'foryou');
+  document.getElementById('x-tab-mentions').classList.toggle('active', tab === 'mentions');
+  document.getElementById('x-compose-area').classList.toggle('hidden', tab === 'mentions');
+  var feed = document.getElementById('xtrends-feed');
+  if (tab === 'mentions') {
+    var s = stories.find(function(x) { return x.id === currentStoryId; });
+    feed.innerHTML = '<div class="tweet"><strong>@fan_oficial <small>replied to you</small></strong><p>RESPONDE A MINHA NOTIFICAÇÃO EU IMPLORO 😭❤️</p></div>' +
+                     '<div class="tweet"><strong>@noctis_files <small>replied to you</small></strong><p>Gente o flagra de vocês dois juntos ontem no backstage!! 👀🔥</p></div>' +
+                     '<div class="tweet"><strong>' + s.chats.main.name + ' <small>mentioned you</small></strong><p>Olha sua DM agora... preciso falar com você. ❤️</p></div>';
+  } else {
+    renderXTrends();
+  }
+}
 function renderHub() {
   var grid = document.getElementById('stories-grid');
   grid.innerHTML = '';
