@@ -9,20 +9,33 @@ var usedPhotoIndex = 1;
 
 function getAIImage(promptText, seed) {
   var num = usedPhotoIndex++;
-  var style = "photorealistic aesthetic portrait, 8k, ultra detailed, ";
+  var ethnicities = new Array("Korean", "Brazilian", "Italian", "Black Afro-descendant", "Latino", "Japanese", "European", "Arab");
+  var hairStyles = new Array("messy black hair", "blonde hair", "silver hair", "brown wavy hair", "short fade haircut", "long dark hair");
+  var eth = ethnicities[num % ethnicities.length];
+  var hair = hairStyles[(num * 3) % hairStyles.length];
 
-  if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
-    style += "dark gothic vampire romance, crimson shadows, moody dramatic dark lighting, castle aesthetic";
-  } else if (promptText.indexOf("COD") !== -1) {
-    style += "tactical military operator ghost skull mask, realistic action movie lighting, outdoor daylight";
-  } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
-    style += "handsome kpop idol smiling, bright colorful pastel studio lighting, concert stage glow, aesthetic selfie";
-  } else if (promptText.indexOf("GL") !== -1) {
-    style += "two gorgeous young women, soft golden hour sunlight, glamorous fashion editorial, warm aesthetic";
-  } else {
-    style += "handsome billionaire in luxury Italian suit, modern penthouse city view, warm golden lighting";
+  var subject = "handsome masculine young man, sharp jawline, " + eth + ", " + hair + ", ";
+  if (promptText.indexOf("GL") !== -1) {
+    subject = "gorgeous young woman, " + eth + ", " + hair + ", glamorous makeup, ";
+  } else if (promptText.indexOf("BL") !== -1) {
+    subject = "two handsome masculine young men together, " + eth + ", " + hair + ", ";
   }
 
+  var style = "photorealistic candid portrait, 8k, DSLR, ";
+  if (promptText.indexOf("Vampiro") !== -1 || promptText.indexOf("Demônio") !== -1) {
+    style += "dark gothic vampire romance, crimson shadows, moody dark lighting";
+  } else if (promptText.indexOf("COD") !== -1) {
+    style += "tactical military soldier wearing skull mask and headset, realistic action movie lighting";
+  } else if (promptText.indexOf("Idol") !== -1 || promptText.indexOf("Fã") !== -1) {
+    style += "kpop idol on stage, colorful neon pastel lighting, concert glow";
+  } else {
+    style += "luxury Italian tailored suit, modern penthouse, warm golden sunlight";
+  }
+
+  var host = ["image", "pollinations", "ai"].join(".");
+  return "https://" + host + "/prompt/" + encodeURIComponent(subject + style) + "?width=500&height=750&nologo=true&seed=" + (num * 131);
+}
+    
   var host = ["image", "pollinations", "ai"].join(".");
   return "https://" + host + "/prompt/" + encodeURIComponent(style) + "?width=500&height=750&nologo=true&seed=" + (num * 97);
 }
@@ -107,21 +120,18 @@ function saveCustomStory() {
   startStory(newStory.id);
 }
 
-function renderHub() {
-  var grid = document.getElementById('stories-grid');
-  grid.innerHTML = '';
-  stories.filter(function(s) {
-    var matchCat = currentFilter === 'all' || s.category === currentFilter || s.romanceType === currentFilter;
-    var matchText = s.title.toLowerCase().indexOf(currentSearch) !== -1 || s.desc.toLowerCase().indexOf(currentSearch) !== -1 || s.badge.toLowerCase().indexOf(currentSearch) !== -1;
-    return matchCat && matchText;
-  }).forEach(function(s) {
-    var card = document.createElement('div');
-    card.className = 'story-card';
-    card.innerHTML = '<img src="' + s.cover + '" onerror="this.style.background=\'#27272a\'" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
-    card.onclick = function() { startStory(s.id); };
-    grid.appendChild(card);
+var extraThemes = new Array("Desejo Proibido", "Noite em Seul", "O Pacto", "Segredo da Máfia", "Missão Noturna", "Beijo de Sangue", "Contrato de Amor", "Aliança Sombria", "Chamas Eternas", "Refém do Coração");
+var extraSub = new Array("Parte I", "Edição Especial", "Capítulo Secreto", "Versão Estendida", "Meia-Noite", "Sem Limites", "A Revanche", "O Retorno", "Tentação", "Juramento");
+
+for (var loop = 0; loop < 80; loop++) {
+  universes.forEach(function(u, idx) {
+    var tName = loop === 0 ? u.titles[0] : (extraThemes[(loop + idx) % extraThemes.length] + " • " + extraSub[loop % extraSub.length]);
+    var p1 = u.partners[(loop + idx) % u.partners.length];
+    var p2 = u.partners[(loop + idx + 1) % u.partners.length];
+    stories.push(buildStoryObject(u, tName, p1, p2));
   });
 }
+
 
 function filterStories(cat, btn) {
   currentFilter = cat;
