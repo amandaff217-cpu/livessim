@@ -195,7 +195,11 @@
       { category: "sobrenatural", romanceType: "bl", badge: "BL 💙 • Vampiro & Demônio", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Sombrio 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["O Vampiro e o Caçador (BL)", "Pacto com o Príncipe Demônio (BL)", "Eternidade Sob a Lua (BL)"], partners: [{ name: "Lucien Vlad 🩸", role: "Lorde dos Vampiros" }, { name: "Malakor 🔥", role: "Demônio das Sombras" }], opening: "Eu atravessei séculos na escuridão até encontrar você. Não tente fugir do nosso destino agora." },
       { category: "idol", romanceType: "gl", badge: "GL 💖 • Idol & Fã", themeClass: "theme-romance", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble GL 💖", cover: "assets/selfie_idol.jpg", widget: "assets/selfie_idol.jpg", titles: ["A Vocalista e a Bailarina (GL)", "Minha Bias Me Notou (GL)", "Segredo nos Camarins (GL)", "Amor no Comeback (GL)"], partners: [{ name: "Sora 💖", role: "Main Dancer" }, { name: "Yuna 💖", role: "Visual & Líder" }], opening: "Todo mundo acha que somos apenas colegas de grupo, mas meu coração dispara toda vez que você segura minha mão." },
       { category: "mafia", romanceType: "gl", badge: "GL 💖 • Máfia", themeClass: "theme-mafia", specialAppLabel: "BlackLine", specialAppTitle: "BlackLine VIP 🔒", cover: "assets/capa_mafia.jpg", widget: "assets/capa_mafia.jpg", titles: ["A Rainha da Máfia e a Espiã (GL)", "A Herdeira de Milão (GL)", "Imperatrizes da Noite (GL)"], partners: [{ name: "Valentina Moretti 💖", role: "Chefe Suprema" }, { name: "Chiara Rossi 💖", role: "Atiradora" }], opening: "Você entrou na minha mansão para me trair, mas agora eu não vou deixar você sair da minha vida." },
-      { category: "sobrenatural", romanceType: "gl", badge: "GL 💖 • Vampira & Demônia", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Carmesim 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["A Vampira e a Bruxa (GL)", "Beijo da Condessa (GL)", "Pacto da Demônia (GL)"], partners: [{ name: "Carmilla 🩸", role: "Condessa Vampira" }, { name: "Lilith 🔥", role: "Rainha Demônia" }], opening: "Uma única mordida minha e você será minha para toda a eternidade. Você aceita?" }
+      { category: "sobrenatural", romanceType: "gl", badge: "GL 💖 • Vampira & Demônia", themeClass: "theme-sobrenatural", specialAppLabel: "Grimório", specialAppTitle: "Grimório Carmesim 🩸", cover: "assets/capa_vampiro.jpg", widget: "assets/capa_vampiro.jpg", titles: ["A Vampira e a Bruxa (GL)", "Beijo da Condessa (GL)", "Pacto da Demônia (GL)"], partners: [{ name: "Carmilla 🩸", role: "Condessa Vampira" }, { name: "Lilith 🔥", role: "Rainha Demônia" }], opening: "Uma única mordida minha e você será minha para toda a eternidade. Você aceita?" },
+  { category: "cod", romanceType: "hetero", badge: "Hétero ❤️ • COD & Militar", themeClass: "theme-mafia", specialAppLabel: "Rádio Tático", specialAppTitle: "Frequência Task Force 141 💀", cover: "https://unsplash.com", widget: "https://unsplash.com", titles: ["Missão Secreta com Ghost 💀", "Sob a Máscara de König", "Resgate na Zona Vermelha", "Noite na Base da Task Force"], partners: [{ name: "Simon 'Ghost' Riley 💀", role: "Tenente • Task Force 141" }, { name: "König 🪖", role: "Operador Sniper • KorTac" }], opening: "Abaixa a cabeça e fica perto de mim. Ninguém toca em você enquanto eu estiver respirando." },
+  { category: "cod", romanceType: "bl", badge: "BL 💙 • COD & Militar", themeClass: "theme-mafia", specialAppLabel: "Rádio Tático", specialAppTitle: "Canal Privado 141 💀", cover: "https://unsplash.com", widget: "https://unsplash.com", titles: ["Ghost & Você: Ordem Silenciosa (BL)", "Parceiros de Trincheira (BL)", "Atrás da Máscara de Caveira (BL)"], partners: [{ name: "Simon 'Ghost' Riley 💀", role: "Tenente • Task Force 141" }, { name: "John 'Soap' MacTavish 💙", role: "Sargento • Task Force 141" }], opening: "Eu nunca tiro essa máscara na frente de ninguém... mas com você é diferente. Fecha a porta do alojamento." },
+  { category: "cod", romanceType: "gl", badge: "GL 💖 • COD & Militar", themeClass: "theme-mafia", specialAppLabel: "Rádio Tático", specialAppTitle: "Canal Secreto Cartel 💀", cover: "https://unsplash.com", widget: "https://unsplash.com", titles: ["Valeria Garza: Aliança Perigosa (GL)", "A Comandante e a Espiã (GL)", "Fogo Cruzado em Las Almas (GL)"], partners: [{ name: "Valeria 'El Sin Nombre' 💖", role: "Líder do Cartel de Las Almas" }, { name: "Kate Laswell 💖", role: "Oficial da CIA" }], opening: "Você apontou uma arma para mim na missão passada, mas nós duas sabemos que você não quer puxar o gatilho." }
+
     ];
 
     var stories = [];
@@ -205,11 +209,44 @@
       "Korean", "Brazilian", "Italian", "Black Afro-descendant",
       "Latina Hispanic", "Japanese", "Middle Eastern", "Scandinavian", "Mixed-race"
     ];
-        function getAIImage(promptText, seed) {
-      var gender = (promptText.indexOf("GL") !== -1 || promptText.indexOf("Sora") !== -1 || promptText.indexOf("Valentina") !== -1 || promptText.indexOf("Carmilla") !== -1) ? "women" : "men";
-      var num = (seed % 95) + 1;
-            var domain = "https://" + "randomuser.me";
-      return domain + "/api/portraits/" + gender + "/" + num + ".jpg";
+                        var uBase = "https://" + ["images", "unsplash", "com"].join(".") + "/photo-";
+
+
+    var uEnd = "?auto=format&fit=crop&w=500&q=80";
+
+    var aestheticMen = [
+      uBase + "1506794778202-cad84cf45f1d" + uEnd,
+      uBase + "1519085360753-af0119f7cbe7" + uEnd,
+      uBase + "1500648767791-00dcc994a43e" + uEnd,
+      uBase + "1513956589380-bad6acb9b9d4" + uEnd,
+      uBase + "1504257432389-52343af06ae3" + uEnd,
+      uBase + "1539571696357-5a69c17a67c6" + uEnd
+    ];
+
+    var aestheticWomen = [
+      uBase + "1534528741775-53994a69daeb" + uEnd,
+      uBase + "1524504388940-b1c1722653e1" + uEnd,
+      uBase + "1531746020798-e6953c6e8e04" + uEnd,
+      uBase + "1529626455594-4ff0802cfb7e" + uEnd,
+      uBase + "1488426862026-3ee34a7d66df" + uEnd,
+      uBase + "1544005313-94ddf0286df2" + uEnd
+    ];
+
+    var tacticalPhotos = [
+      uBase + "1509198397868-475647b2a1e5" + uEnd,
+      uBase + "1542296332-2e4473faf563" + uEnd,
+      uBase + "1518709268805-4e9042af9f23" + uEnd
+    ];
+
+
+    function getAIImage(promptText, seed) {
+      if (promptText.indexOf("COD") !== -1 || promptText.indexOf("Ghost") !== -1 || promptText.indexOf("Militar") !== -1) {
+        return tacticalPhotos[seed % tacticalPhotos.length];
+      }
+      var isFemale = (promptText.indexOf("GL") !== -1 || promptText.indexOf("Sora") !== -1 || promptText.indexOf("Valentina") !== -1 || promptText.indexOf("Carmilla") !== -1 || promptText.indexOf("Valeria") !== -1);
+      var list = isFemale ? aestheticWomen : aestheticMen;
+      return list[seed % list.length];
+    }
 
     }
 
