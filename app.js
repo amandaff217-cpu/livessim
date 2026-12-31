@@ -125,12 +125,18 @@ function renderHub() {
     return matchCat && matchText;
   });
 
+  var fbHost = ["api", "dicebear", "com"].join(".");
   var slice = filtered.slice(0, visibleCount);
   slice.forEach(function(s, idx) {
     var card = document.createElement('div');
     card.className = 'story-card';
-    var fallbackUrl = "https://" + "https://dicebear.com" + "/9.x/lorelei/svg?seed=" + encodeURIComponent(s.title + idx) + "&backgroundColor=1e1b4b,311042,4c0519";
-    card.innerHTML = '<img src="' + s.cover + '" onerror="this.onerror=null; this.src=\'' + fallbackUrl + '\';" style="background:#1c1926" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
+    var fbUrl = "https://" + fbHost + "/9.x/lorelei/svg?seed=" + encodeURIComponent(s.title + idx) + "&backgroundColor=1e1b4b,311042,4c0519";
+    card.innerHTML = '<img src="' + s.cover + '" style="background:#1c1926" /><div class="story-overlay"><span class="badge-cat">' + s.badge + '</span><h3>' + s.title + '</h3><p>' + s.desc + '</p></div>';
+    var imgEl = card.querySelector('img');
+    imgEl.onerror = function() {
+      this.onerror = null;
+      this.src = fbUrl;
+    };
     card.onclick = function() { startStory(s.id); };
     grid.appendChild(card);
   });
