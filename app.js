@@ -5,22 +5,45 @@ var currentFilter = 'all';
 var currentSearch = '';
 var isXDMOpen = false;
 
-function getAIImage(promptText, seed) {
-  var menIds = new Array("1506794778202-cad84cf45f1d", "1519085360753-af0119f7cbe7", "1500648767791-00dcc994a43e", "1513956589380-bad6acb9b9d4", "1504257432389-52343af06ae3", "1539571696357-5a69c17a67c6");
-  var womenIds = new Array("1534528741775-53994a69daeb", "1524504388940-b1c1722653e1", "1531746020798-e6953c6e8e04", "1529626455594-4ff0802cfb7e", "1488426862026-3ee34a7d66df", "1544005313-94ddf0286df2");
-  var tacIds = new Array("1509198397868-475647b2a1e5", "1542296332-2e4473faf563", "1518709268805-4e9042af9f23");
+var usedPhotoIndex = 0;
 
-  var list = menIds;
+function getAIImage(promptText, seed) {
+  var youngMenIds = new Array(
+    "1506794778202-cad84cf45f1d", "1519085360753-af0119f7cbe7", "1500648767791-00dcc994a43e",
+    "1513956589380-bad6acb9b9d4", "1504257432389-52343af06ae3", "1539571696357-5a69c17a67c6",
+    "1521119989659-a83eee488004", "1534030347209-467a5b0ad3e6", "1492562080023-ab3db95bfbce",
+    "1507003211169-0a1dd7228f2d", "1522075469751-3a6694fb2f61", "1519345182560-3f2917c472ef",
+    "1488161628813-04466f872be2", "1501196354995-cbb51c65aaea", "1528892952291-009c663ce843",
+    "1514222709107-a180c68d72b4", "1503443207922-dff7d543fd0e", "1531891437562-4301cf35b7e4",
+    "1520975954732-35dd22299614", "1508341591423-4347099e1f19"
+  );
+
+  var youngWomenIds = new Array(
+    "1534528741775-53994a69daeb", "1524504388940-b1c1722653e1", "1531746020798-e6953c6e8e04",
+    "1529626455594-4ff0802cfb7e", "1488426862026-3ee34a7d66df", "1544005313-94ddf0286df2",
+    "1517841905240-472988babdf9", "1524502397800-2eeaad7c3fe5", "1502823403499-6ccfcf4fb453",
+    "1515886657613-9f3515b0c78f", "1529139574466-a303027c120b", "1513379733131-47fc74b45b1a",
+    "1494790108377-be9c29b29330", "1524250502761-1ac6f2e30d43"
+  );
+
+  var tacIds = new Array(
+    "1509198397868-475647b2a1e5", "1542296332-2e4473faf563", "1518709268805-4e9042af9f23",
+    "1533227268428-f9ed0900fb3b", "1519085360753-af0119f7cbe7"
+  );
+
+  var idx = usedPhotoIndex++;
+  var list = youngMenIds;
   if (promptText.indexOf("COD") !== -1) {
     list = tacIds;
   } else if (promptText.indexOf("GL") !== -1) {
-    list = womenIds;
+    list = youngWomenIds;
   }
 
-  var chosen = list[seed % list.length];
+  var chosen = list[idx % list.length];
   var host = ["images", "unsplash", "com"].join(".");
-  return "https://" + host + "/photo-" + chosen + "?auto=format&fit=crop&w=500&q=80";
+  return "https://" + host + "/photo-" + chosen + "?auto=format&fit=crop&w=500&q=85";
 }
+
 var universes = [
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Idol", themeClass: "theme-idol", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble Oficial 🫧", titles: ["Bastidores da Fama", "Flagra no Estúdio B", "Turnê Mundial Proibida"], partners: [{ name: "Vesper ❤️", role: "Vocalista Principal" }, { name: "Haruto", role: "Dançarino Líder" }], opening: "O Star Shot acabou de soltar nossa foto juntos. Você quer que eu assuma nosso namoro agora?" },
   { category: "idol", romanceType: "hetero", badge: "Hétero ❤️ • Fã de Idol", themeClass: "theme-fan", specialAppLabel: "StarBubble", specialAppTitle: "StarBubble VIP 🫧", titles: ["Notificação do Bias", "Fila 1 do Fansign", "A Carta que Ele Leu"], partners: [{ name: "Vesper 🫧", role: "Seu Bias • Ídolo Global" }, { name: "Kaien", role: "Maknae de Ouro" }], opening: "Não conta pra ninguém que consegui seu contato... desde que li sua carta no fansign não paro de pensar em você." },
