@@ -143,3 +143,57 @@ body {
 .card-box { padding: 12px 0; border-bottom: 1px solid #e5e7eb; font-size: 14px; line-height: 1.5; }
 .bottom-nav { height: 42px; background: rgba(0, 0, 0, 0.88); display: flex; justify-content: space-around; align-items: center; }
 .bottom-nav button { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
+/* === ESTILO WHATSAPP, STARBUBBLE E X === */
+.sub-tabs { display: flex; justify-content: space-around; padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.2); }
+.sub-tabs button { background: none; border: none; display: flex; flex-direction: column; align-items: center; font-size: 15px; cursor: pointer; gap: 2px; }
+.sub-tabs small { font-size: 10px; }
+.dark-tabs { background: #0b141a; color: #8696a0; }
+.dark-tabs button { color: #8696a0; }
+.dark-tabs button.active { color: #25d366; font-weight: bold; }
+.light-tabs { background: #ffffff; color: #64748b; }
+.light-tabs button { color: #64748b; }
+.light-tabs button.active { color: #7c3aed; font-weight: bold; }
+
+.wa-theme { background: #0b141a; color: #e9edef; }
+.wa-header { background: #0b141a; padding: 10px 14px 6px; }
+.wa-top-row { display: flex; justify-content: space-between; align-items: center; }
+.wa-top-row h2 { font-size: 19px; color: #e9edef; }
+.wa-back { background: none; border: none; color: #e9edef; font-size: 24px; cursor: pointer; }
+.wa-search input { width: 100%; background: #202c33; border: none; border-radius: 20px; padding: 7px 14px; color: #fff; margin: 8px 0; font-size: 12px; }
+.wa-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.wa-pill { background: #202c33; color: #8696a0; padding: 4px 10px; border-radius: 14px; font-size: 11px; white-space: nowrap; }
+.wa-pill.active { background: #0a332c; color: #25d366; font-weight: 600; }
+.wa-bg { background: #0b141a; }
+
+.sb-theme { background: #ffffff; color: #1e293b; }
+.sb-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #f1f5f9; }
+.sb-back { background: none; border: none; font-size: 22px; cursor: pointer; }
+.sb-online { background: #dcfce7; color: #16a34a; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+.sb-banner-wrap { position: relative; height: 115px; background: #e2e8f0; }
+.sb-cover { width: 100%; height: 100%; object-fit: cover; }
+.sb-avatar { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; position: absolute; bottom: -30px; left: 16px; object-fit: cover; background: #cbd5e1; }
+.sb-artist-info { margin: 34px 16px 10px; }
+.verified { color: #3b82f6; font-size: 13px; }
+.sb-stats-card { margin: 8px 14px; padding: 12px; border: 1px solid #f1f5f9; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.sb-stats-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.sb-stats-row strong { font-size: 22px; }
+.sb-today { background: #ffe4e6; color: #e11d48; font-size: 11px; padding: 3px 8px; border-radius: 10px; font-weight: 600; }
+.sb-mood-pill { margin: 8px 14px; background: #f3e8ff; color: #7e22ce; text-align: center; padding: 6px; border-radius: 12px; font-size: 12px; }
+.sb-question-preview { margin: 8px 14px; padding: 10px; background: #f8fafc; border-radius: 12px; font-size: 12px; cursor: pointer; }
+.sb-tag { background: #9333ea; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+.sb-cta-btn { width: calc(100% - 28px); margin: 10px 14px; padding: 12px; border: none; border-radius: 22px; background: linear-gradient(90deg, #a855f7, #9333ea); color: #fff; font-weight: bold; cursor: pointer; }
+.sb-chatroom { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+.sb-chat-bg { background: linear-gradient(180deg, #e9d5ff, #f3e8ff); }
+.sb-fan-box { background: #fff; margin: 6px 10px; padding: 10px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); font-size: 12px; }
+.sb-fan-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.sb-fan-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.btn-ignore { background: #f1f5f9; border: none; padding: 5px 12px; border-radius: 12px; font-size: 11px; }
+.btn-answer { background: #9333ea; color: #fff; border: none; padding: 5px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.sb-me-list { margin: 10px 14px; border: 1px solid #f1f5f9; border-radius: 12px; overflow: hidden; }
+.sb-me-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 13px; cursor: pointer; }
+
+.x-header { background: #fff; border-bottom: 1px solid #e2e8f0; }
+.x-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; }
+.x-sub-tabs { display: flex; }
+.x-sub-tabs button { flex: 1; background: none; border: none; padding: 8px; font-weight: 600; color: #64748b; border-bottom: 2px solid transparent; cursor: pointer; }
+.x-sub-tabs button.active { color: #0f172a; border-bottom-color: #1d9bf0; }
