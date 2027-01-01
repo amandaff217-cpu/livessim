@@ -447,41 +447,35 @@ function sendBubbleText(txt, love, rep) {
 
 renderHub();
 (function enableDynamicWallpapers() {
+  var uHost = ["images", "unsplash", "com"].join(".");
+  var fixedWallpapers = new Array(
+    "https://" + uHost + "/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=85", // Céu estrelado roxo fofo
+    "https://" + uHost + "/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=85", // Gatinho fofo aesthetic
+    "https://" + uHost + "/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=600&q=85", // Flores de cerejeira rosa (Sakura)
+    "https://" + uHost + "/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=85", // Praia pôr do sol pastel
+    "https://" + uHost + "/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=600&q=85", // Nuvens fofas cor-de-rosa
+    "https://" + uHost + "/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=85", // Noite mágica com brilho
+    "https://" + uHost + "/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=85", // Estética neon gamer/tático
+    "https://" + uHost + "/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=85", // Galáxia pastel
+    "https://" + uHost + "/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=85", // Corações e luzes bokeh
+    "https://" + uHost + "/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=85"  // Paisagem cinematográfica
+  );
+
   var origStart = startStory;
   startStory = function(storyId) {
     origStart(storyId);
     var s = stories.find(function(item) { return item.id === storyId; });
     if (!s) return;
 
-    var phone = document.getElementById('phone-container');
-    var lock = document.getElementById('screen-lock');
-    var home = document.getElementById('screen-home');
+    // Pega sempre o mesmo papel de parede baseado no número fixo da história
+    var num = parseInt(storyId.split('_')[1]) || 1;
+    var chosenWp = fixedWallpapers[num % fixedWallpapers.length];
 
-    // Escolhe a categoria de ilustração conforme a história
-    var endpoint = "https://" + ["nekos", "best"].join(".") + "/api/v2/husbando";
-    if (s.romanceType === "gl") {
-      endpoint = "https://" + ["nekos", "best"].join(".") + "/api/v2/waifu";
-    } else if (s.category === "sobrenatural" || s.category === "mafia" || s.category === "cod") {
-      endpoint = "https://" + ["nekos", "best"].join(".") + "/api/v2/husbando";
-    }
-
-    fetch(endpoint)
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data && data.results && data.results[0] && data.results[0].url) {
-          var artUrl = data.results[0].url;
-          var bgStyle = "linear-gradient(to bottom, rgba(0,0,0,0.25), rgba(0,0,0,0.65)), url('" + artUrl + "') center / cover no-repeat";
-          [phone, lock, home].forEach(function(el) {
-            if (el) el.style.setProperty('background', bgStyle, 'important');
-          });
-          // Atualiza também o widget de foto e a capa do StarBubble com a arte do personagem
-          var widgetImg = document.getElementById('home-widget-photo');
-          if (widgetImg) widgetImg.src = artUrl;
-          s.cover = artUrl;
-          s.widgetPhoto = artUrl;
-        }
-      })
-      .catch(function() {});
+    var bgStyle = "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + chosenWp + "') center / cover no-repeat";
+    ['phone-container', 'screen-lock', 'screen-home'].forEach(function(elId) {
+      var el = document.getElementById(elId);
+      if (el) el.style.setProperty('background', bgStyle, 'important');
+    });
   };
 })();
 
