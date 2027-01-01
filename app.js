@@ -446,76 +446,124 @@ function sendBubbleText(txt, love, rep) {
 }
 
 renderHub();
+var wpTargetMode = 'both';
+var savedLockWallpapers = {};
+var savedHomeWallpapers = {};
+
+var uHostWp = ["images", "unsplash", "com"].join(".");
+var themesCatalog = [
+  { label: "Anime Estelar ✨", url: "https://" + uHostWp + "/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=85" },
+  { label: "Filme Fantasia 🌙", url: "https://" + uHostWp + "/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=85" },
+  { label: "Ação & Tático 💀", url: "https://" + uHostWp + "/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=85" },
+  { label: "Castelo Gótico 🏰", url: "https://" + uHostWp + "/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=600&q=85" },
+  { label: "Cerejeiras Sakura 🌸", url: "https://" + uHostWp + "/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=600&q=85" },
+  { label: "Praia Pôr do Sol 🌅", url: "https://" + uHostWp + "/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=85" },
+  { label: "Nuvens Rosa ☁️", url: "https://" + uHostWp + "/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=600&q=85" },
+  { label: "Gatinho Fofo 🐱", url: "https://" + uHostWp + "/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=85" },
+  { label: "Cachorrinho 🐶", url: "https://" + uHostWp + "/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=85" },
+  { label: "Cinema Neon 🎬", url: "https://" + uHostWp + "/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=85" },
+  { label: "Montanhas 🏔️", url: "https://" + uHostWp + "/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=85" },
+  { label: "Militar Aéreo 🚁", url: "https://" + uHostWp + "/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=600&q=85" }
+];
+
+function setWpTarget(mode, btn) {
+  wpTargetMode = mode;
+  document.querySelectorAll('#app-temas .pill').forEach(function(p) { p.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+}
+
+function applyStoryWallpapers(storyId) {
+  var lockUrl = savedLockWallpapers[storyId];
+  var homeUrl = savedHomeWallpapers[storyId];
+  var lockEl = document.getElementById('screen-lock');
+  var homeEl = document.getElementById('screen-home');
+  var phoneEl = document.getElementById('phone-container');
+
+  if (lockEl && lockUrl) lockEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + lockUrl + "') center / cover no-repeat", 'important');
+  if (homeEl && homeUrl) homeEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
+  if (phoneEl && homeUrl) phoneEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
+}
+
+function chooseThemeWallpaper(url) {
+  if (!currentStoryId) return;
+  if (wpTargetMode === 'both' || wpTargetMode === 'lock') savedLockWallpapers[currentStoryId] = url;
+  if (wpTargetMode === 'both' || wpTargetMode === 'home') savedHomeWallpapers[currentStoryId] = url;
+  applyStoryWallpapers(currentStoryId);
+  alert("Papel de parede aplicado! ✨");
+}
+
+function uploadCustomWallpaper(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) { chooseThemeWallpaper(ev.target.result); };
+  r.readAsDataURL(f);
+}
+
+function randomizeCurrentWallpaper() {
+  var item = themesCatalog[Math.floor(Math.random() * themesCatalog.length)];
+  chooseThemeWallpaper(item.url);
+}
+
+function renderTemasApp() {
+  var grid = document.getElementById('temas-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  themesCatalog.forEach(function(item) {
+    var card = document.createElement('div');
+    card.style.cssText = "height:150px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; border:2px solid rgba(255,255,255,0.15);";
+    card.innerHTML = '<img src="' + item.url + '" style="width:100%; height:100%; object-fit:cover;" /><span style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.65); padding:5px; font-size:11px; text-align:center;">' + item.label + '</span>';
+    card.onclick = function() { chooseThemeWallpaper(item.url); };
+    grid.appendChild(card);
+  });
+
+  // Carrega também 4 personagens de anime aleatórios na galeria de temas
+  var animeApi = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + (Math.random() > 0.5 ? "husbando" : "waifu") + "?amount=4";
+  fetch(animeApi).then(function(r) { return r.json(); }).then(function(d) {
+    if (d && d.results) {
+      d.results.forEach(function(art, i) {
+        var card = document.createElement('div');
+        card.style.cssText = "height:150px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; border:2px solid #8b5cf6;";
+        card.innerHTML = '<img src="' + art.url + '" style="width:100%; height:100%; object-fit:cover;" /><span style="position:absolute; bottom:0; left:0; right:0; background:rgba(139,92,246,0.85); padding:5px; font-size:11px; text-align:center;">Personagem Anime #' + (i + 1) + '</span>';
+        card.onclick = function() { chooseThemeWallpaper(art.url); };
+        grid.appendChild(card);
+      });
+    }
+  }).catch(function() {});
+}
+
 (function enableDynamicWallpapers() {
-  var uHost = ["images", "unsplash", "com"].join(".");
-  var mixedPhotos = new Array(
-    // Cenas estilo Filmes (Ação, Sci-Fi, Fantasia, Neon)
-    "1534447677768-be436bb09401", // Filme Fantasia / Magia Noturna
-    "1518709268805-4e9042af9f23", // Filme Sci-Fi / Espaço Neon
-    "1509198397868-475647b2a1e5", // Filme Ação / Gamer Tático
-    "1542296332-2e4473faf563",    // Filme Militar / Helicóptero
-    "1514539079130-25950c84af65", // Castelo Gótico de Filme
-    "1536440136628-849c177e76a1", // Cinema / Luzes de Filme
-    // Paisagens Estéticas
-    "1507525428034-b723cf961d3e", // Praia Pôr do Sol
-    "1522383225653-ed111181a951", // Cerejeiras Sakura
-    "1513002749550-c59d786b8e6c", // Nuvens Cor-de-Rosa
-    "1470071459604-3b5ec3a7fe05", // Montanhas ao Amanhecer
-    // Apenas 2 Gatinhos e 2 Cachorrinhos
-    "1514888286974-6c03e2ca1dba", // Gatinho 1
-    "1543466835-00a7907e9de1",    // Cachorrinho 1
-    "1573865526739-10659fec78a5", // Gatinho 2
-    "1587300003388-59208cc962cb"  // Cachorrinho 2
-  );
-
-  var savedStoryWallpapers = {};
-
-  function applyWp(url) {
-    var bgStyle = "linear-gradient(to bottom, rgba(0,0,0,0.22), rgba(0,0,0,0.6)), url('" + url + "') center / cover no-repeat";
-    ['phone-container', 'screen-lock', 'screen-home'].forEach(function(elId) {
-      var el = document.getElementById(elId);
-      if (el) el.style.setProperty('background', bgStyle, 'important');
-    });
-  }
+  var origOpenApp = openApp;
+  openApp = function(app, cid) {
+    if (app === 'temas') renderTemasApp();
+    origOpenApp(app, cid);
+  };
 
   var origStart = startStory;
   startStory = function(storyId) {
     origStart(storyId);
-    var s = stories.find(function(item) { return item.id === storyId; });
-    if (!s) return;
-
-    // Se essa história já tem um papel de parede salvo, usa sempre o mesmo!
-    if (savedStoryWallpapers[storyId]) {
-      applyWp(savedStoryWallpapers[storyId]);
+    if (savedLockWallpapers[storyId] || savedHomeWallpapers[storyId]) {
+      applyStoryWallpapers(storyId);
       return;
     }
 
-    var num = parseInt(storyId.split('_')[1]) || 1;
-
-    // Histórias pares (50%): Personagens de Anime diferentes
-    if (num % 2 === 0) {
-      var animeCat = (s.romanceType === "gl") ? "waifu" : "husbando";
-      var animeApi = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + animeCat;
-      fetch(animeApi)
-        .then(function(r) { return r.json(); })
-        .then(function(d) {
-          var url = d && d.results && d.results[0] && d.results[0].url;
-          if (url) {
-            savedStoryWallpapers[storyId] = url;
-            applyWp(url);
-          }
-        })
-        .catch(function() {
-          var fallback = "https://" + uHost + "/photo-" + mixedPhotos[num % mixedPhotos.length] + "?auto=format&fit=crop&w=600&q=85";
-          savedStoryWallpapers[storyId] = fallback;
-          applyWp(fallback);
-        });
+    // Sorteio 100% aleatório (sem regra de par ou ímpar)
+    if (Math.random() < 0.5) {
+      var cat = Math.random() < 0.5 ? "husbando" : "waifu";
+      var api = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + cat;
+      fetch(api).then(function(r) { return r.json(); }).then(function(d) {
+        var url = d && d.results && d.results[0] && d.results[0].url;
+        if (url) {
+          savedLockWallpapers[storyId] = url;
+          savedHomeWallpapers[storyId] = url;
+          applyStoryWallpapers(storyId);
+        }
+      }).catch(function() {});
     } else {
-      // Histórias ímpares (50%): Cenas de Filmes, Paisagens e 4 Bichinhos
-      var code = mixedPhotos[Math.floor(num / 2) % mixedPhotos.length];
-      var chosenWp = "https://" + uHost + "/photo-" + code + "?auto=format&fit=crop&w=600&q=85";
-      savedStoryWallpapers[storyId] = chosenWp;
-      applyWp(chosenWp);
+      var pick = themesCatalog[Math.floor(Math.random() * themesCatalog.length)].url;
+      savedLockWallpapers[storyId] = pick;
+      savedHomeWallpapers[storyId] = pick;
+      applyStoryWallpapers(storyId);
     }
   };
 })();
