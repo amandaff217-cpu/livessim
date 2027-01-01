@@ -452,70 +452,73 @@ var savedHomeWallpapers = {};
 
 var uHostWp = ["images", "unsplash", "com"].join(".");
 var themesCatalog = [
-  { label: "Anime Estelar ✨", url: "https://" + uHostWp + "/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=85" },
-  { label: "Filme Fantasia 🌙", url: "https://" + uHostWp + "/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=85" },
-  { label: "Ação & Tático 💀", url: "https://" + uHostWp + "/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=85" },
-  { label: "Castelo Gótico 🏰", url: "https://" + uHostWp + "/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=600&q=85" },
-  { label: "Cerejeiras Sakura 🌸", url: "https://" + uHostWp + "/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=600&q=85" },
-  { label: "Praia Pôr do Sol 🌅", url: "https://" + uHostWp + "/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=85" },
-  { label: "Nuvens Rosa ☁️", url: "https://" + uHostWp + "/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=600&q=85" },
+  // Clean & Fofos (Pastel, Minimalista, Bichinhos, Flores)
+  { label: "Nuvens Pastel ☁️", url: "https://" + uHostWp + "/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=600&q=85" },
+  { label: "Sakura Clean 🌸", url: "https://" + uHostWp + "/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=600&q=85" },
+  { label: "Céu Rosé Suave 🌷", url: "https://" + uHostWp + "/photo-1517483000871-1dbf64a6e1c6?auto=format&fit=crop&w=600&q=85" },
+  { label: "Minimalista Bege 🤍", url: "https://" + uHostWp + "/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=600&q=85" },
   { label: "Gatinho Fofo 🐱", url: "https://" + uHostWp + "/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=85" },
   { label: "Cachorrinho 🐶", url: "https://" + uHostWp + "/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=85" },
-  { label: "Cinema Neon 🎬", url: "https://" + uHostWp + "/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=85" },
-  { label: "Montanhas 🏔️", url: "https://" + uHostWp + "/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=85" },
-  { label: "Militar Aéreo 🚁", url: "https://" + uHostWp + "/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=600&q=85" }
+  { label: "Praia Calma 🌊", url: "https://" + uHostWp + "/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=85" },
+  { label: "Lavanda Clean 💜", url: "https://" + uHostWp + "/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=600&q=85" },
+  { label: "Gatinho Branco 🐾", url: "https://" + uHostWp + "/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=85" },
+  { label: "Filhote Fofo 🐕", url: "https://" + uHostWp + "/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=85" },
+  { label: "Tulipas Pastel 🌷", url: "https://" + uHostWp + "/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=600&q=85" },
+  { label: "Luzes Suaves ✨", url: "https://" + uHostWp + "/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=85" },
+
+  // Filmes de Super-Heróis, Ação & Fantasia Épica
+  { label: "Herói & Aranha 🕷️", url: "https://" + uHostWp + "/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=600&q=85" },
+  { label: "Cavaleiro Noturno 🦇", url: "https://" + uHostWp + "/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=600&q=85" },
+  { label: "Armadura Tech ⚡", url: "https://" + uHostWp + "/photo-1612036782180-6f0b6cd846fe?auto=format&fit=crop&w=600&q=85" },
+  { label: "Cosplay Heroína 🦸‍♀️", url: "https://" + uHostWp + "/photo-1608889175123-8ee362201f81?auto=format&fit=crop&w=600&q=85" },
+  { label: "Metrópole Heróis 🏙️", url: "https://" + uHostWp + "/photo-1519608487953-ef993c834017?auto=format&fit=crop&w=600&q=85" },
+  { label: "Trovão & Energia ⚡", url: "https://" + uHostWp + "/photo-1605806616949-1e87b487fc2f?auto=format&fit=crop&w=600&q=85" },
+  { label: "Guardião Galáctico 🚀", url: "https://" + uHostWp + "/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=85" },
+  { label: "Operação Tática 💀", url: "https://" + uHostWp + "/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=85" }
 ];
 
-function setWpTarget(mode, btn) {
-  wpTargetMode = mode;
-  document.querySelectorAll('#app-temas .pill').forEach(function(p) { p.classList.remove('active'); });
-  if (btn) btn.classList.add('active');
-}
-
-function applyStoryWallpapers(storyId) {
-  var lockUrl = savedLockWallpapers[storyId];
-  var homeUrl = savedHomeWallpapers[storyId];
-  var lockEl = document.getElementById('screen-lock');
-  var homeEl = document.getElementById('screen-home');
-  var phoneEl = document.getElementById('phone-container');
-
-  if (lockEl && lockUrl) lockEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + lockUrl + "') center / cover no-repeat", 'important');
-  if (homeEl && homeUrl) homeEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
-  if (phoneEl && homeUrl) phoneEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
-}
-
-function chooseThemeWallpaper(url) {
-  if (!currentStoryId) return;
-  if (wpTargetMode === 'both' || wpTargetMode === 'lock') savedLockWallpapers[currentStoryId] = url;
-  if (wpTargetMode === 'both' || wpTargetMode === 'home') savedHomeWallpapers[currentStoryId] = url;
-  applyStoryWallpapers(currentStoryId);
-  alert("Papel de parede aplicado! ✨");
-}
-
-function uploadCustomWallpaper(e) {
-  var f = e.target.files[0];
-  if (!f) return;
-  var r = new FileReader();
-  r.onload = function(ev) { chooseThemeWallpaper(ev.target.result); };
-  r.readAsDataURL(f);
-}
-
-function randomizeCurrentWallpaper() {
-  var item = themesCatalog[Math.floor(Math.random() * themesCatalog.length)];
-  chooseThemeWallpaper(item.url);
+function loadMoreAnimeWallpapers(grid) {
+  var baseAnime = "https://" + ["nekos", "best"].join(".") + "/api/v2/";
+  ['husbando', 'waifu'].forEach(function(type) {
+    fetch(baseAnime + type + "?amount=8").then(function(r) { return r.json(); }).then(function(d) {
+      if (d && d.results) {
+        d.results.forEach(function(art, i) {
+          var card = document.createElement('div');
+          card.style.cssText = "height:155px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; border:2px solid #8b5cf6;";
+          var label = (type === 'husbando' ? 'Anime Boy ✨' : 'Anime Girl 🌸');
+          card.innerHTML = '<img src="' + art.url + '" style="width:100%; height:100%; object-fit:cover;" /><span style="position:absolute; bottom:0; left:0; right:0; background:rgba(139,92,246,0.88); padding:5px; font-size:11px; text-align:center;">' + label + '</span>';
+          card.onclick = function() { chooseThemeWallpaper(art.url); };
+          grid.appendChild(card);
+        });
+      }
+    }).catch(function() {});
+  });
 }
 
 function renderTemasApp() {
   var grid = document.getElementById('temas-grid');
   if (!grid) return;
   grid.innerHTML = '';
+
+  // Botão no topo para gerar +16 personagens de anime novos a qualquer momento
+  var moreAnimeBtn = document.createElement('button');
+  moreAnimeBtn.style.cssText = "grid-column: 1 / -1; background: linear-gradient(90deg, #8b5cf6, #ec4899); color: #fff; border: none; padding: 10px; border-radius: 12px; font-weight: bold; font-size: 12px; cursor: pointer;";
+  moreAnimeBtn.textContent = "✨ Carregar +16 Personagens de Anime";
+  moreAnimeBtn.onclick = function() { loadMoreAnimeWallpapers(grid); };
+  grid.appendChild(moreAnimeBtn);
+
+  // Carrega os 16 personagens de anime logo de início
+  loadMoreAnimeWallpapers(grid);
+
+  // Carrega os 20 papéis de parede prontos (Clean/Fofos + Super-Heróis)
   themesCatalog.forEach(function(item) {
     var card = document.createElement('div');
-    card.style.cssText = "height:150px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; border:2px solid rgba(255,255,255,0.15);";
-    card.innerHTML = '<img src="' + item.url + '" style="width:100%; height:100%; object-fit:cover;" /><span style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.65); padding:5px; font-size:11px; text-align:center;">' + item.label + '</span>';
+    card.style.cssText = "height:155px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; border:2px solid rgba(255,255,255,0.15);";
+    card.innerHTML = '<img src="' + item.url + '" style="width:100%; height:100%; object-fit:cover;" /><span style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.68); padding:5px; font-size:11px; text-align:center;">' + item.label + '</span>';
     card.onclick = function() { chooseThemeWallpaper(item.url); };
     grid.appendChild(card);
   });
+}
 
   // Carrega também 4 personagens de anime aleatórios na galeria de temas
   var animeApi = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + (Math.random() > 0.5 ? "husbando" : "waifu") + "?amount=4";
