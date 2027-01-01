@@ -125,27 +125,90 @@ function switchWATab(tab, btn) {
   }
 }
 
-function openNewWAContactModal() {
-  document.getElementById('wa-contact-modal').classList.remove('hidden');
-}
+var universeContactsPool = {
+  idol: [
+    { name: "Junho Park", role: "Manager", msg: "Precisamos conversar sobre os rumores na internet..." },
+    { name: "Kang Seojun", role: "NOCTIS • Sênior", msg: "Vi sua apresentação hoje. Nada mal." },
+    { name: "Gia", role: "ACE", msg: "Ei! Quer ensaiar comigo depois do horário?" },
+    { name: "Rio", role: "Rapper", msg: "Escrevi uma letra nova e lembrei de você." },
+    { name: "Seoyeon", role: "Líder", msg: "Não esquece da reunião secreta hoje à noite!" }
+  ],
+  mafia: [
+    { name: "Matteo Rossi", role: "Consigliere", msg: "O Don pediu para eu te entregar este recado." },
+    { name: "Elena Bellini", role: "Informante", msg: "Tenho informações sobre a família rival." },
+    { name: "Marco Moretti", role: "Irmão do Don", msg: "Tome cuidado em quem você confia aqui dentro." },
+    { name: "Sofia Conti", role: "Herdeira", msg: "Nos vemos na festa de gala hoje à noite?" }
+  ],
+  sobrenatural: [
+    { name: "Selene", role: "Bruxa Ancestral", msg: "Senti uma energia poderosa vindo de você." },
+    { name: "Kael", role: "Caçador de Sombras", msg: "Fique longe da floresta depois da meia-noite." },
+    { name: "Draven", role: "Conde Vampiro", msg: "Um convite especial para o baile de sangue." },
+    { name: "Lyra", role: "Oráculo", msg: "Seu destino está ligado a alguém muito perigoso." }
+  ],
+  cod: [
+    { name: "Cap. John Price", role: "Capitão • Task Force 141", msg: "Mantenha o rádio na frequência segura." },
+    { name: "Kyle Gaz Garrick", role: "Sargento • 141", msg: "Reforços a caminho da sua posição." },
+    { name: "Alejandro Vargas", role: "Forças Especiais", msg: "Bem-vindo(a) a Las Almas. Fique alerta." },
+    { name: "Nikto", role: "Operador Spetsnaz", msg: "Tenho um contrato confidencial para você." }
+  ]
+};
 
-function saveNewWAContact() {
-  var name = document.getElementById('new-wa-name').value.trim() || "Novo Contato ❤️";
-  var role = document.getElementById('new-wa-role').value.trim() || "Crush Secreto";
-  var msg = document.getElementById('new-wa-msg').value.trim() || "Oi! Finalmente consegui seu número...";
+function openWAContactsView() {
   var s = stories.find(function(x) { return x.id === currentStoryId; });
-  var newKey = "custom_" + Date.now();
-  s.chats[newKey] = {
-    name: name,
-    role: role,
-    avatar: getAIImage(name, Date.now()),
-    affinity: 50,
-    messages: [{ sender: "received", text: msg }],
-    options: getNextOptions(1)
-  };
-  document.getElementById('wa-contact-modal').classList.add('hidden');
-  renderChatList();
-  openChat(newKey);
+  if (!s) return;
+
+  document.getElementById('chat-list').classList.add('hidden');
+  document.getElementById('wa-updates-view').classList.add('hidden');
+  document.getElementById('wa-communities-view').classList.add('hidden');
+  document.getElementById('wa-calls-view').classList.add('hidden');
+  document.getElementById('wa-pills').classList.add('hidden');
+  document.getElementById('wa-new-chat-fab').classList.add('hidden');
+  document.getElementById('wa-contacts-view').classList.remove('hidden');
+  document.getElementById('chat-title').textContent = "Nova conversa";
+
+  var pool = universeContactsPool[s.category] || universeContactsPool.idol;
+  // Quantos contatos você já conheceu baseado no número de mensagens enviadas na história
+  var totalMsgs = 0;
+  Object.values(s.chats).forEach(function(c) { totalMsgs += c.messages.length; });
+  var unlockedCount = Math.min(pool.length, Math.max(2, Math.floor(totalMsgs / 2)));
+
+  var container = document.getElementById('wa-unlocked-contacts');
+  container.innerHTML = '';
+
+  for (var i = 0; i < unlockedCount; i++) {
+    (function(person, idx) {
+      var item = document.createElement('div');
+      item.className = 'chat-item';
+      var avatarUrl = getAIImage(person.name + " " + s.badge, idx + 10);
+      item.innerHTML = '<img src="' + avatarUrl + '" class="avatar" /><div class="chat-info"><div class="chat-top"><strong>' + person.name + '</strong></div><p>' + person.role + '</p></div>';
+      item.onclick = function() {
+        var key = "npc_" + idx;
+        if (!s.chats[key]) {
+          s.chats[key] = {
+            name: person.name,
+            role: person.role,
+            avatar: avatarUrl,
+            affinity: 50,
+            messages: [{ sender: "received", text: person.msg }],
+            options: getNextOptions(idx + 1)
+          };
+        }
+        document.getElementById('wa-contacts-view').classList.add('hidden');
+        document.getElementById('wa-pills').classList.remove('hidden');
+        document.getElementById('wa-new-chat-fab').classList.remove('hidden');
+        renderChatList();
+        openChat(key);
+      };
+      container.appendChild(item);
+    })(pool[i], i);
+  }
+
+  if (unlockedCount < pool.length) {
+    var hint = document.createElement('p');
+    hint.style.cssText = "text-align:center; color:#8696a0; font-size:12px; padding:16px;";
+    hint.textContent = "🔒 Converse mais na história para conhecer novas pessoas (" + (pool.length - unlockedCount) + " restantes)";
+    container.appendChild(hint);
+  }
 }
 
 function switchSBTab(tab) {
@@ -329,7 +392,25 @@ function renderRelationships() { var s = stories.find(function(x) { return x.id 
 function showScreen(id) { document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); }); document.getElementById(id).classList.add('active'); currentScreen = id; }
 function exitToHub() { showScreen('screen-hub'); }
 function goHome() { activeContact = null; document.getElementById('chat-list').classList.remove('hidden'); document.getElementById('chat-room').classList.add('hidden'); renderChatList(); updateGlobalAffinity(); showScreen('screen-home'); }
-function goBack() { if (activeContact) { activeContact = null; document.getElementById('chat-list').classList.remove('hidden'); document.getElementById('chat-room').classList.add('hidden'); } else if (currentScreen !== 'screen-home' && currentScreen !== 'screen-lock' && currentScreen !== 'screen-hub') { goHome(); } }
+function goBack() {
+  var contactsView = document.getElementById('wa-contacts-view');
+  if (contactsView && !contactsView.classList.contains('hidden')) {
+    contactsView.classList.add('hidden');
+    document.getElementById('chat-list').classList.remove('hidden');
+    document.getElementById('wa-pills').classList.remove('hidden');
+    document.getElementById('wa-new-chat-fab').classList.remove('hidden');
+    document.getElementById('chat-title').textContent = 'WhatsApp';
+    return;
+  }
+  if (activeContact) {
+    activeContact = null;
+    document.getElementById('chat-list').classList.remove('hidden');
+    document.getElementById('chat-room').classList.add('hidden');
+  } else if (currentScreen !== 'screen-home' && currentScreen !== 'screen-lock' && currentScreen !== 'screen-hub') {
+    goHome();
+  }
+}
+
 function openApp(app, cid) {
   if (app === 'relacionamentos') renderRelationships();
   if (app === 'special') switchSBTab('home');
