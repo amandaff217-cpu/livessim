@@ -116,7 +116,8 @@ function switchWATab(tab, btn) {
   document.getElementById('wa-new-chat-fab').classList.toggle('hidden', tab !== 'chats');
 
   var titles = { chats: 'WhatsApp', updates: 'Atualizações', communities: 'Comunidades', calls: 'Chamadas' };
-  document.getElementById('chat-title').textContent = titles[tab] || 'WhatsApp';
+document.getElementById('wa-page-title').textContent = (tab === 'chats') ? '' : (titles[tab] || '');
+
 
   var s = stories.find(function(x) { return x.id === currentStoryId; });
   if (s && tab === 'updates') {
