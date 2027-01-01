@@ -242,3 +242,5 @@ body {
 .ios-home-bar { width: 125px; height: 5px; background: rgba(255, 255, 255, 0.85); border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
 .hidden { display: none !important; }
 #phone-container { width: 100%; max-width: 410px; height: 92vh; max-height: 840px; margin: 20px auto; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.hidden, .modal.hidden { display: none !important; pointer-events: none !important; }
+#phone-container { width: 410px !important; max-width: 95vw !important; height: 820px !important; max-height: 92vh !important; margin: 15px auto !important; border-radius: 44px !important; position: relative !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; }
