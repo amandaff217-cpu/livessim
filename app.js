@@ -312,7 +312,9 @@ function updateGlobalAffinity() {
   var chars = Object.values(s.chats);
   var maxLove = Math.max.apply(null, chars.map(function(c) { return c.affinity; }));
   document.getElementById('home-status-rel').textContent = "❤️ Afeto: " + maxLove + "%";
-  if (activeContact && s.chats[activeContact]) document.getElementById('chat-affinity').textContent = "❤️ " + s.chats[activeContact].affinity + "%";
+   var affEl = document.getElementById('chat-affinity');
+  if (affEl && activeContact && s.chats[activeContact]) affEl.textContent = "❤️ " + s.chats[activeContact].affinity + "%";
+
 }
 
 function startStory(storyId) {
