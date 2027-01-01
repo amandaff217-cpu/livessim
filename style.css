@@ -240,3 +240,5 @@ body {
 /* Barra inferior branca do iPhone (Home Indicator) */
 .ios-home-bar-area { width: 100%; height: 22px; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 50; background: transparent; }
 .ios-home-bar { width: 125px; height: 5px; background: rgba(255, 255, 255, 0.85); border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+.hidden { display: none !important; }
+#phone-container { width: 100%; max-width: 410px; height: 92vh; max-height: 840px; margin: 20px auto; position: relative; overflow: hidden; display: flex; flex-direction: column; }
