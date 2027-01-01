@@ -572,6 +572,122 @@ function sendBubbleText(txt, love, rep) {
     renderSpecialChat();
   }, 600);
 }
+function toggleWAMenu() {
+  document.getElementById('wa-dropdown-menu').classList.toggle('hidden');
+}
+
+function insertActionAsterisks() {
+  var inp = document.getElementById('user-msg-input');
+  inp.value = inp.value + " *sorri de canto* ";
+  inp.focus();
+}
+
+function insertHeartEmoji() {
+  var inp = document.getElementById('user-msg-input');
+  inp.value = inp.value + " ❤️";
+  inp.focus();
+}
+
+function startFakeCall(type) {
+  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
+  if (!ch) return;
+  sendChatMessage("📞 Iniciou uma chamada de " + type + "...", 10, "*Atende a chamada com a voz baixa e próxima ao microfone*\nEstava esperando você me ligar... ❤️");
+}
+
+function triggerRoleplayEvent() {
+  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
+  if (!ch) return;
+  ch.messages.push({
+    sender: "received",
+    action: "Encosta na porta e olha diretamente nos seus olhos antes de falar.",
+    text: "📍 Vamos nos encontrar hoje às 22:00. Não se atrase, temos muito o que conversar a sós."
+  });
+  renderChatMessages();
+}
+
+function sendPhotoInChat(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
+    ch.messages.push({ sender: "sent", text: "📸 [Foto enviada]", photo: ev.target.result });
+    renderChatMessages();
+    setTimeout(function() {
+      ch.messages.push({ sender: "received", action: "Olha para a tela do celular e abre um sorriso imediato.", text: "Você ficou incrível nessa foto... vou salvar agora mesmo. ❤️🔥" });
+      renderChatMessages();
+    }, 700);
+  };
+  r.readAsDataURL(f);
+}
+
+openChat = function(cid) {
+  activeContact = cid;
+  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[cid];
+  document.getElementById('wa-main-topbar').classList.add('hidden');
+  document.getElementById('wa-search-bar').classList.add('hidden');
+  document.getElementById('wa-pills').classList.add('hidden');
+  document.getElementById('wa-new-chat-fab').classList.add('hidden');
+  document.getElementById('wa-bottom-tabs').classList.add('hidden');
+  document.getElementById('chat-list').classList.add('hidden');
+
+  document.getElementById('wa-chat-topbar').classList.remove('hidden');
+  document.getElementById('wa-chat-avatar').src = ch.avatar;
+  document.getElementById('wa-chat-name').textContent = ch.name;
+  document.getElementById('wa-chat-role').textContent = ch.role;
+  document.getElementById('chat-room').classList.remove('hidden');
+  renderChatMessages();
+};
+
+var origGoBack = goBack;
+goBack = function() {
+  var chatTop = document.getElementById('wa-chat-topbar');
+  if (chatTop && !chatTop.classList.contains('hidden')) {
+    activeContact = null;
+    chatTop.classList.add('hidden');
+    document.getElementById('chat-room').classList.add('hidden');
+    document.getElementById('wa-main-topbar').classList.remove('hidden');
+    document.getElementById('wa-search-bar').classList.remove('hidden');
+    document.getElementById('wa-pills').classList.remove('hidden');
+    document.getElementById('wa-new-chat-fab').classList.remove('hidden');
+    document.getElementById('wa-bottom-tabs').classList.remove('hidden');
+    document.getElementById('chat-list').classList.remove('hidden');
+    document.getElementById('wa-page-title').textContent = '';
+    renderChatList();
+    return;
+  }
+  origGoBack();
+  document.getElementById('wa-page-title').textContent = '';
+};
+
+renderChatMessages = function() {
+  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
+  var box = document.getElementById('messages-box');
+  var rep = document.getElementById('quick-replies');
+  box.innerHTML = '';
+  ch.messages.forEach(function(m) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + m.sender;
+    var html = '';
+    if (m.action) {
+      html += '<div style="font-style:italic; color:#94a3b8; font-size:12px; margin-bottom:4px;">' + m.action + '</div>';
+    }
+    if (m.photo) {
+      html += '<img src="' + m.photo + '" style="width:100%; border-radius:8px; margin-bottom:4px;" />';
+    }
+    html += '<div>' + m.text + ' <span style="font-size:10px; opacity:0.6; float:right; margin-left:8px; margin-top:4px;">21:21 ✓✓</span></div>';
+    d.innerHTML = html;
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+  rep.innerHTML = '';
+  ch.options.forEach(function(o) {
+    var b = document.createElement('button');
+    b.textContent = o.text;
+    b.onclick = function() { sendChatMessage(o.text, o.love, o.reply); };
+    rep.appendChild(b);
+  });
+};
 
 renderHub();
 (function enableLockSwipe() {
