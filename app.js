@@ -521,11 +521,13 @@ function applyStoryWallpapers(storyId) {
   var homeUrl = savedHomeWallpapers[storyId];
   var lockEl = document.getElementById('screen-lock');
   var homeEl = document.getElementById('screen-home');
-  var phoneEl = document.getElementById('phone-container');
 
-  if (lockEl && lockUrl) lockEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + lockUrl + "') center / cover no-repeat", 'important');
-  if (homeEl && homeUrl) homeEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
-  if (phoneEl && homeUrl) phoneEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
+  if (lockEl && lockUrl) {
+    lockEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + lockUrl + "') center / cover no-repeat", 'important');
+  }
+  if (homeEl && homeUrl) {
+    homeEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
+  }
 }
 
 function chooseThemeWallpaper(url) {
@@ -582,10 +584,23 @@ function renderTemasApp() {
 }
 
 (function enableDynamicWallpapers() {
+  // Pré-carrega todas as imagens do catálogo na memória assim que o jogo abre para zero atraso!
+  themesCatalog.forEach(function(item) {
+    var preload = new Image();
+    preload.src = item.url;
+  });
+
   var origOpenApp = openApp;
   openApp = function(app, cid) {
     if (app === 'temas') renderTemasApp();
     origOpenApp(app, cid);
+  };
+
+  var origExit = exitToHub;
+  exitToHub = function() {
+    var phoneEl = document.getElementById('phone-container');
+    if (phoneEl) phoneEl.style.setProperty('background', '#0c0b10', 'important');
+    origExit();
   };
 
   var origStart = startStory;
@@ -596,22 +611,28 @@ function renderTemasApp() {
       return;
     }
 
+    // Aplica imediatamente um fundo pré-carregado para abrir sem demora preta
+    var instantPick = themesCatalog[Math.floor(Math.random() * themesCatalog.length)].url;
+    savedLockWallpapers[storyId] = instantPick;
+    savedHomeWallpapers[storyId] = instantPick;
+    applyStoryWallpapers(storyId);
+
+    // 50% de chance de trocar por um personagem de anime em segundo plano
     if (Math.random() < 0.5) {
       var cat = Math.random() < 0.5 ? "husbando" : "waifu";
       var api = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + cat;
       fetch(api).then(function(r) { return r.json(); }).then(function(d) {
         var url = d && d.results && d.results[0] && d.results[0].url;
         if (url) {
-          savedLockWallpapers[storyId] = url;
-          savedHomeWallpapers[storyId] = url;
-          applyStoryWallpapers(storyId);
+          var img = new Image();
+          img.onload = function() {
+            savedLockWallpapers[storyId] = url;
+            savedHomeWallpapers[storyId] = url;
+            if (currentStoryId === storyId) applyStoryWallpapers(storyId);
+          };
+          img.src = url;
         }
       }).catch(function() {});
-    } else {
-      var pick = themesCatalog[Math.floor(Math.random() * themesCatalog.length)].url;
-      savedLockWallpapers[storyId] = pick;
-      savedHomeWallpapers[storyId] = pick;
-      applyStoryWallpapers(storyId);
     }
   };
 })();
