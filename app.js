@@ -1,3 +1,5 @@
+window.onerror = function(msg, url, line) { alert("Erro na linha " + line + ": " + msg); };
+
 var currentStoryId = null;
 var currentScreen = 'screen-hub';
 var activeContact = null;
