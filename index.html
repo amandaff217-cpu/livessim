@@ -73,7 +73,12 @@
         <span id="lock-subtitle" class="lock-subtitle">Modo Privado</span>
       </div>
       <div id="lock-notifications" class="notifications-list"></div>
-      <button class="unlock-btn" onclick="goHome()">Deslize ou toque para desbloquear</button>
+           <div class="ios-lock-bottom">
+        <span class="ios-quick-btn">🔦</span>
+        <button class="unlock-btn" onclick="goHome()">Toque ou deslize para abrir</button>
+        <span class="ios-quick-btn">📷</span>
+      </div>
+
     </section>
 
     <section id="screen-home" class="screen">
@@ -317,12 +322,9 @@
       <header class="app-header"><button onclick="goHome()">← Voltar</button><h2>Segredos</h2><span></span></header>
       <div id="notes-content" class="app-content"></div>
     </section>
-
-    <nav class="bottom-nav">
-      <button onclick="goBack()">☰</button>
-      <button onclick="goHome()">▢</button>
-      <button onclick="goBack()">‹</button>
-    </nav>
+         <div class="ios-home-bar-area" onclick="goHome()">
+      <div class="ios-home-bar"></div>
+    </div>
   </div>
 <script src="app.js?v=305"></script>
 </body>
