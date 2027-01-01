@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Lives Sim - BL, GL & Hétero</title>
-  <link rel="stylesheet" href="style.css?v=99" />
-  <style>
-    html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; background: #09090b !important; display: flex !important; justify-content: center !important; align-items: center !important; }
-    #phone-container { width: 410px !important; max-width: 100vw !important; height: 830px !important; max-height: 100vh !important; background: #0c0b10 !important; border-radius: 44px !important; border: 4px solid #27272a !important; position: relative !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; }
-    .screen { width: 100% !important; height: 100% !important; flex: 1 !important; overflow-y: auto !important; }
-    .hidden, .modal.hidden { display: none !important; pointer-events: none !important; }
-  </style>
-
+  <link rel="stylesheet" href="style.css?v=120" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0c0b10" />
+  <style>
+    html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; background: #09090b !important; display: flex !important; justify-content: center !important; align-items: center !important; overflow: hidden !important; }
+    #phone-container { width: 410px !important; max-width: 100vw !important; height: 830px !important; max-height: 100vh !important; background: #0c0b10 !important; border-radius: 44px !important; border: 4px solid #27272a !important; position: relative !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; }
+    .screen { width: 100% !important; flex: 1 !important; overflow: hidden !important; }
+    .hidden, .modal.hidden { display: none !important; pointer-events: none !important; }
+  </style>
 </head>
 <body>
+  <div id="phone-container" class="theme-idol">
     <div class="status-bar ios-status">
       <span id="status-time">21:20</span>
       <div class="dynamic-island"><span class="island-dot"></span></div>
@@ -80,12 +80,11 @@
         <span id="lock-subtitle" class="lock-subtitle">Modo Privado</span>
       </div>
       <div id="lock-notifications" class="notifications-list"></div>
-           <div class="ios-lock-bottom">
+      <div class="ios-lock-bottom">
         <span class="ios-quick-btn">🔦</span>
         <button class="unlock-btn" onclick="goHome()">Toque ou deslize para abrir</button>
         <span class="ios-quick-btn">📷</span>
       </div>
-
     </section>
 
     <section id="screen-home" class="screen">
@@ -117,7 +116,6 @@
         <button class="dock-btn" onclick="openApp('xtrends')">🌐</button>
       </div>
     </section>
-      <!-- WHATSAPP CLONE COMPLETO -->
     <section id="app-whatschat" class="screen app-view wa-theme">
       <header class="wa-header">
         <div class="wa-top-row">
@@ -133,49 +131,27 @@
           <span class="wa-pill">Grupos</span>
         </div>
       </header>
-
-      <!-- Aba 1: Conversas -->
       <div id="chat-list" class="app-content wa-list"></div>
-
-      <!-- Aba 2: Atualizações (Status) -->
       <div id="wa-updates-view" class="app-content wa-list hidden" style="padding:14px;">
         <h3 style="font-size:15px; margin-bottom:12px; color:#e9edef;">Status</h3>
         <div class="chat-item" style="padding:8px 0;" onclick="alert('Status de ' + document.getElementById('wa-status-name').textContent + ': Pensando em você hoje... ❤️')">
           <img id="wa-status-avatar" src="" class="avatar" style="border:2px solid #25d366; padding:2px;" />
-          <div class="chat-info">
-            <strong id="wa-status-name" style="color:#e9edef;">Seu Amor</strong>
-            <p>Hoje, 21:15 • Toque para ver</p>
-          </div>
-        </div>
-        <h3 style="font-size:15px; margin:16px 0 8px; color:#e9edef;">Canais</h3>
-        <div class="chat-item" style="padding:8px 0;">
-          <div class="avatar" style="display:flex;align-items:center;justify-content:center;font-size:20px;">🔥</div>
-          <div class="chat-info"><strong style="color:#e9edef;">Fofocas & Bastidores VIP</strong><p>Novo flagra publicado agora...</p></div>
+          <div class="chat-info"><strong id="wa-status-name" style="color:#e9edef;">Seu Amor</strong><p>Hoje, 21:15 • Toque para ver</p></div>
         </div>
       </div>
-
-      <!-- Aba 3: Comunidades -->
       <div id="wa-communities-view" class="app-content wa-list hidden" style="padding:16px; text-align:center;">
         <div style="font-size:42px; margin:20px 0 10px;">👥</div>
-        <h3 style="color:#e9edef; margin-bottom:6px;">Fique conectado com uma comunidade</h3>
-        <p style="color:#8696a0; font-size:13px; margin-bottom:16px;">Reúna grupos secretos, fã-clubes e avisos importantes em um só lugar.</p>
+        <h3 style="color:#e9edef; margin-bottom:6px;">Comunidades</h3>
+        <p style="color:#8696a0; font-size:13px; margin-bottom:16px;">Reúna grupos secretos e fã-clubes em um só lugar.</p>
         <button onclick="openNewWAContactModal()" style="background:#25d366; color:#0b141a; border:none; padding:10px 20px; border-radius:20px; font-weight:bold; cursor:pointer;">+ Criar nova comunidade</button>
       </div>
-
-      <!-- Aba 4: Chamadas -->
       <div id="wa-calls-view" class="app-content hidden" style="display:flex; align-items:center; justify-content:center; color:#8696a0;">Nenhuma ligação recente</div>
-
-      <!-- Sala de Chat Aberta -->
       <div id="chat-room" class="hidden">
         <div id="messages-box" class="messages-container wa-bg"></div>
         <div id="quick-replies" class="quick-replies"></div>
         <div class="chat-input-bar wa-input"><input type="text" id="user-msg-input" placeholder="Mensagem" /><button onclick="sendUserMessage()">➤</button></div>
       </div>
-
-      <!-- Botão Flutuante Verde (Novo Contato) -->
       <button id="wa-new-chat-fab" class="wa-fab" onclick="openNewWAContactModal()">💬+</button>
-
-      <!-- Barra Inferior Fixa -->
       <nav id="wa-bottom-tabs" class="sub-tabs dark-tabs" style="margin-top:auto;">
         <button class="active" onclick="switchWATab('chats', this)">💬<small>Conversas</small></button>
         <button onclick="switchWATab('updates', this)">⭕<small>Atualizações</small></button>
@@ -184,27 +160,25 @@
       </nav>
     </section>
 
-    <!-- MODAL NOVO CONTATO NO WHATSAPP -->
     <div id="wa-contact-modal" class="modal hidden">
       <div class="modal-card">
         <h3>Novo Contato no WhatsApp 💬</h3>
-        <input type="text" id="new-wa-name" placeholder="Nome da pessoa (ex: Jungkook, Ghost, Bia)" />
-        <input type="text" id="new-wa-role" placeholder="Quem é? (ex: Amigo secreto, Rival, Crush)" />
-        <input type="text" id="new-wa-msg" placeholder="Primeira mensagem que te mandou..." />
+        <input type="text" id="new-wa-name" placeholder="Nome da pessoa" />
+        <input type="text" id="new-wa-role" placeholder="Quem é? (ex: Crush, Rival)" />
+        <input type="text" id="new-wa-msg" placeholder="Primeira mensagem..." />
         <div class="modal-btns">
           <button class="btn-cancel" onclick="document.getElementById('wa-contact-modal').classList.add('hidden')">Cancelar</button>
-          <button class="btn-save" onclick="saveNewWAContact()">Adicionar & Conversar</button>
+          <button class="btn-save" onclick="saveNewWAContact()">Adicionar</button>
         </div>
       </div>
     </div>
-    <!-- STARBUBBLE CLONE -->
+
     <section id="app-special" class="screen app-view sb-theme">
       <header class="sb-header">
         <button class="sb-back" onclick="goHome()">‹</button>
         <h2 id="special-app-title">StarBubble ♡</h2>
         <span class="sb-online">Online</span>
       </header>
-
       <div id="sb-view-home" class="app-content sb-home">
         <div class="sb-banner-wrap">
           <img id="sb-cover-img" src="" class="sb-cover" />
@@ -216,10 +190,7 @@
         </div>
         <div class="sb-stats-card">
           <small>👤 Subscribers</small>
-          <div class="sb-stats-row">
-            <strong id="sb-subs-count">28.511</strong>
-            <span class="sb-today">+1.891 today</span>
-          </div>
+          <div class="sb-stats-row"><strong id="sb-subs-count">28.511</strong><span class="sb-today">+1.891 today</span></div>
         </div>
         <div class="sb-mood-pill">💬 The room feels warm</div>
         <div class="sb-question-preview" onclick="switchSBTab('chatroom')">
@@ -228,7 +199,6 @@
         </div>
         <button class="sb-cta-btn" onclick="switchSBTab('chatroom')">➤ Send a Bubble ♡</button>
       </div>
-
       <div id="sb-view-chatroom" class="hidden sb-chatroom">
         <div id="bubble-messages" class="messages-container sb-chat-bg"></div>
         <div id="sb-fan-question-box" class="sb-fan-box">
@@ -242,7 +212,6 @@
         <div id="bubble-replies" class="quick-replies"></div>
         <div class="chat-input-bar sb-input"><input type="text" id="bubble-input" placeholder="Send a Bubble..." /><button onclick="sendBubbleMessage()">➤</button></div>
       </div>
-
       <div id="sb-view-me" class="app-content hidden sb-me">
         <div class="sb-banner-wrap">
           <img id="sb-me-cover" src="" class="sb-cover" />
@@ -255,14 +224,13 @@
           <label class="sb-me-item"><span>Cover</span><span>Alterar Capa ›<input type="file" accept="image/*" hidden onchange="changeSBPhoto(event, 'cover')" /></span></label>
         </div>
       </div>
-
       <nav class="sub-tabs light-tabs">
         <button id="sb-tab-home" class="active" onclick="switchSBTab('home')">🏠<small>Home</small></button>
         <button id="sb-tab-chatroom" onclick="switchSBTab('chatroom')">💬<small>Chatroom</small></button>
         <button id="sb-tab-me" onclick="switchSBTab('me')">👤<small>Me</small></button>
       </nav>
     </section>
-    <!-- X (TWITTER) CLONE -->
+
     <section id="app-xtrends" class="screen app-view light-theme">
       <header class="x-header">
         <div class="x-top-bar">
@@ -296,7 +264,7 @@
     </section>
 
     <section id="app-instasnap" class="screen app-view light-theme">
-      <header class="app-header"><button onclick="goHome()">← Início</button><h2 style="font-family: cursive;">Instasnap</h2><button class="tab-switch-btn" onclick="openInstaPostModal()">+ Postar</button></header>
+      <header class="app-header"><button onclick="goHome()">‹ Início</button><h2 style="font-family: cursive;">Instasnap</h2><button class="tab-switch-btn" onclick="openInstaPostModal()">+ Postar</button></header>
       <div class="stories-bar" id="insta-stories-bar"></div>
       <div id="instasnap-feed" class="app-content feed-scroll"></div>
     </section>
@@ -306,33 +274,37 @@
         <h3>Nova Publicação 📸</h3>
         <input type="file" id="insta-file-upload" accept="image/*" />
         <input type="text" id="insta-caption-input" placeholder="Escreva uma legenda..." />
-        <div class="modal-btns"><button class="btn-cancel" onclick="closeInstaPostModal()">Cancelar</button><button class="btn-save" onclick="publishInstaPost()">Publicar</button></div>
+        <div class="modal-btns">
+          <button class="btn-cancel" onclick="closeInstaPostModal()">Cancelar</button>
+          <button class="btn-save" onclick="publishInstaPost()">Publicar</button>
+        </div>
       </div>
     </div>
 
     <section id="app-relacionamentos" class="screen app-view dark-theme">
-      <header class="app-header"><button onclick="goHome()">← Início</button><h2>Relacionamentos</h2><span>💘</span></header>
+      <header class="app-header"><button onclick="goHome()">‹ Início</button><h2>Relacionamentos</h2><span>💘</span></header>
       <div id="relationships-list" class="app-content"></div>
     </section>
 
     <section id="app-fotos" class="screen app-view light-theme">
-      <header class="app-header"><button onclick="goHome()">← Início</button><h2>Biblioteca</h2><label class="tab-switch-btn" style="cursor:pointer;">+ Foto<input type="file" accept="image/*" hidden onchange="uploadGalleryPhoto(event)" /></label></header>
+      <header class="app-header"><button onclick="goHome()">‹ Início</button><h2>Biblioteca</h2><label class="tab-switch-btn" style="cursor:pointer;">+ Foto<input type="file" accept="image/*" hidden onchange="uploadGalleryPhoto(event)" /></label></header>
       <div id="gallery-grid" class="app-content gallery-grid"></div>
     </section>
 
     <section id="app-mail" class="screen app-view light-theme">
-      <header class="app-header"><button onclick="goHome()">← Voltar</button><h2>Mail</h2><span></span></header>
+      <header class="app-header"><button onclick="goHome()">‹ Voltar</button><h2>Mail</h2><span></span></header>
       <div id="mail-content" class="app-content"></div>
     </section>
 
     <section id="app-notas" class="screen app-view light-theme">
-      <header class="app-header"><button onclick="goHome()">← Voltar</button><h2>Segredos</h2><span></span></header>
+      <header class="app-header"><button onclick="goHome()">‹ Voltar</button><h2>Segredos</h2><span></span></header>
       <div id="notes-content" class="app-content"></div>
     </section>
-         <div class="ios-home-bar-area" onclick="goHome()">
+
+    <div class="ios-home-bar-area" onclick="goHome()">
       <div class="ios-home-bar"></div>
     </div>
   </div>
-<script src="app.js?v=305"></script>
+  <script src="app.js?v=305"></script>
 </body>
 </html>
