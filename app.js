@@ -852,11 +852,22 @@ function renderTemasApp() {
 }
 
 (function enableDynamicWallpapers() {
-  // Pré-carrega todas as imagens do catálogo na memória assim que o jogo abre para zero atraso!
-  themesCatalog.forEach(function(item) {
-    var preload = new Image();
-    preload.src = item.url;
-  });
+  try {
+    savedLockWallpapers = JSON.parse(localStorage.getItem('livessim_lock_wp') || '{}');
+    savedHomeWallpapers = JSON.parse(localStorage.getItem('livessim_home_wp') || '{}');
+  } catch (e) {}
+
+  chooseThemeWallpaper = function(url) {
+    if (!currentStoryId) return;
+    if (wpTargetMode === 'both' || wpTargetMode === 'lock') savedLockWallpapers[currentStoryId] = url;
+    if (wpTargetMode === 'both' || wpTargetMode === 'home') savedHomeWallpapers[currentStoryId] = url;
+    try {
+      localStorage.setItem('livessim_lock_wp', JSON.stringify(savedLockWallpapers));
+      localStorage.setItem('livessim_home_wp', JSON.stringify(savedHomeWallpapers));
+    } catch (e) {}
+    applyStoryWallpapers(currentStoryId);
+    alert("Papel de parede salvo permanentemente! ✨");
+  };
 
   var origOpenApp = openApp;
   openApp = function(app, cid) {
@@ -879,28 +890,14 @@ function renderTemasApp() {
       return;
     }
 
-    // Aplica imediatamente um fundo pré-carregado para abrir sem demora preta
-    var instantPick = themesCatalog[Math.floor(Math.random() * themesCatalog.length)].url;
-    savedLockWallpapers[storyId] = instantPick;
-    savedHomeWallpapers[storyId] = instantPick;
+    var num = parseInt(storyId.split('_')[1]) || 1;
+    var fixedPick = themesCatalog[num % themesCatalog.length].url;
+    savedLockWallpapers[storyId] = fixedPick;
+    savedHomeWallpapers[storyId] = fixedPick;
+    try {
+      localStorage.setItem('livessim_lock_wp', JSON.stringify(savedLockWallpapers));
+      localStorage.setItem('livessim_home_wp', JSON.stringify(savedHomeWallpapers));
+    } catch (e) {}
     applyStoryWallpapers(storyId);
-
-    // 50% de chance de trocar por um personagem de anime em segundo plano
-    if (Math.random() < 0.5) {
-      var cat = Math.random() < 0.5 ? "husbando" : "waifu";
-      var api = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + cat;
-      fetch(api).then(function(r) { return r.json(); }).then(function(d) {
-        var url = d && d.results && d.results[0] && d.results[0].url;
-        if (url) {
-          var img = new Image();
-          img.onload = function() {
-            savedLockWallpapers[storyId] = url;
-            savedHomeWallpapers[storyId] = url;
-            if (currentStoryId === storyId) applyStoryWallpapers(storyId);
-          };
-          img.src = url;
-        }
-      }).catch(function() {});
-    }
   };
 })();
