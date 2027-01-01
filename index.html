@@ -399,11 +399,19 @@
     </div>
 
     <section id="app-special" class="screen app-view sb-theme">
-      <header class="sb-header">
+           <header class="sb-header" style="padding: 8px 14px; border-bottom: 1px solid #f1f5f9;">
         <button class="sb-back" onclick="goHome()">‹</button>
-        <h2 id="special-app-title">StarBubble ♡</h2>
-        <span class="sb-online">Online</span>
+        <div id="sb-header-center" style="text-align:center; flex:1;">
+          <h2 id="special-app-title" style="font-size:15px; font-weight:700; margin:0;">StarBubble ♡</h2>
+          <div id="sb-chatroom-sub" class="hidden" style="line-height:1.2; margin-top:2px;">
+            <div style="font-size:10px; color:#64748b;">28.661 members</div>
+            <span style="display:inline-block; background:#f3e8ff; color:#7e22ce; font-size:9px; padding:1px 8px; border-radius:10px; font-weight:600;">The room feels warm</span>
+          </div>
+        </div>
+        <span id="sb-online-pill" class="sb-online">Online</span>
+        <span id="sb-dots-btn" class="hidden" style="font-size:18px; color:#64748b; cursor:pointer;" onclick="loadMoreFanBubbles()">•••</span>
       </header>
+
       <div id="sb-view-home" class="app-content sb-home">
         <div class="sb-banner-wrap">
           <img id="sb-cover-img" src="" class="sb-cover" />
@@ -415,28 +423,48 @@
         </div>
         <div class="sb-stats-card">
           <small>👤 Subscribers</small>
-          <div class="sb-stats-row"><strong id="sb-subs-count">28.511</strong><span class="sb-today">+1.891 today</span></div>
+          <div class="sb-stats-row"><strong id="sb-subs-count">28.661</strong><span class="sb-today">+1.891 today</span></div>
         </div>
         <div class="sb-mood-pill">💬 The room feels warm</div>
         <div class="sb-question-preview" onclick="switchSBTab('chatroom')">
           <span class="sb-tag">Fan question</span>
-          <p id="sb-preview-q">Rolou algo engraçado esses dias... ›</p>
+          <p id="sb-preview-q">Rolou algo engraçado esses dias com as meninas? Conta ☕ ›</p>
         </div>
         <button class="sb-cta-btn" onclick="switchSBTab('chatroom')">➤ Send a Bubble ♡</button>
       </div>
+
       <div id="sb-view-chatroom" class="hidden sb-chatroom">
-        <div id="bubble-messages" class="messages-container sb-chat-bg"></div>
-        <div id="sb-fan-question-box" class="sb-fan-box">
-          <div class="sb-fan-top"><span class="sb-tag">Fan question</span><button onclick="document.getElementById('sb-fan-question-box').classList.add('hidden')">Hide</button></div>
-          <p id="sb-fan-q-text"><strong>Bianca:</strong> Conta um segredo pra gente! ☕</p>
+        <div id="bubble-messages" class="messages-container sb-stage-bg"></div>
+
+        <div id="sb-fan-question-box" class="sb-fan-box" style="margin:0; border-radius:14px 14px 0 0; border-top:1px solid #e2e8f0; box-shadow:0 -4px 12px rgba(0,0,0,0.06);">
+          <div class="sb-fan-top" style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="sb-tag">Fan question</span>
+            <button onclick="document.getElementById('sb-fan-question-box').classList.add('hidden')" style="background:none; border:none; color:#64748b; font-size:12px; cursor:pointer;">Hide</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; margin:6px 0;">
+            <div style="width:26px; height:26px; border-radius:50%; background:#fbcfe8; display:flex; align-items:center; justify-content:center; font-size:12px;">🌸</div>
+            <div>
+              <strong style="font-size:12px; display:block; color:#334155;">Bianca</strong>
+              <span id="sb-fan-q-text" style="font-size:12px; color:#1e293b;">Rolou algo engraçado esses dias com as meninas? Conta ☕</span>
+            </div>
+          </div>
           <div class="sb-fan-btns">
-            <button class="btn-ignore" onclick="document.getElementById('sb-fan-question-box').classList.add('hidden')">Ignore</button>
-            <button class="btn-answer" onclick="answerFanQuestion()">Answer</button>
+            <button class="btn-ignore" onclick="document.getElementById('sb-fan-question-box').classList.add('hidden')" style="background:#fff; border:1px solid #cbd5e1; color:#475569; padding:5px 14px; border-radius:14px;">Ignore</button>
+            <button class="btn-answer" onclick="answerFanQuestion()" style="background:#9333ea; color:#fff; border:none; padding:5px 16px; border-radius:14px; font-weight:600;">Answer</button>
           </div>
         </div>
-        <div id="bubble-replies" class="quick-replies"></div>
-        <div class="chat-input-bar sb-input"><input type="text" id="bubble-input" placeholder="Send a Bubble..." /><button onclick="sendBubbleMessage()">➤</button></div>
+
+        <div id="bubble-replies" class="quick-replies" style="background:#fff; border-top:1px solid #f1f5f9;"></div>
+
+        <!-- Barra inferior branca idêntica à 2ª imagem -->
+        <div class="chat-input-bar" style="background:#ffffff; border-top:1px solid #e2e8f0; padding:8px 12px; align-items:center; gap:8px;">
+          <span onclick="loadMoreFanBubbles()" style="width:26px; height:26px; border-radius:50%; border:1.5px solid #64748b; color:#64748b; display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer;" title="Novas mensagens dos fãs">+</span>
+          <span onclick="document.getElementById('bubble-input').value += ' ♡'; document.getElementById('bubble-input').focus();" style="color:#64748b; font-size:19px; cursor:pointer;">☺</span>
+          <input type="text" id="bubble-input" placeholder="Send a Bubble..." style="background:#f8fafc; border:1px solid #e2e8f0; color:#1e293b; border-radius:20px; padding:8px 14px; font-size:13px;" />
+          <button onclick="sendBubbleMessage()" style="background:none; color:#9333ea; font-size:20px; width:auto; height:auto; padding:0 4px;">➤</button>
+        </div>
       </div>
+
       <div id="sb-view-me" class="app-content hidden sb-me">
         <div class="sb-banner-wrap">
           <img id="sb-me-cover" src="" class="sb-cover" />
@@ -449,12 +477,14 @@
           <label class="sb-me-item"><span>Cover</span><span>Alterar Capa ›<input type="file" accept="image/*" hidden onchange="changeSBPhoto(event, 'cover')" /></span></label>
         </div>
       </div>
+
       <nav class="sub-tabs light-tabs">
         <button id="sb-tab-home" class="active" onclick="switchSBTab('home')">🏠<small>Home</small></button>
         <button id="sb-tab-chatroom" onclick="switchSBTab('chatroom')">💬<small>Chatroom</small></button>
         <button id="sb-tab-me" onclick="switchSBTab('me')">👤<small>Me</small></button>
       </nav>
     </section>
+
 
     <section id="app-xtrends" class="screen app-view light-theme">
       <header class="x-header">
