@@ -277,13 +277,17 @@
 
       <div id="chat-list" class="app-content wa-list"></div>
 
-      <div id="wa-updates-view" class="app-content wa-list hidden" style="padding:14px;">
+            <div id="wa-updates-view" class="app-content wa-list hidden" style="padding:14px;">
         <h3 style="font-size:15px; margin-bottom:12px; color:#e9edef;">Status</h3>
-        <div class="chat-item" style="padding:8px 0;" onclick="alert('Status: Pensando em você hoje... ❤️')">
+        <div class="chat-item" style="padding:8px 0;" onclick="openWAStatusViewer()">
           <img id="wa-status-avatar" src="" class="avatar" style="border:2px solid #25d366; padding:2px;" />
-          <div class="chat-info"><strong id="wa-status-name" style="color:#e9edef;">Seu Amor</strong><p>Hoje, 21:15 • Toque para ver</p></div>
+          <div class="chat-info">
+            <strong id="wa-status-name" style="color:#e9edef;">Seu Amor</strong>
+            <p>Hoje, 21:15</p>
+          </div>
         </div>
       </div>
+
 
       <div id="wa-communities-view" class="app-content wa-list hidden" style="padding:16px; text-align:center;">
         <div style="font-size:42px; margin:20px 0 10px;">👥</div>
@@ -340,6 +344,33 @@
         </button>
       </nav>
     </section>
+        <!-- VISUALIZADOR DE STATUS EM TELA CHEIA (IGUAL WHATSAPP) -->
+    <div id="wa-status-viewer" class="hidden" style="position:absolute; inset:0; background:#000; z-index:95; display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="padding:12px 14px; background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent); z-index:2;">
+        <div style="height:3px; background:rgba(255,255,255,0.3); border-radius:3px; overflow:hidden; margin-bottom:10px;">
+          <div id="wa-status-progress" style="width:0%; height:100%; background:#fff; transition:width 5s linear;"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button onclick="closeWAStatusViewer()" style="background:none; border:none; color:#fff; font-size:24px; cursor:pointer; padding:0;">‹</button>
+          <img id="wa-viewer-avatar" src="" style="width:36px; height:36px; border-radius:50%; object-fit:cover;" />
+          <div style="flex:1;">
+            <div id="wa-viewer-name" style="color:#fff; font-size:14px; font-weight:600;">Nome</div>
+            <div style="color:#cbd5e1; font-size:11px;">Hoje, 21:15</div>
+          </div>
+        </div>
+      </div>
+
+      <img id="wa-viewer-photo" src="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;" />
+
+      <div style="padding:16px 14px 22px; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent); z-index:2; text-align:center;">
+        <p id="wa-viewer-caption" style="color:#fff; font-size:14px; margin-bottom:14px; text-shadow:0 1px 4px #000;">Pensando em você hoje... ❤️</p>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="wa-status-reply-input" placeholder="Responder ao status..." style="flex:1; background:rgba(255,255,255,0.18); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.25); border-radius:22px; padding:10px 16px; color:#fff; font-size:13px; outline:none;" />
+          <button onclick="replyToWAStatus()" style="width:42px; height:42px; border-radius:50%; background:#25d366; color:#0b141a; border:none; font-weight:bold; cursor:pointer;">➤</button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL FOTO / CÂMERA DO PERSONAGEM -->
     <div id="wa-camera-modal" class="modal hidden">
       <div class="modal-card" style="text-align:center;">
