@@ -591,7 +591,8 @@ function insertHeartEmoji() {
 function startFakeCall(type) {
   var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact];
   if (!ch) return;
-  sendChatMessage("📞 Iniciou uma chamada de " + type + "...", 10, "*Atende a chamada com a voz baixa e próxima ao microfone*\nEstava esperando você me ligar... ❤️");
+  sendChatMessage("📞 Iniciou uma chamada de " + type + "...", 10, "*Atende a chamada com a voz baixa* Estava esperando você me ligar... ❤️");
+
 }
 
 function triggerRoleplayEvent() {
