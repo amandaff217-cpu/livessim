@@ -490,10 +490,12 @@ renderHub();
       '</svg>';
 
     var wpUrl = "url('data:image/svg+xml;utf8," + encodeURIComponent(wpSvg) + "')";
-    var phone = document.getElementById('phone-container');
-    phone.style.backgroundImage = wpUrl;
-    phone.style.backgroundSize = "cover";
-    phone.style.backgroundPosition = "center";
+    ['phone-container', 'screen-lock', 'screen-home'].forEach(function(elId) {
+      var el = document.getElementById(elId);
+      if (el) {
+        el.style.setProperty('background', wpUrl + ' center / cover no-repeat', 'important');
+      }
+    });
   };
 })();
 
