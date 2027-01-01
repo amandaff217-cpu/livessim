@@ -714,6 +714,49 @@ function openCharacterCamera() {
     document.getElementById('wa-cam-caption').textContent = "Foto salva do perfil ✨";
   });
 }
+var statusTimer = null;
+
+function openWAStatusViewer() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var mainChar = s.chats.main;
+
+  document.getElementById('wa-viewer-avatar').src = mainChar.avatar;
+  document.getElementById('wa-viewer-name').textContent = mainChar.name;
+  document.getElementById('wa-viewer-photo').src = s.widgetPhoto || s.cover;
+  document.getElementById('wa-viewer-caption').textContent = "Pensando em você hoje... ❤️✨";
+
+  var viewer = document.getElementById('wa-status-viewer');
+  var bar = document.getElementById('wa-status-progress');
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  viewer.classList.remove('hidden');
+
+  setTimeout(function() {
+    bar.style.transition = 'width 6s linear';
+    bar.style.width = '100%';
+  }, 50);
+
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(function() {
+    closeWAStatusViewer();
+  }, 6100);
+}
+
+function closeWAStatusViewer() {
+  clearTimeout(statusTimer);
+  document.getElementById('wa-status-viewer').classList.add('hidden');
+}
+
+function replyToWAStatus() {
+  var inp = document.getElementById('wa-status-reply-input');
+  var txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  closeWAStatusViewer();
+  openChat('main');
+  sendChatMessage("💬 Respondeu ao seu status: " + txt, 15, "*Abre um sorriso assim que vê sua resposta no status* Você viu meu status? Estava mesmo esperando você falar comigo... ❤️");
+}
 
 renderHub();
 (function enableLockSwipe() {
