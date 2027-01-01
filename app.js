@@ -453,49 +453,35 @@ renderHub();
     var s = stories.find(function(item) { return item.id === storyId; });
     if (!s) return;
 
-    var palettes = [
-      ["#2e1065", "#9d174d", "#f472b6"], // Idol Neon
-      ["#1e1b4b", "#4c1d95", "#38bdf8"], // BL Estelar
-      ["#500724", "#be185d", "#fda4af"], // GL Rosé
-      ["#09090b", "#451a03", "#eab308"], // Máfia Ouro
-      ["#1a0303", "#7f1d1d", "#ef4444"], // Vampiro Sangue
-      ["#022c22", "#064e3b", "#10b981"]  // COD Tático
-    ];
+    var phone = document.getElementById('phone-container');
+    var lock = document.getElementById('screen-lock');
+    var home = document.getElementById('screen-home');
 
-    var idx = Math.abs(storyId.split('_')[1] || 0) % palettes.length;
-    if (s.category === "idol") idx = 0;
-    if (s.romanceType === "bl") idx = 1;
-    if (s.romanceType === "gl") idx = 2;
-    if (s.category === "mafia") idx = 3;
-    if (s.category === "sobrenatural") idx = 4;
-    if (s.category === "cod") idx = 5;
+    // Escolhe a categoria de ilustração conforme a história
+    var endpoint = "https://" + ["nekos", "best"].join(".") + "/api/v2/husbando";
+    if (s.romanceType === "gl") {
+      endpoint = "https://" + ["nekos", "best"].join(".") + "/api/v2/waifu";
+    } else if (s.category === "sobrenatural" || s.category === "mafia" || s.category === "cod") {
+      endpoint = "https://" + ["nekos", "best"].join(".") + "/api/v2/husbando";
+    }
 
-    var c = palettes[idx];
-    var seed = (parseInt(storyId.split('_')[1]) || 1) * 37;
-    var cx1 = 80 + (seed % 240);
-    var cy1 = 150 + (seed % 300);
-    var cx2 = 320 - (seed % 220);
-
-    var ns = "http:" + "//www.w3." + "org/2000/svg";
-    var wpSvg = '<svg xmlns="' + ns + '" width="410" height="830" viewBox="0 0 410 830">' +
-      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0%" stop-color="' + c[0] + '"/><stop offset="55%" stop-color="' + c[1] + '"/><stop offset="100%" stop-color="#09090b"/>' +
-      '</linearGradient></defs>' +
-      '<rect width="410" height="830" fill="url(#bg)"/>' +
-      '<circle cx="' + cx1 + '" cy="' + cy1 + '" r="170" fill="' + c[2] + '" opacity="0.22"/>' +
-      '<circle cx="' + cx2 + '" cy="580" r="140" fill="' + c[1] + '" opacity="0.30"/>' +
-      '<circle cx="205" cy="120" r="2" fill="#fff" opacity="0.7"/>' +
-      '<circle cx="95" cy="240" r="1.5" fill="#fff" opacity="0.5"/>' +
-      '<circle cx="330" cy="310" r="2" fill="#fff" opacity="0.6"/>' +
-      '</svg>';
-
-    var wpUrl = "url('data:image/svg+xml;utf8," + encodeURIComponent(wpSvg) + "')";
-    ['phone-container', 'screen-lock', 'screen-home'].forEach(function(elId) {
-      var el = document.getElementById(elId);
-      if (el) {
-        el.style.setProperty('background', wpUrl + ' center / cover no-repeat', 'important');
-      }
-    });
+    fetch(endpoint)
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data && data.results && data.results[0] && data.results[0].url) {
+          var artUrl = data.results[0].url;
+          var bgStyle = "linear-gradient(to bottom, rgba(0,0,0,0.25), rgba(0,0,0,0.65)), url('" + artUrl + "') center / cover no-repeat";
+          [phone, lock, home].forEach(function(el) {
+            if (el) el.style.setProperty('background', bgStyle, 'important');
+          });
+          // Atualiza também o widget de foto e a capa do StarBubble com a arte do personagem
+          var widgetImg = document.getElementById('home-widget-photo');
+          if (widgetImg) widgetImg.src = artUrl;
+          s.cover = artUrl;
+          s.widgetPhoto = artUrl;
+        }
+      })
+      .catch(function() {});
   };
 })();
 
