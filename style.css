@@ -162,3 +162,5 @@ body { background: #09090b; color: #fff; display: flex; justify-content: center;
 .rel-card { background: #1e293b; padding: 14px; border-radius: 14px; margin-bottom: 10px; }
 .rel-bar-bg { height: 8px; background: #334155; border-radius: 6px; margin: 8px 0; overflow: hidden; }
 .rel-bar-fill { height: 100%; background: #ec4899; }
+.chat-top span { font-size: 11px !important; color: #8696a0 !important; font-weight: 400 !important; }
+
