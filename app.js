@@ -446,3 +446,52 @@ function sendBubbleText(txt, love, rep) {
 }
 
 renderHub();
+(function enableLockSwipe() {
+  var lockScreen = document.getElementById('screen-lock');
+  if (!lockScreen) return;
+  var startY = 0, currentY = 0, dragging = false;
+
+  function onStart(y) {
+    startY = y;
+    currentY = y;
+    dragging = true;
+    lockScreen.style.transition = 'none';
+  }
+
+  function onMove(y) {
+    if (!dragging) return;
+    currentY = y;
+    var diff = currentY - startY;
+    if (diff < 0) {
+      lockScreen.style.transform = 'translateY(' + diff + 'px)';
+      lockScreen.style.opacity = Math.max(0.2, 1 + diff / 450);
+    }
+  }
+
+  function onEnd() {
+    if (!dragging) return;
+    dragging = false;
+    var diff = currentY - startY;
+    lockScreen.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+    if (diff < -80) {
+      lockScreen.style.transform = 'translateY(-100%)';
+      lockScreen.style.opacity = '0';
+      setTimeout(function() {
+        goHome();
+        lockScreen.style.transform = '';
+        lockScreen.style.opacity = '';
+      }, 280);
+    } else {
+      lockScreen.style.transform = 'translateY(0)';
+      lockScreen.style.opacity = '1';
+    }
+  }
+
+  lockScreen.addEventListener('touchstart', function(e) { onStart(e.touches[0].clientY); }, { passive: true });
+  lockScreen.addEventListener('touchmove', function(e) { onMove(e.touches[0].clientY); }, { passive: true });
+  lockScreen.addEventListener('touchend', onEnd);
+
+  lockScreen.addEventListener('mousedown', function(e) { onStart(e.clientY); });
+  window.addEventListener('mousemove', function(e) { onMove(e.clientY); });
+  window.addEventListener('mouseup', onEnd);
+})();
