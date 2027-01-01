@@ -445,7 +445,7 @@ function goBack() {
     document.getElementById('chat-list').classList.remove('hidden');
     document.getElementById('wa-pills').classList.remove('hidden');
     document.getElementById('wa-new-chat-fab').classList.remove('hidden');
-    document.getElementById('chat-title').textContent = 'WhatsApp';
+    document.getElementById('wa-page-title').textContent = 'WhatsApp';
     return;
   }
   if (activeContact) {
