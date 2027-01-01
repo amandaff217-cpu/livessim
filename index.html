@@ -108,6 +108,8 @@
         <div class="app-icon" onclick="openApp('mail')"><div class="icon-box app-6">✉️</div><span>Mail</span></div>
         <div class="app-icon" onclick="openApp('notas')"><div class="icon-box app-7">📝</div><span>Segredos</span></div>
         <div class="app-icon" onclick="openApp('fotos')"><div class="icon-box app-8">🖼️</div><span>Galeria</span></div>
+                <div class="app-icon" onclick="openApp('temas')"><div class="icon-box app-9">🎨</div><span>Temas</span></div>
+
       </div>
       <div class="dock">
         <button class="dock-btn" onclick="openApp('whatschat')">📞</button>
@@ -300,11 +302,30 @@
       <header class="app-header"><button onclick="goHome()">‹ Voltar</button><h2>Segredos</h2><span></span></header>
       <div id="notes-content" class="app-content"></div>
     </section>
+        <section id="app-temas" class="screen app-view dark-theme">
+      <header class="app-header">
+        <button onclick="goHome()">‹ Início</button>
+        <h2>Temas & Fundos 🎨</h2>
+        <button onclick="randomizeCurrentWallpaper()">🎲</button>
+      </header>
+      <div class="app-content">
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button id="wp-target-both" class="pill active" onclick="setWpTarget('both', this)" style="flex:1;">Ambos</button>
+          <button id="wp-target-lock" class="pill" onclick="setWpTarget('lock', this)" style="flex:1;">Tela Bloqueio</button>
+          <button id="wp-target-home" class="pill" onclick="setWpTarget('home', this)" style="flex:1;">Tela Início</button>
+        </div>
+        <label style="display:block; text-align:center; background:#8b5cf6; padding:10px; border-radius:12px; font-weight:bold; font-size:13px; margin-bottom:12px; cursor:pointer;">
+          📸 Escolher Foto da Minha Galeria
+          <input type="file" accept="image/*" hidden onchange="uploadCustomWallpaper(event)" />
+        </label>
+        <div id="temas-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>
+      </div>
+    </section>
 
     <div class="ios-home-bar-area" onclick="goHome()">
       <div class="ios-home-bar"></div>
     </div>
   </div>
- <script src="app.js?v=900"></script>
+ <script src="app.js?v=950"></script>
 </body>
 </html>
