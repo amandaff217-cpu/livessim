@@ -218,3 +218,25 @@ body {
 .wa-input input { flex: 1; background: #202c33; border: none; border-radius: 22px; padding: 10px 16px; color: #e9edef; font-size: 14px; outline: none; }
 .wa-input button { width: 42px; height: 42px; border-radius: 50%; background: #25d366; color: #0b141a; border: none; font-size: 16px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
 .wa-fab { position: absolute; bottom: 68px; right: 16px; width: 50px; height: 50px; border-radius: 14px; background: #25d366; color: #0b141a; border: none; font-size: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+/* === INTERFACE ESTILO IPHONE (iOS) === */
+#phone-container { border-radius: 44px; border: 4px solid #27272a; box-shadow: 0 20px 50px rgba(0,0,0,0.6); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+.ios-status { display: flex; justify-content: space-between; align-items: center; padding: 10px 22px 6px; font-weight: 600; font-size: 13px; }
+.dynamic-island { width: 96px; height: 24px; background: #000000; border-radius: 20px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+.island-dot { width: 8px; height: 8px; border-radius: 50%; background: #1e1b4b; border: 1px solid #312e81; }
+
+/* Tela de Bloqueio iOS */
+.lock-clock { font-size: 74px !important; font-weight: 700 !important; letter-spacing: -2px; line-height: 1; margin: 6px 0; }
+.lock-date { font-size: 15px !important; font-weight: 500; opacity: 0.9; }
+.notif-card { background: rgba(255, 255, 255, 0.22) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-radius: 18px !important; border: 1px solid rgba(255,255,255,0.25); }
+.ios-lock-bottom { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0 18px 18px; margin-top: auto; }
+.ios-quick-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,0.35); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+/* Ícones e Dock estilo iOS */
+.icon-box { border-radius: 15px !important; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+.widget { border-radius: 22px !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.dock { border-radius: 28px !important; background: rgba(255, 255, 255, 0.24) !important; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); margin: 0 14px 10px; padding: 10px 14px; }
+.dock-btn { border-radius: 14px !important; }
+
+/* Barra inferior branca do iPhone (Home Indicator) */
+.ios-home-bar-area { width: 100%; height: 22px; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 50; background: transparent; }
+.ios-home-bar { width: 125px; height: 5px; background: rgba(255, 255, 255, 0.85); border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
