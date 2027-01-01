@@ -104,9 +104,46 @@ function saveCustomStory() {
 }
 function switchWATab(tab, btn) {
   document.querySelectorAll('#wa-bottom-tabs button').forEach(function(b) { b.classList.remove('active'); });
-  btn.classList.add('active');
-  document.getElementById('chat-list').classList.toggle('hidden', tab === 'calls');
+  if (btn) btn.classList.add('active');
+
+  document.getElementById('chat-list').classList.toggle('hidden', tab !== 'chats');
+  document.getElementById('wa-updates-view').classList.toggle('hidden', tab !== 'updates');
+  document.getElementById('wa-communities-view').classList.toggle('hidden', tab !== 'communities');
   document.getElementById('wa-calls-view').classList.toggle('hidden', tab !== 'calls');
+  document.getElementById('wa-pills').classList.toggle('hidden', tab !== 'chats');
+  document.getElementById('wa-new-chat-fab').classList.toggle('hidden', tab !== 'chats');
+
+  var titles = { chats: 'WhatsApp', updates: 'Atualizações', communities: 'Comunidades', calls: 'Chamadas' };
+  document.getElementById('chat-title').textContent = titles[tab] || 'WhatsApp';
+
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (s && tab === 'updates') {
+    document.getElementById('wa-status-avatar').src = s.cover;
+    document.getElementById('wa-status-name').textContent = s.chats.main.name;
+  }
+}
+
+function openNewWAContactModal() {
+  document.getElementById('wa-contact-modal').classList.remove('hidden');
+}
+
+function saveNewWAContact() {
+  var name = document.getElementById('new-wa-name').value.trim() || "Novo Contato ❤️";
+  var role = document.getElementById('new-wa-role').value.trim() || "Crush Secreto";
+  var msg = document.getElementById('new-wa-msg').value.trim() || "Oi! Finalmente consegui seu número...";
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var newKey = "custom_" + Date.now();
+  s.chats[newKey] = {
+    name: name,
+    role: role,
+    avatar: getAIImage(name, Date.now()),
+    affinity: 50,
+    messages: [{ sender: "received", text: msg }],
+    options: getNextOptions(1)
+  };
+  document.getElementById('wa-contact-modal').classList.add('hidden');
+  renderChatList();
+  openChat(newKey);
 }
 
 function switchSBTab(tab) {
