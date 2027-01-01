@@ -135,10 +135,10 @@
           <button class="wa-back" onclick="goBack()">‹</button>
           <span id="wa-page-title" style="font-size:17px; font-weight:600; flex:1; margin-left:10px;"></span>
           <div class="wa-icons" style="display:flex; gap:14px; align-items:center;">
-            <label style="cursor:pointer; display:flex;" title="Câmera">
+                      <button onclick="openCharacterCamera()" style="background:none; border:none; cursor:pointer; display:flex; padding:0;" title="Câmera / Foto do Personagem">
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#e9edef" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <input type="file" accept="image/*" hidden onchange="uploadGalleryPhoto(event); alert('Foto enviada para a sua Galeria! 📸');" />
-            </label>
+            </button>
+
             <button onclick="toggleWAMenu()" style="background:none; border:none; color:#e9edef; font-size:20px; cursor:pointer; padding:0 4px;">⋮</button>
           </div>
         </div>
@@ -240,6 +240,18 @@
         </button>
       </nav>
     </section>
+    <!-- MODAL FOTO / CÂMERA DO PERSONAGEM -->
+    <div id="wa-camera-modal" class="modal hidden">
+      <div class="modal-card" style="text-align:center;">
+        <h3 id="wa-cam-title">Foto de Perfil / Selfie 📸</h3>
+        <img id="wa-cam-photo" src="" style="width:100%; height:280px; object-fit:cover; border-radius:14px; background:#1e1b4b;" />
+        <p id="wa-cam-caption" style="font-size:12px; color:#cbd5e1;"></p>
+        <div class="modal-btns">
+          <button class="btn-cancel" onclick="document.getElementById('wa-camera-modal').classList.add('hidden')">Fechar</button>
+          <button class="btn-save" onclick="openCharacterCamera()">🔄 Outra Foto</button>
+        </div>
+      </div>
+    </div>
 
 
     <div id="wa-contact-modal" class="modal hidden">
@@ -403,6 +415,6 @@
       <div class="ios-home-bar"></div>
     </div>
   </div>
- <script src="app.js?v=1200"></script>
+ <script src="app.js?v=1300"></script>
 </body>
 </html>
