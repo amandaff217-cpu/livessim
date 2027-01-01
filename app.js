@@ -448,13 +448,50 @@ function sendBubbleText(txt, love, rep) {
 }
 
 renderHub();
+(function enableLockSwipe() {
+  var lockScreen = document.getElementById('screen-lock');
+  if (!lockScreen) return;
+  var startY = 0, currentY = 0, dragging = false;
+
+  function onStart(y) { startY = y; currentY = y; dragging = true; lockScreen.style.transition = 'none'; }
+  function onMove(y) {
+    if (!dragging) return;
+    currentY = y;
+    var diff = currentY - startY;
+    if (diff < 0) {
+      lockScreen.style.transform = 'translateY(' + diff + 'px)';
+      lockScreen.style.opacity = Math.max(0.2, 1 + diff / 450);
+    }
+  }
+  function onEnd() {
+    if (!dragging) return;
+    dragging = false;
+    var diff = currentY - startY;
+    lockScreen.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+    if (diff < -80) {
+      lockScreen.style.transform = 'translateY(-100%)';
+      lockScreen.style.opacity = '0';
+      setTimeout(function() { goHome(); lockScreen.style.transform = ''; lockScreen.style.opacity = ''; }, 280);
+    } else {
+      lockScreen.style.transform = 'translateY(0)';
+      lockScreen.style.opacity = '1';
+    }
+  }
+
+  lockScreen.addEventListener('touchstart', function(e) { onStart(e.touches[0].clientY); }, { passive: true });
+  lockScreen.addEventListener('touchmove', function(e) { onMove(e.touches[0].clientY); }, { passive: true });
+  lockScreen.addEventListener('touchend', onEnd);
+  lockScreen.addEventListener('mousedown', function(e) { onStart(e.clientY); });
+  window.addEventListener('mousemove', function(e) { onMove(e.clientY); });
+  window.addEventListener('mouseup', onEnd);
+})();
+
 var wpTargetMode = 'both';
 var savedLockWallpapers = {};
 var savedHomeWallpapers = {};
-
 var uHostWp = ["images", "unsplash", "com"].join(".");
+
 var themesCatalog = [
-  // Clean & Fofos (Pastel, Minimalista, Bichinhos, Flores)
   { label: "Nuvens Pastel ☁️", url: "https://" + uHostWp + "/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=600&q=85" },
   { label: "Sakura Clean 🌸", url: "https://" + uHostWp + "/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=600&q=85" },
   { label: "Céu Rosé Suave 🌷", url: "https://" + uHostWp + "/photo-1517483000871-1dbf64a6e1c6?auto=format&fit=crop&w=600&q=85" },
@@ -465,26 +502,51 @@ var themesCatalog = [
   { label: "Lavanda Clean 💜", url: "https://" + uHostWp + "/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=600&q=85" },
   { label: "Gatinho Branco 🐾", url: "https://" + uHostWp + "/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=85" },
   { label: "Filhote Fofo 🐕", url: "https://" + uHostWp + "/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=85" },
-  { label: "Tulipas Pastel 🌷", url: "https://" + uHostWp + "/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=600&q=85" },
-  { label: "Luzes Suaves ✨", url: "https://" + uHostWp + "/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=85" },
-
-  // Filmes de Super-Heróis, Ação & Fantasia Épica
   { label: "Herói & Aranha 🕷️", url: "https://" + uHostWp + "/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=600&q=85" },
   { label: "Cavaleiro Noturno 🦇", url: "https://" + uHostWp + "/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=600&q=85" },
   { label: "Armadura Tech ⚡", url: "https://" + uHostWp + "/photo-1612036782180-6f0b6cd846fe?auto=format&fit=crop&w=600&q=85" },
   { label: "Cosplay Heroína 🦸‍♀️", url: "https://" + uHostWp + "/photo-1608889175123-8ee362201f81?auto=format&fit=crop&w=600&q=85" },
   { label: "Metrópole Heróis 🏙️", url: "https://" + uHostWp + "/photo-1519608487953-ef993c834017?auto=format&fit=crop&w=600&q=85" },
-  { label: "Trovão & Energia ⚡", url: "https://" + uHostWp + "/photo-1605806616949-1e87b487fc2f?auto=format&fit=crop&w=600&q=85" },
-  { label: "Guardião Galáctico 🚀", url: "https://" + uHostWp + "/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=85" },
-  { label: "Operação Tática 💀", url: "https://" + uHostWp + "/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=85" }
+  { label: "Trovão & Energia ⚡", url: "https://" + uHostWp + "/photo-1605806616949-1e87b487fc2f?auto=format&fit=crop&w=600&q=85" }
 ];
+
+function setWpTarget(mode, btn) {
+  wpTargetMode = mode;
+  document.querySelectorAll('#app-temas .pill').forEach(function(p) { p.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+}
+
+function applyStoryWallpapers(storyId) {
+  var lockUrl = savedLockWallpapers[storyId];
+  var homeUrl = savedHomeWallpapers[storyId];
+  var lockEl = document.getElementById('screen-lock');
+  var homeEl = document.getElementById('screen-home');
+  var phoneEl = document.getElementById('phone-container');
+
+  if (lockEl && lockUrl) lockEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + lockUrl + "') center / cover no-repeat", 'important');
+  if (homeEl && homeUrl) homeEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
+  if (phoneEl && homeUrl) phoneEl.style.setProperty('background', "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + homeUrl + "') center / cover no-repeat", 'important');
+}
+
+function chooseThemeWallpaper(url) {
+  if (!currentStoryId) return;
+  if (wpTargetMode === 'both' || wpTargetMode === 'lock') savedLockWallpapers[currentStoryId] = url;
+  if (wpTargetMode === 'both' || wpTargetMode === 'home') savedHomeWallpapers[currentStoryId] = url;
+  applyStoryWallpapers(currentStoryId);
+  alert("Papel de parede aplicado! ✨");
+}
+
+function randomizeCurrentWallpaper() {
+  var item = themesCatalog[Math.floor(Math.random() * themesCatalog.length)];
+  chooseThemeWallpaper(item.url);
+}
 
 function loadMoreAnimeWallpapers(grid) {
   var baseAnime = "https://" + ["nekos", "best"].join(".") + "/api/v2/";
   ['husbando', 'waifu'].forEach(function(type) {
     fetch(baseAnime + type + "?amount=8").then(function(r) { return r.json(); }).then(function(d) {
       if (d && d.results) {
-        d.results.forEach(function(art, i) {
+        d.results.forEach(function(art) {
           var card = document.createElement('div');
           card.style.cssText = "height:155px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; border:2px solid #8b5cf6;";
           var label = (type === 'husbando' ? 'Anime Boy ✨' : 'Anime Girl 🌸');
@@ -502,17 +564,14 @@ function renderTemasApp() {
   if (!grid) return;
   grid.innerHTML = '';
 
-  // Botão no topo para gerar +16 personagens de anime novos a qualquer momento
-  var moreAnimeBtn = document.createElement('button');
-  moreAnimeBtn.style.cssText = "grid-column: 1 / -1; background: linear-gradient(90deg, #8b5cf6, #ec4899); color: #fff; border: none; padding: 10px; border-radius: 12px; font-weight: bold; font-size: 12px; cursor: pointer;";
-  moreAnimeBtn.textContent = "✨ Carregar +16 Personagens de Anime";
-  moreAnimeBtn.onclick = function() { loadMoreAnimeWallpapers(grid); };
-  grid.appendChild(moreAnimeBtn);
+  var moreBtn = document.createElement('button');
+  moreBtn.style.cssText = "grid-column: 1 / -1; background: linear-gradient(90deg, #8b5cf6, #ec4899); color: #fff; border: none; padding: 10px; border-radius: 12px; font-weight: bold; font-size: 12px; cursor: pointer;";
+  moreBtn.textContent = "✨ Carregar +16 Personagens de Anime";
+  moreBtn.onclick = function() { loadMoreAnimeWallpapers(grid); };
+  grid.appendChild(moreBtn);
 
-  // Carrega os 16 personagens de anime logo de início
   loadMoreAnimeWallpapers(grid);
 
-  // Carrega os 20 papéis de parede prontos (Clean/Fofos + Super-Heróis)
   themesCatalog.forEach(function(item) {
     var card = document.createElement('div');
     card.style.cssText = "height:155px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; border:2px solid rgba(255,255,255,0.15);";
@@ -520,21 +579,6 @@ function renderTemasApp() {
     card.onclick = function() { chooseThemeWallpaper(item.url); };
     grid.appendChild(card);
   });
-}
-
-  // Carrega também 4 personagens de anime aleatórios na galeria de temas
-  var animeApi = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + (Math.random() > 0.5 ? "husbando" : "waifu") + "?amount=4";
-  fetch(animeApi).then(function(r) { return r.json(); }).then(function(d) {
-    if (d && d.results) {
-      d.results.forEach(function(art, i) {
-        var card = document.createElement('div');
-        card.style.cssText = "height:150px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; border:2px solid #8b5cf6;";
-        card.innerHTML = '<img src="' + art.url + '" style="width:100%; height:100%; object-fit:cover;" /><span style="position:absolute; bottom:0; left:0; right:0; background:rgba(139,92,246,0.85); padding:5px; font-size:11px; text-align:center;">Personagem Anime #' + (i + 1) + '</span>';
-        card.onclick = function() { chooseThemeWallpaper(art.url); };
-        grid.appendChild(card);
-      });
-    }
-  }).catch(function() {});
 }
 
 (function enableDynamicWallpapers() {
@@ -552,7 +596,6 @@ function renderTemasApp() {
       return;
     }
 
-    // Sorteio 100% aleatório (sem regra de par ou ímpar)
     if (Math.random() < 0.5) {
       var cat = Math.random() < 0.5 ? "husbando" : "waifu";
       var api = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + cat;
@@ -571,54 +614,4 @@ function renderTemasApp() {
       applyStoryWallpapers(storyId);
     }
   };
-})();
-
-(function enableLockSwipe() {
-  var lockScreen = document.getElementById('screen-lock');
-  if (!lockScreen) return;
-  var startY = 0, currentY = 0, dragging = false;
-
-  function onStart(y) {
-    startY = y;
-    currentY = y;
-    dragging = true;
-    lockScreen.style.transition = 'none';
-  }
-
-  function onMove(y) {
-    if (!dragging) return;
-    currentY = y;
-    var diff = currentY - startY;
-    if (diff < 0) {
-      lockScreen.style.transform = 'translateY(' + diff + 'px)';
-      lockScreen.style.opacity = Math.max(0.2, 1 + diff / 450);
-    }
-  }
-
-  function onEnd() {
-    if (!dragging) return;
-    dragging = false;
-    var diff = currentY - startY;
-    lockScreen.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-    if (diff < -80) {
-      lockScreen.style.transform = 'translateY(-100%)';
-      lockScreen.style.opacity = '0';
-      setTimeout(function() {
-        goHome();
-        lockScreen.style.transform = '';
-        lockScreen.style.opacity = '';
-      }, 280);
-    } else {
-      lockScreen.style.transform = 'translateY(0)';
-      lockScreen.style.opacity = '1';
-    }
-  }
-
-  lockScreen.addEventListener('touchstart', function(e) { onStart(e.touches[0].clientY); }, { passive: true });
-  lockScreen.addEventListener('touchmove', function(e) { onMove(e.touches[0].clientY); }, { passive: true });
-  lockScreen.addEventListener('touchend', onEnd);
-
-  lockScreen.addEventListener('mousedown', function(e) { onStart(e.clientY); });
-  window.addEventListener('mousemove', function(e) { onMove(e.clientY); });
-  window.addEventListener('mouseup', onEnd);
 })();
