@@ -448,17 +448,22 @@ function sendBubbleText(txt, love, rep) {
 renderHub();
 (function enableDynamicWallpapers() {
   var uHost = ["images", "unsplash", "com"].join(".");
-  var fixedWallpapers = new Array(
-    "https://" + uHost + "/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=85", // Céu estrelado roxo fofo
-    "https://" + uHost + "/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=85", // Gatinho fofo aesthetic
-    "https://" + uHost + "/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=600&q=85", // Flores de cerejeira rosa (Sakura)
-    "https://" + uHost + "/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=85", // Praia pôr do sol pastel
-    "https://" + uHost + "/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=600&q=85", // Nuvens fofas cor-de-rosa
-    "https://" + uHost + "/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=85", // Noite mágica com brilho
-    "https://" + uHost + "/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=85", // Estética neon gamer/tático
-    "https://" + uHost + "/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=85", // Galáxia pastel
-    "https://" + uHost + "/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=85", // Corações e luzes bokeh
-    "https://" + uHost + "/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=85"  // Paisagem cinematográfica
+  var photoCodes = new Array(
+    // Gatinhos fofos
+    "1514888286974-6c03e2ca1dba", "1573865526739-10659fec78a5", "1495360010541-f48722b34f7d",
+    "1519052537078-e6302a4968d4", "1533738363-b7f9aef128ce", "1526336024174-e58f5cdd8e13",
+    "1543852786-1cf6624b9987", "1513360371669-4adf3dd7dff8",
+    // Cachorrinhos fofos
+    "1543466835-00a7907e9de1", "1587300003388-59208cc962cb", "1517849845537-4d257902454a",
+    "1534361960057-19889db9621e", "1583511655857-d19b40a7a54e", "1548199973-03cce0bbc87b",
+    "1537151608828-ea2b11777ee8", "1518717758536-85ae29035b6d",
+    // Paisagens estéticas
+    "1507525428034-b723cf961d3e", "1522383225653-ed111181a951", "1513002749550-c59d786b8e6c",
+    "1506744038136-46273834b3fb", "1470071459604-3b5ec3a7fe05", "1501785888041-af3ef285b470",
+    "1534447677768-be436bb09401", "1516589178581-6cd7833ae3b2",
+    // Personagens / Retratos estilizados
+    "1509198397868-475647b2a1e5", "1542296332-2e4473faf563", "1518709268805-4e9042af9f23",
+    "1534528741775-53994a69daeb", "1506794778202-cad84cf45f1d", "1529626455594-4ff0802cfb7e"
   );
 
   var origStart = startStory;
@@ -467,9 +472,9 @@ renderHub();
     var s = stories.find(function(item) { return item.id === storyId; });
     if (!s) return;
 
-    // Pega sempre o mesmo papel de parede baseado no número fixo da história
     var num = parseInt(storyId.split('_')[1]) || 1;
-    var chosenWp = fixedWallpapers[num % fixedWallpapers.length];
+    var code = photoCodes[(num - 1) % photoCodes.length];
+    var chosenWp = "https://" + uHost + "/photo-" + code + "?auto=format&fit=crop&w=600&q=85";
 
     var bgStyle = "linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55)), url('" + chosenWp + "') center / cover no-repeat";
     ['phone-container', 'screen-lock', 'screen-home'].forEach(function(elId) {
@@ -478,6 +483,7 @@ renderHub();
     });
   };
 })();
+
 
 (function enableLockSwipe() {
   var lockScreen = document.getElementById('screen-lock');
