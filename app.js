@@ -460,7 +460,7 @@ function openApp(app, cid) {
   if (app === 'relacionamentos') renderRelationships();
   if (app === 'special') switchSBTab('home');
   showScreen('app-' + app);
-  if (app === 'whatschat' && cid) );
+   if (app === 'whatschat' && cid) openChat(cid);
 }
 function openChat(cid) { activeContact = cid; var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[cid]; document.getElementById('chat-title').textContent = ch.name; document.getElementById('chat-list').classList.add('hidden'); document.getElementById('chat-room').classList.remove('hidden'); renderChatMessages(); }
 function renderChatMessages() { var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact]; var box = document.getElementById('messages-box'); var rep = document.getElementById('quick-replies'); box.innerHTML = ''; ch.messages.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); }); rep.innerHTML = ''; ch.options.forEach(function(o) { var b = document.createElement('button'); b.textContent = o.text; b.onclick = function() { sendChatMessage(o.text, o.love, o.reply); }; rep.appendChild(b); }); }
