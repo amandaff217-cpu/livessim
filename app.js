@@ -164,7 +164,7 @@ function openWAContactsView() {
   document.getElementById('wa-pills').classList.add('hidden');
   document.getElementById('wa-new-chat-fab').classList.add('hidden');
   document.getElementById('wa-contacts-view').classList.remove('hidden');
-  document.getElementById('chat-title').textContent = "Nova conversa";
+  document.getElementById('wa-page-title').textContent = "Nova conversa";
 
   var pool = universeContactsPool[s.category] || universeContactsPool.idol;
   // Quantos contatos você já conheceu baseado no número de mensagens enviadas na história
@@ -299,6 +299,7 @@ function filterStories(cat, btn) {
   visibleCount = 12;
   document.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
   btn.classList.add('active');
+  
   renderHub();
 }
 
@@ -689,6 +690,27 @@ renderChatMessages = function() {
     rep.appendChild(b);
   });
 };
+function openCharacterCamera() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var charName = s.chats.main.name;
+  document.getElementById('wa-cam-title').textContent = "Câmera • " + charName + " 📸";
+  document.getElementById('wa-cam-caption').textContent = "Carregando foto exclusiva de " + charName + "...";
+  document.getElementById('wa-camera-modal').classList.remove('hidden');
+
+  var cat = (s.romanceType === "gl") ? "waifu" : "husbando";
+  var api = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + cat;
+  fetch(api).then(function(r) { return r.json(); }).then(function(d) {
+    var url = d && d.results && d.results[0] && d.results[0].url;
+    if (url) {
+      document.getElementById('wa-cam-photo').src = url;
+      document.getElementById('wa-cam-caption').textContent = "Registro exclusivo capturado agora ✨";
+    }
+  }).catch(function() {
+    document.getElementById('wa-cam-photo').src = s.cover;
+    document.getElementById('wa-cam-caption').textContent = "Foto salva do perfil ✨";
+  });
+}
 
 renderHub();
 (function enableLockSwipe() {
