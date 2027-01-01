@@ -941,7 +941,7 @@ renderSpecialChat = function() {
 
   box.innerHTML = '';
   sp.messages.forEach(function(m) {
-    if (m.sender === 'fan') {
+       if (m.sender === 'fan') {
       var row = document.createElement('div');
       row.style.cssText = "display:flex; align-items:flex-start; gap:8px; margin-bottom:6px;";
       row.innerHTML =
@@ -950,12 +950,21 @@ renderSpecialChat = function() {
           '<div style="font-size:11px; color:#475569; font-weight:600; margin-bottom:2px;">' + m.user + '</div>' +
           '<div style="display:flex; align-items:flex-end; gap:5px;">' +
             '<div style="background:#ffffff; color:#1e293b; padding:7px 11px; border-radius:4px 14px 14px 14px; font-size:13px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">' +
-              '<p style="margin:0;">' + m.text + '</p>' +
+              '<span class="fan-msg-text">' + m.text + '</span>' +
             '</div>' +
             '<span style="font-size:9px; color:#64748b;">' + (m.time || '15:29') + '</span>' +
           '</div>' +
-          '<button onclick="this.previousElementSibling.querySelector(\'p\').textContent=\'' + m.pt.replace(/'/g, "\\'") + '\'; this.textContent=\'✓ Traduzido\'; this.style.color=\'#64748b\';" style="background:none; border:none; color:#7e22ce; font-size:11px; font-weight:600; padding:2px 0; cursor:pointer;">🌐 Traduzir</button>' +
+          '<button class="btn-translate-fan" style="background:none; border:none; color:#7e22ce; font-size:11px; font-weight:600; padding:2px 0; cursor:pointer;">🌐 Traduzir</button>' +
         '</div>';
+
+      var trBtn = row.querySelector('.btn-translate-fan');
+      var msgSpan = row.querySelector('.fan-msg-text');
+      trBtn.onclick = function() {
+        msgSpan.textContent = m.pt;
+        trBtn.textContent = '✓ Traduzido';
+        trBtn.style.color = '#64748b';
+      };
+
       box.appendChild(row);
     } else {
       var d = document.createElement('div');
