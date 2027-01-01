@@ -349,7 +349,52 @@ function renderChatList() {
     item.onclick = function() { openChat(key); };
     chatList.appendChild(item);
   });
+
+  var footer = document.createElement('div');
+  footer.style.cssText = "text-align:center; padding: 20px 16px; color: #8696a0; font-size: 11px; line-height: 1.6;";
+  footer.innerHTML = 'Mantenha uma conversa pressionada para ver mais opções<br/>🔒 Suas mensagens pessoais são <span style="color:#25d366;">criptografadas de ponta a ponta</span>';
+  chatList.appendChild(footer);
 }
+
+function openChat(cid) {
+  activeContact = cid;
+  var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[cid];
+  document.getElementById('chat-title').textContent = ch.name;
+  document.getElementById('chat-list').classList.add('hidden');
+  document.getElementById('wa-search-bar').classList.add('hidden');
+  document.getElementById('wa-pills').classList.add('hidden');
+  document.getElementById('wa-new-chat-fab').classList.add('hidden');
+  document.getElementById('wa-bottom-tabs').classList.add('hidden');
+  document.getElementById('chat-room').classList.remove('hidden');
+  renderChatMessages();
+}
+
+function goBack() {
+  var contactsView = document.getElementById('wa-contacts-view');
+  if (contactsView && !contactsView.classList.contains('hidden')) {
+    contactsView.classList.add('hidden');
+    document.getElementById('chat-list').classList.remove('hidden');
+    document.getElementById('wa-search-bar').classList.remove('hidden');
+    document.getElementById('wa-pills').classList.remove('hidden');
+    document.getElementById('wa-new-chat-fab').classList.remove('hidden');
+    document.getElementById('chat-title').textContent = 'WhatsApp';
+    return;
+  }
+  if (activeContact) {
+    activeContact = null;
+    document.getElementById('chat-list').classList.remove('hidden');
+    document.getElementById('wa-search-bar').classList.remove('hidden');
+    document.getElementById('wa-pills').classList.remove('hidden');
+    document.getElementById('wa-new-chat-fab').classList.remove('hidden');
+    document.getElementById('wa-bottom-tabs').classList.remove('hidden');
+    document.getElementById('chat-room').classList.add('hidden');
+    document.getElementById('chat-title').textContent = 'WhatsApp';
+    renderChatList();
+  } else if (currentScreen !== 'screen-home' && currentScreen !== 'screen-lock' && currentScreen !== 'screen-hub') {
+    goHome();
+  }
+}
+
 function renderXTrends() {
   var s = stories.find(function(item) { return item.id === currentStoryId; });
   var feed = document.getElementById('xtrends-feed');
@@ -415,7 +460,7 @@ function openApp(app, cid) {
   if (app === 'relacionamentos') renderRelationships();
   if (app === 'special') switchSBTab('home');
   showScreen('app-' + app);
-  if (app === 'whatschat' && cid) openChat(cid);
+  if (app === 'whatschat' && cid) );
 }
 function openChat(cid) { activeContact = cid; var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[cid]; document.getElementById('chat-title').textContent = ch.name; document.getElementById('chat-list').classList.add('hidden'); document.getElementById('chat-room').classList.remove('hidden'); renderChatMessages(); }
 function renderChatMessages() { var ch = stories.find(function(x) { return x.id === currentStoryId; }).chats[activeContact]; var box = document.getElementById('messages-box'); var rep = document.getElementById('quick-replies'); box.innerHTML = ''; ch.messages.forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.sender; d.textContent = m.text; box.appendChild(d); }); rep.innerHTML = ''; ch.options.forEach(function(o) { var b = document.createElement('button'); b.textContent = o.text; b.onclick = function() { sendChatMessage(o.text, o.love, o.reply); }; rep.appendChild(b); }); }
