@@ -1628,6 +1628,144 @@ renderXTrends = function() {
     })(i - 1, cards[i]);
   }
 };
+var activeXTweetIndex = 0;
+
+function openXThread(idx) {
+  activeXTweetIndex = idx;
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var t = s && s.tweets[idx];
+  if (!t) return;
+
+  if (!t.replies || t.replies.length === 0) {
+    t.replies = [
+      { user: "Arquivo Fandom", handle: "@fandom_archive", color: "#8b5cf6", text: "OLHA ISSO RESPONDENDO KKKKK a gente aqui surtando e você pergunta como a GENTE tá 😭😂", time: "8 h", likes: 120, retweets: 14, views: "216", liked: false, retweeted: false },
+      { user: "sunnie_since_debut", handle: "@sunnie_since_debut", color: "#ec4899", text: "a gente tá bem agora!!! você não faz ideia do que é ver o mundo descobrir o que a gente já sabia 💜", time: "8 h", likes: 165, retweets: 19, views: "377", liked: false, retweeted: false },
+      { user: "newdebut_lily", handle: "@newdebut_lily", color: "#f59e0b", text: "cheguei ontem pelo vídeo viral e agora tô aqui acompanhando cada segundo. normal.", time: "8 h", likes: 210, retweets: 24, views: "273", liked: false, retweeted: false },
+      { user: "la_local_kim", handle: "@la_local_kim", color: "#3b82f6", text: "bem melhor agora 😭 e você?? comeu? dormiu? cuida de você!!", time: "8 h", likes: 255, retweets: 29, views: "381", liked: false, retweeted: false }
+    ];
+  }
+
+  var view = document.getElementById('x-thread-view');
+  if (view) view.classList.remove('hidden');
+  renderXThread();
+}
+
+function closeXThread() {
+  var view = document.getElementById('x-thread-view');
+  if (view) view.classList.add('hidden');
+  renderXTrends();
+}
+
+function toggleReplyLike(rIdx) {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var r = s.tweets[activeXTweetIndex].replies[rIdx];
+  r.liked = !r.liked;
+  r.likes = (r.likes || 0) + (r.liked ? 1 : -1);
+  renderXThread();
+}
+
+function toggleReplyRetweet(rIdx) {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var r = s.tweets[activeXTweetIndex].replies[rIdx];
+  r.retweeted = !r.retweeted;
+  r.retweets = (r.retweets || 0) + (r.retweeted ? 1 : -1);
+  renderXThread();
+}
+
+function replyToSpecificComment(userHandle) {
+  var inp = document.getElementById('x-thread-reply-input');
+  if (inp) {
+    inp.value = userHandle + " ";
+    inp.focus();
+  }
+}
+
+function sendXThreadReply() {
+  var inp = document.getElementById('x-thread-reply-input');
+  var txt = inp ? inp.value.trim() : '';
+  if (!txt) return;
+  inp.value = '';
+
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var t = s.tweets[activeXTweetIndex];
+  var myName = (s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você";
+  var myHandle = "@" + myName.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  t.replies.unshift({ user: myName, handle: myHandle, avatar: s.cover, text: txt, time: "Agora", likes: 48, retweets: 9, views: "1,2 mil", liked: false, retweeted: false });
+  t.comments = (t.comments || 0) + 1;
+
+  setTimeout(function() {
+    t.replies.unshift({ user: "fan_surtando", handle: "@fan_surtando", color: "#ec4899", text: "SOCORRO ME RESPONDEU DE VERDADE!! EU VOU IMPRIMIR ESSE PRINT 😭❤️", time: "Agora", likes: 312, retweets: 44, views: "4,8 mil", liked: false, retweeted: false });
+    renderXThread();
+  }, 600);
+
+  renderXThread();
+}
+
+function renderXThread() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var t = s.tweets[activeXTweetIndex];
+  var box = document.getElementById('x-thread-scroll');
+  if (!t || !box) return;
+
+  var avatarHtml = t.avatar
+    ? '<img src="' + t.avatar + '" style="width:40px; height:40px; border-radius:50%; object-fit:cover;" />'
+    : '<div style="width:40px; height:40px; border-radius:50%; background:' + (t.color || '#1d9bf0') + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center;">' + t.author.charAt(0) + '</div>';
+
+  var html =
+    '<div style="padding:14px 16px; border-bottom:1px solid #eff3f4;">' +
+      '<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">' +
+        avatarHtml +
+        '<div><strong style="font-size:14px; display:block; color:#0f172a;">' + t.author + '</strong><span style="font-size:12px; color:#536471;">' + t.handle + '</span></div>' +
+      '</div>' +
+      '<p style="font-size:15.5px; line-height:1.45; color:#0f172a; margin:0 0 12px;">' + t.text + '</p>' +
+      '<div style="font-size:12px; color:#536471; padding-bottom:10px; border-bottom:1px solid #eff3f4;">23:32 · 01/01/27 · <strong style="color:#0f172a;">' + (t.views || '151,1 mil') + '</strong> Views</div>' +
+      '<div style="display:flex; justify-content:space-around; padding-top:10px; color:#536471; font-size:13px;">' +
+        '<span onclick="document.getElementById(\'x-thread-reply-input\').focus()" style="cursor:pointer;">💬 ' + t.comments + '</span>' +
+        '<span onclick="toggleRetweet(' + activeXTweetIndex + '); renderXThread();" style="cursor:pointer; color:' + (t.retweeted ? '#00ba7c' : '#536471') + ';">🔁 ' + t.retweets + '</span>' +
+        '<span onclick="toggleLikeTweet(' + activeXTweetIndex + '); renderXThread();" style="cursor:pointer; color:' + (t.liked ? '#f91880' : '#536471') + ';">' + (t.liked ? '❤️' : '♡') + ' ' + t.likes + '</span>' +
+        '<span>🔖 553</span>' +
+      '</div>' +
+    '</div>';
+
+  (t.replies || []).forEach(function(r, rIdx) {
+    var rAvatar = r.avatar
+      ? '<img src="' + r.avatar + '" style="width:36px; height:36px; border-radius:50%; object-fit:cover; flex-shrink:0;" />'
+      : '<div style="width:36px; height:36px; border-radius:50%; background:' + (r.color || '#8b5cf6') + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + r.user.charAt(0).toUpperCase() + '</div>';
+
+    html +=
+      '<div style="display:flex; gap:10px; padding:12px 16px; border-bottom:1px solid #eff3f4;">' +
+        rAvatar +
+        '<div style="flex:1; min-width:0;">' +
+          '<div style="font-size:13px;"><strong style="color:#0f172a;">' + r.user + '</strong> <span style="color:#536471;">' + (r.handle || '') + ' · ' + (r.time || '8 h') + '</span></div>' +
+          '<p style="font-size:13.5px; color:#0f172a; line-height:1.38; margin:3px 0 8px;">' + r.text + '</p>' +
+          '<div style="display:flex; justify-content:space-between; color:#536471; font-size:12px; max-width:90%;">' +
+            '<span onclick="replyToSpecificComment(\'' + (r.handle || '@' + r.user) + '\')" style="cursor:pointer;">💬</span>' +
+            '<span onclick="toggleReplyRetweet(' + rIdx + ')" style="cursor:pointer; color:' + (r.retweeted ? '#00ba7c' : '#536471') + ';">🔁 ' + (r.retweets || '') + '</span>' +
+            '<span onclick="toggleReplyLike(' + rIdx + ')" style="cursor:pointer; color:' + (r.liked ? '#f91880' : '#536471') + ';">' + (r.liked ? '❤️' : '♡') + ' ' + (r.likes || '') + '</span>' +
+            '<span>📊 ' + (r.views || '216') + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  });
+
+  box.innerHTML = html;
+}
+
+var origRenderXOpenFix = renderXTrends;
+renderXTrends = function() {
+  origRenderXOpenFix();
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var feed = document.getElementById('xtrends-feed');
+  if (!s || !feed) return;
+  Array.from(feed.children).forEach(function(cardEl, idx) {
+    if (idx === 0) return;
+    var tIdx = idx - 1;
+    if (s.tweets[tIdx]) {
+      cardEl.onclick = function() { openXThread(tIdx); };
+    }
+  });
+};
 
 renderHub();
 (function enableLockSwipe() {
