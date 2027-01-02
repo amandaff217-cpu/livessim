@@ -2812,3 +2812,133 @@ document.addEventListener('click', function(e) {
     }
   }
 }, true);
+var myXCustomData = { name: "", handle: "", bio: "", banner: "", avatar: "" };
+var currentProfileTab = 'posts';
+
+function shareMyXProfile() {
+  var h = document.getElementById('xp-handle').textContent;
+  alert("Link do perfil copiado: https://x.com" + h.replace('@', '') + " 🔗✨");
+}
+
+function editMyXProfile() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var curName = myXCustomData.name || ((s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você");
+  var newName = prompt("Seu nome no 𝕏:", curName);
+  if (newName && newName.trim()) {
+    myXCustomData.name = newName.trim();
+    if (s.specialChat) s.specialChat.stageName = newName.trim();
+  }
+  var newHandle = prompt("Seu @ (ex: @baek):", myXCustomData.handle || ("@" + curName.toLowerCase().replace(/[^a-z0-9]/g, '')));
+  if (newHandle && newHandle.trim()) {
+    myXCustomData.handle = newHandle.trim().startsWith('@') ? newHandle.trim() : '@' + newHandle.trim();
+  }
+  var newBio = prompt("Sua bio:", myXCustomData.bio || "");
+  if (newBio !== null) myXCustomData.bio = newBio.trim();
+  openMyXProfile();
+}
+
+function changeMyXBanner(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    myXCustomData.banner = ev.target.result;
+    document.getElementById('xp-banner').style.backgroundImage = "url('" + ev.target.result + "')";
+  };
+  r.readAsDataURL(f);
+}
+
+function changeMyXAvatar(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    myXCustomData.avatar = ev.target.result;
+    openMyXProfile();
+  };
+  r.readAsDataURL(f);
+}
+
+function switchMyXProfileTab(tab, btn) {
+  currentProfileTab = tab;
+  ['posts', 'replies', 'retweets', 'likes'].forEach(function(t) {
+    var el = document.getElementById('xptab-' + t);
+    if (el) {
+      el.style.borderBottom = (t === tab) ? '2.5px solid #1d9bf0' : 'none';
+      el.style.color = (t === tab) ? '#0f172a' : '#536471';
+    }
+  });
+  renderMyXProfilePosts();
+}
+function renderMyXProfilePosts() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var pList = document.getElementById('xp-posts-list');
+  if (!s || !pList) return;
+  var myName = myXCustomData.name || ((s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você");
+  var myHandle = myXCustomData.handle || ("@" + myName.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  var myPic = myXCustomData.avatar || s.cover;
+
+  var filtered = s.tweets.filter(function(t) {
+    if (currentProfileTab === 'posts') return t.author === myName || t.handle === myHandle;
+    if (currentProfileTab === 'retweets') return !!t.retweeted;
+    if (currentProfileTab === 'likes') return !!t.bookmarked || !!t.liked;
+    if (currentProfileTab === 'replies') return t.replies && t.replies.some(function(r) { return r.user === myName; });
+    return false;
+  });
+
+  pList.innerHTML = '';
+  if (filtered.length === 0) {
+    pList.innerHTML = '<p style="text-align:center; color:#536471; padding:28px; font-size:13px;">Nenhum item nesta aba ainda.</p>';
+    return;
+  }
+
+  filtered.forEach(function(t) {
+    var realIdx = s.tweets.indexOf(t);
+    var card = document.createElement('div');
+    card.style.cssText = "display:flex; gap:10px; padding:12px 16px; border-bottom:1px solid #eff3f4; cursor:pointer;";
+    card.onclick = function() { openXThread(realIdx); };
+    card.innerHTML =
+      '<img src="' + (t.avatar || myPic) + '" style="width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0;" />' +
+      '<div style="flex:1;">' +
+        '<div style="font-size:13px;"><strong>' + t.author + '</strong> <span style="color:#536471;">' + t.handle + ' · ' + (t.time || 'Agora') + '</span></div>' +
+        '<p style="font-size:13.5px; margin:4px 0 8px;">' + t.text + '</p>' +
+        '<div style="display:flex; justify-content:space-between; color:#536471; font-size:12px; max-width:94%;">' +
+          '<span>💬 ' + (t.comments || 0) + '</span>' +
+          '<span onclick="toggleRetweet(' + realIdx + ', event); renderMyXProfilePosts();">🔁 ' + (t.retweets || 0) + '</span>' +
+          '<span onclick="toggleLikeTweet(' + realIdx + ', event); renderMyXProfilePosts();">' + (t.liked ? '❤️' : '♡') + ' ' + (t.likes || 0) + '</span>' +
+          '<span>📊 ' + (t.views || '151,1 mil') + '</span>' +
+          '<span onclick="toggleBookmarkTweet(' + realIdx + ', event); renderMyXProfilePosts();">🔖</span>' +
+        '</div>' +
+      '</div>';
+    pList.appendChild(card);
+  });
+}
+
+function openMyXProfile() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var myName = myXCustomData.name || ((s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você");
+  var myHandle = myXCustomData.handle || ("@" + myName.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  var myPic = myXCustomData.avatar || s.cover;
+
+  document.getElementById('xp-name').textContent = myName;
+  document.getElementById('xp-handle').textContent = myHandle;
+  document.getElementById('xp-bio').textContent = myXCustomData.bio || "";
+  document.getElementById('xp-verified').style.display = 'none';
+  document.getElementById('xp-following-count').textContent = Object.keys(followedXHandles).filter(function(k) { return followedXHandles[k]; }).length || 42;
+  document.getElementById('xp-followers-count').textContent = "125k";
+
+  document.getElementById('xp-my-buttons').classList.remove('hidden');
+  document.getElementById('xp-other-actions').classList.add('hidden');
+  document.getElementById('xp-banner-cam').classList.remove('hidden');
+  document.getElementById('xp-banner').style.background = myXCustomData.banner ? "url('" + myXCustomData.banner + "') center/cover" : "#cfd9de";
+
+  document.getElementById('xp-avatar-box').innerHTML =
+    '<label style="cursor:pointer; display:block;" title="Alterar Foto">' +
+      '<img src="' + myPic + '" style="width:68px; height:68px; border-radius:50%; border:3px solid #ffffff; object-fit:cover; background:#e2e8f0;" />' +
+      '<input type="file" accept="image/*" hidden onchange="changeMyXAvatar(event)" />' +
+    '</label>';
+
+  document.getElementById('x-profile-view').classList.remove('hidden');
+  renderMyXProfilePosts();
+}
