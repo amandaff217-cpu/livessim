@@ -2005,3 +2005,118 @@ toggleRetweet = function(idx) {
   if (window.event) window.event.stopPropagation();
   origToggleRT(idx);
 };
+// === X (TWITTER) 100% INTERATIVO E PRECISO ===
+function toggleLikeTweet(idx, e) {
+  if (e) e.stopPropagation();
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s || !s.tweets[idx]) return;
+  var t = s.tweets[idx];
+  t.liked = !t.liked;
+  t.likes = (t.likes || 0) + (t.liked ? 1 : -1);
+  renderXTrends();
+  if (!document.getElementById('x-thread-view').classList.contains('hidden')) renderXThread();
+}
+
+function toggleRetweet(idx, e) {
+  if (e) e.stopPropagation();
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s || !s.tweets[idx]) return;
+  var t = s.tweets[idx];
+  t.retweeted = !t.retweeted;
+  t.retweets = (t.retweets || 0) + (t.retweeted ? 1 : -1);
+  renderXTrends();
+  if (!document.getElementById('x-thread-view').classList.contains('hidden')) renderXThread();
+}
+
+function toggleBookmarkTweet(idx, e) {
+  if (e) e.stopPropagation();
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s || !s.tweets[idx]) return;
+  var t = s.tweets[idx];
+  t.bookmarked = !t.bookmarked;
+  t.bookmarks = (t.bookmarks || 553) + (t.bookmarked ? 1 : -1);
+  renderXTrends();
+  if (!document.getElementById('x-thread-view').classList.contains('hidden')) renderXThread();
+}
+
+renderXTrends = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var myAvatar = document.getElementById('x-my-avatar');
+  if (myAvatar) myAvatar.src = s.cover;
+
+  if (!s.xCleanSeeded) {
+    s.xCleanSeeded = true;
+    var partner = s.chats.main.name;
+    s.tweets = [
+      {
+        author: "noctis_files", handle: "@noctis_files", avatar: getAIImage("night", 11),
+        text: "gente o post do Mike da equipe de palco... \"encontraram " + partner + " andando com um bilhete secreto na mão\"?? alguém investiga por favor 🚨",
+        time: "7 h", comments: 4, retweets: 209, likes: 2927, views: "47,2 mil", bookmarks: 84, liked: false, retweeted: false, bookmarked: false, replies: []
+      },
+      {
+        author: "Mike | equipe de palco", handle: "@mike_stagecrew", avatar: getAIImage("stage", 12),
+        text: "coisa fofa ontem no backstage: " + partner + " estava andando de um lado pro outro esperando encontrar alguém especial. tava bem determinado(a), não esperava 😂",
+        time: "7 h", comments: 12, retweets: 186, likes: 2599, views: "41,7 mil", bookmarks: 62, liked: false, retweeted: false, bookmarked: false, replies: []
+      },
+      {
+        author: "AfterHours Fofoca", handle: "@afterhours_tea", avatar: getAIImage("gossip", 13),
+        text: "👀 dizem que marcaram uma reunião de última hora hoje cedo, e um nome na lista é muito interessante. hmm...",
+        time: "9 h", comments: 230, retweets: 64, likes: 890, views: "28,4 mil", bookmarks: 41, liked: false, retweeted: false, bookmarked: false, replies: []
+      },
+      {
+        author: "Diário VIP", handle: "@diariopop_now", avatar: getAIImage("news", 14),
+        text: "📰 Urgente hoje: rumores ligando " + partner + " a um romance secreto ganham força e vídeo já passa de 800 mil views em uma noite!",
+        time: "11 h", comments: 45, retweets: 107, likes: 1500, views: "24,1 mil", bookmarks: 95, liked: false, retweeted: false, bookmarked: false, replies: []
+      }
+    ];
+  }
+
+  var feed = document.getElementById('xtrends-feed');
+  feed.innerHTML = '';
+
+  s.tweets.forEach(function(t, i) {
+    var div = document.createElement('div');
+    div.style.cssText = "display:flex; gap:10px; padding:12px 14px; border-bottom:1px solid #eff3f4; background:#ffffff; cursor:pointer;";
+    div.onclick = function() { openXThread(i); };
+
+    var av = t.avatar
+      ? '<img src="' + t.avatar + '" onclick="event.stopPropagation(); openXUserProfile(\'' + t.author.replace(/'/g, "") + '\', \'' + t.handle + '\', \'#1d9bf0\', true)" style="width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0;" />'
+      : '<div onclick="event.stopPropagation(); openXUserProfile(\'' + t.author.replace(/'/g, "") + '\', \'' + t.handle + '\', \'' + (t.color || '#1d9bf0') + '\', true)" style="width:38px; height:38px; border-radius:50%; background:' + (t.color || '#1d9bf0') + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + t.author.charAt(0) + '</div>';
+
+    div.innerHTML =
+      av +
+      '<div style="flex:1; min-width:0;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<div style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong onclick="event.stopPropagation(); openXUserProfile(\'' + t.author.replace(/'/g, "") + '\', \'' + t.handle + '\', \'#1d9bf0\', true)" style="color:#0f172a;">' + t.author + '</strong> <span style="color:#536471;">' + t.handle + ' · ' + (t.time || '7 h') + '</span></div>' +
+          '<span style="color:#536471; font-size:12px;">•••</span>' +
+        '</div>' +
+        '<p style="font-size:13.5px; color:#0f172a; line-height:1.38; margin:3px 0 8px;">' + t.text + '</p>' +
+        '<div style="display:flex; justify-content:space-between; color:#536471; font-size:12px; max-width:96%;">' +
+          '<span onclick="event.stopPropagation(); openXThread(' + i + ');" style="cursor:pointer;">💬 ' + (t.comments || 0) + '</span>' +
+          '<span onclick="toggleRetweet(' + i + ', event)" style="cursor:pointer; color:' + (t.retweeted ? '#00ba7c' : '#536471') + '; font-weight:' + (t.retweeted ? '700' : '400') + ';">🔁 ' + (t.retweets || 0) + '</span>' +
+          '<span onclick="toggleLikeTweet(' + i + ', event)" style="cursor:pointer; color:' + (t.liked ? '#f91880' : '#536471') + '; font-weight:' + (t.liked ? '700' : '400') + ';">' + (t.liked ? '❤️' : '♡') + ' ' + (t.likes || 0) + '</span>' +
+          '<span>📊 ' + (t.views || '41,7 mil') + '</span>' +
+          '<span onclick="toggleBookmarkTweet(' + i + ', event)" style="cursor:pointer; color:' + (t.bookmarked ? '#1d9bf0' : '#536471') + ';">🔖</span>' +
+        '</div>' +
+      '</div>';
+    feed.appendChild(div);
+  });
+
+  var mFeed = document.getElementById('x-mentions-feed');
+  if (mFeed) {
+    mFeed.innerHTML = '';
+    (s.xMentions || []).forEach(function(m) {
+      var mDiv = document.createElement('div');
+      mDiv.style.cssText = "display:flex; gap:10px; padding:12px 14px; border-bottom:1px solid #eff3f4; background:#ffffff;";
+      mDiv.innerHTML =
+        '<div style="width:36px; height:36px; border-radius:50%; background:' + (m.color || '#8b5cf6') + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + m.user.charAt(0).toUpperCase() + '</div>' +
+        '<div style="flex:1;">' +
+          '<div style="display:flex; justify-content:space-between;"><strong style="font-size:13px; color:#0f172a;">' + m.user + '</strong><span style="font-size:11px; color:#536471;">' + m.time + '</span></div>' +
+          '<div style="font-size:11px; color:#536471; margin-bottom:3px;">replied to you</div>' +
+          '<p style="font-size:13px; color:#0f172a; line-height:1.35; margin:0;">' + m.text + '</p>' +
+        '</div>';
+      mFeed.appendChild(mDiv);
+    });
+  }
+};
