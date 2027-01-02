@@ -199,7 +199,8 @@
       </div>
 
       <div class="dock ios-dock">
-        <button class="dock-btn" style="background: linear-gradient(180deg, #5bf675, #25d366);" onclick="openApp('whatschat')">
+        <button class="dock-btn" style="background: linear-gradient(180deg, #5bf675, #25d366); position: relative;" onclick="openApp('sms')">
+
           <svg viewBox="0 0 24 24" width="26" height="26" fill="#ffffff"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
         </button>
         <button class="dock-btn" style="background: linear-gradient(180deg, #5bf675, #25d366); position: relative;" onclick="openApp('special')">
@@ -578,11 +579,35 @@
         <div id="temas-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>
       </div>
     </section>
+    <!-- APP DE SMS / MENSAGENS DO IPHONE -->
+    <section id="app-sms" class="screen app-view light-theme" style="background:#ffffff; color:#0f172a;">
+      <header class="app-header" style="background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:10px 14px;">
+        <button onclick="goHome()" style="color:#007aff; font-weight:500; font-size:15px;">‹ Início</button>
+        <h2 style="font-size:16px; font-weight:700; color:#0f172a;">Mensagens</h2>
+        <span style="width:45px;"></span>
+      </header>
+
+      <!-- Lista de SMS -->
+      <div id="sms-list" class="app-content" style="padding:0;"></div>
+
+      <!-- Conversa SMS Aberta -->
+      <div id="sms-room" class="hidden" style="display:flex; flex-direction:column; flex:1; overflow:hidden; background:#ffffff;">
+        <div style="padding:8px 14px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; gap:10px;">
+          <button onclick="closeSMSThread()" style="background:none; border:none; color:#007aff; font-size:20px; cursor:pointer;">‹</button>
+          <strong id="sms-sender-title" style="font-size:14px; color:#0f172a;">Remetente</strong>
+        </div>
+        <div id="sms-messages-box" class="messages-container" style="background:#ffffff; padding:14px;"></div>
+        <div class="chat-input-bar" style="background:#f8fafc; border-top:1px solid #e2e8f0; padding:8px 10px;">
+          <input type="text" id="sms-input" placeholder="Mensagem de Texto" style="background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; border-radius:20px; padding:8px 14px;" />
+          <button onclick="sendSMSReply()" style="background:#007aff; color:#ffffff; width:36px; height:36px; border-radius:50%;">↑</button>
+        </div>
+      </div>
+    </section>
 
     <div class="ios-home-bar-area" onclick="goHome()">
       <div class="ios-home-bar"></div>
     </div>
   </div>
- <script src="app.js?v=5200"></script>
+ <script src="app.js?v=6000"></script>
 </body>
 </html>
