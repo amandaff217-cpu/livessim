@@ -1109,21 +1109,141 @@ sendBubbleText = function(txt, love, fixedReply) {
   var sp = s.specialChat;
   sp.messages.push({ sender: "sent", text: txt });
   renderSpecialChat();
+var fanOpeners = [
+  "GENTE CORRE AQUI", "Não acredito nisso", "Alguém me segura", "Socorro", "Eu tava estudando e parei tudo porque",
+  "Aaaaah", "Meu coração quase parou", "Tô surtando aqui no quarto", "Gente do céu", "Pelo amor de Deus",
+  "Olha isso", "Chorei de emoção", "Não tô sabendo lidar", "Fandom acorda!!", "Primeira vez pegando ao vivo e",
+  "Tô tremendo", "Salvei meu dia agora", "Impossível não amar", "Alguém tira print disso", "Que momento histórico",
+  "Sério mesmo", "Eu sabia!!", "Respira fandom", "Meu Deus", "Tô sem palavras"
+];
+
+var fanMiddles = [
+  "você apareceu online bem na hora que eu tava pensando em você",
+  "o jeito que você fala com a gente é perfeito demais",
+  "sua voz e sua energia deixam qualquer dia ruim muito melhor",
+  "tô ouvindo suas músicas no repeat desde cedo",
+  "já bebi água hoje só porque você sempre lembra a gente",
+  "precisamos de um show ao vivo aqui o mais rápido possível",
+  "esse chatroom é o melhor lugar do mundo inteiro",
+  "você merece todo o sucesso e carinho desse universo",
+  "não sai da sala ainda por favor, fica mais um pouquinho",
+  "eu tava morrendo de saudade de conversar assim com você",
+  "todo mundo aqui no grupo tá surtando com suas mensagens",
+  "você sempre sabe exatamente o que dizer pra deixar a gente feliz",
+  "já quero spoiler do próximo projeto ou lançamento",
+  "tô sorrindo igual bobo(a) olhando pra tela do celular",
+  "melhor notificação que eu poderia receber hoje",
+  "a gente vai te apoiar em absolutamente tudo sempre",
+  "ninguém no mundo tem o carisma que você tem",
+  "já estou contando os segundos pra próxima atualização",
+  "esse momento vai ficar guardado na memória pra sempre",
+  "você é literalmente a nossa pessoa favorita"
+];
+
+var fanEndings = [
+  "😭💜", "✨🔥", "🥺❤️", "kkkkkk 💕", "🚨📸", "♡", "!! 😍", "🎶✨", "😭💖", "💫",
+  "por favor!! 🥺", "te amo muito!! ❤️", "sério!! 😭", "demais!! 💜", "sempre!! ✨"
+];
+
+var globalFanLines = [
+  { orig: "진짜 너무 보고 싶었어요!! ❤️🥺", pt: "Eu estava com muita saudade mesmo!! ❤️🥺" },
+  { orig: "오늘도 화이팅! 항상 응원할게요 ✨", pt: "Força hoje também! Sempre vou torcer por você ✨" },
+  { orig: "밥 꼭 챙겨 먹어요! 건강이 최고예요 🍱", pt: "Não deixe de comer! Sua saúde é o mais importante 🍱" },
+  { orig: "사랑해요!! 영원히 함께하자 💜", pt: "Eu te amo!! Vamos ficar juntos para sempre 💜" },
+  { orig: "I'm crying right now, love you so much!! 💕", pt: "Estou chorando agora, te amo muito!! 💕" },
+  { orig: "You literally saved my whole week 😭✨", pt: "Você literalmente salvou a minha semana inteira 😭✨" },
+  { orig: "Drop a hint about the next song please!! 👀🎵", pt: "Dá uma dica sobre a próxima música por favor!! 👀🎵" },
+  { orig: "¡Te amamos muchísimo! Ven a vernos pronto ❤️🌎", pt: "Te amamos muitíssimo! Venha nos ver logo ❤️🌎" },
+  { orig: "大好きです！いつもありがとう 🌸💖", pt: "Eu te amo muito! Obrigado(a) por tudo sempre 🌸💖" },
+  { orig: "คิดถึงมากๆ เลยนะ ดูแลตัวเองด้วย 🥺💕", pt: "Estou com muita saudade, cuide-se bem 🥺💕" }
+];
+
+var usedFanCombos = {};
+
+function generateUniqueFanLine() {
+  // 25% de chance de vir um fã internacional com botão de traduzir
+  if (Math.random() < 0.25) {
+    return globalFanLines[Math.floor(Math.random() * globalFanLines.length)];
+  }
+  // 75% de chance de gerar uma combinação única entre 7.500+ frases em português
+  for (var attempt = 0; attempt < 15; attempt++) {
+    var a = fanOpeners[Math.floor(Math.random() * fanOpeners.length)];
+    var b = fanMiddles[Math.floor(Math.random() * fanMiddles.length)];
+    var c = fanEndings[Math.floor(Math.random() * fanEndings.length)];
+    var full = a + ", " + b + " " + c;
+    if (!usedFanCombos[full]) {
+      usedFanCombos[full] = true;
+      return { orig: full, pt: full };
+    }
+  }
+  var fallback = fanOpeners[0] + " " + fanMiddles[0] + " ✨";
+  return { orig: fallback, pt: fallback };
+}
+
+function getContextFanReplies(userMsg) {
+  var q = userMsg.toLowerCase();
+  if (q.includes("comi") || q.includes("comer") || q.includes("comida") || q.includes("jantar") || q.includes("almo") || q.includes("fome") || q.includes("japonesa") || q.includes("pizza") || q.includes("doce") || q.includes("cafe") || q.includes("café")) {
+    return [
+      "Comida boa demais!! Qual prato você mais gosta de pedir? 🍣😍",
+      "Eu acabei de comer aqui também! Que bom que você se alimentou bem 🍜❤️",
+      "Deu até fome agora lendo isso kkkkk vou pedir algo gostoso também!",
+      "Você tem o melhor gosto pra comida, não tem jeito 😋✨"
+    ];
+  }
+  if (q.includes("como") || q.includes("tudo bem") || q.includes("estao") || q.includes("estão")) {
+    return [
+      "Agora que você apareceu aqui tô 1000% melhor!! 😭❤️",
+      "Eu tava morrendo de saudade, hoje meu dia tava tão cansativo!",
+      "Estamos todos bem aqui esperando você! E você, descansou hoje? 💜"
+    ];
+  }
+  if (q.includes("oi") || q.includes("ola") || q.includes("olá") || q.includes("bom dia") || q.includes("boa noite") || q.includes("boa tarde")) {
+    return [
+      "OIIII!! Não acredito que você tá online agora!! 😱💜",
+      "Oi meu amor!! Finalmente você entrou no Chatroom ♡",
+      "Aaaaa oi!! Eu tava atualizando a página agora mesmo!!"
+    ];
+  }
+  if (q.includes("musica") || q.includes("música") || q.includes("estudio") || q.includes("estúdio") || q.includes("album") || q.includes("show") || q.includes("novidade") || q.includes("gravando")) {
+    return [
+      "Não paro de ouvir suas músicas no repeat o dia inteiro!! 🎧🔥",
+      "Por favor dá um spoiler do próximo lançamento pra gente!! 👀",
+      "Já sei que vem hit do ano por aí!! 🚨🎶"
+    ];
+  }
+  if (q.includes("amo") || q.includes("love") || q.includes("lindo") || q.includes("linda") || q.includes("saudade")) {
+    return [
+      "NÓS TE AMAMOS MUITO MAIS!! ❤️❤️❤️",
+      "Para assim eu vou chorar de emoção aqui!! 😭💕",
+      "A saudade tava apertando muito por aqui também 🥺💜"
+    ];
+  }
+  return [
+    "Simmm!! Concordo demais com você! ✨💜",
+    "Olha o jeito que fala com a gente, impossível não amar 😭♡",
+    "Lê a minha mensagem também por favor!! 🥺❤️"
+  ];
+}
+
+sendBubbleText = function(txt, love, fixedReply) {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var sp = s.specialChat;
+  sp.messages.push({ sender: "sent", text: txt });
+  renderSpecialChat();
 
   var contextPool = getContextFanReplies(txt).slice();
-  var randomPool = spontaneousFanChatter.slice();
   contextPool.sort(function() { return 0.5 - Math.random(); });
-  randomPool.sort(function() { return 0.5 - Math.random(); });
 
-  // Mistura 3 respostas diretas ao assunto + 4 reações naturais de fãs na sala (7 mensagens!)
+  // Mistura 2 respostas diretas ao seu assunto + 5 mensagens únicas geradas na hora (7 fãs por rodada!)
   var wave = [
     { orig: contextPool[0], pt: contextPool[0] },
-    randomPool[0],
+    generateUniqueFanLine(),
     { orig: contextPool[1 % contextPool.length], pt: contextPool[1 % contextPool.length] },
-    randomPool[1],
-    randomPool[2],
-    { orig: contextPool[2 % contextPool.length], pt: contextPool[2 % contextPool.length] },
-    randomPool[3]
+    generateUniqueFanLine(),
+    generateUniqueFanLine(),
+    generateUniqueFanLine(),
+    generateUniqueFanLine()
   ];
 
   wave.forEach(function(item, idx) {
@@ -1141,6 +1261,7 @@ sendBubbleText = function(txt, love, fixedReply) {
     }, 350 + (idx * 550));
   });
 };
+
 
 // Sobrescreve o botão enviar (➤) e o Enter do StarBubble para os fãs responderem com seus nomes
 sendBubbleMessage = function() {
