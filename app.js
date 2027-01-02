@@ -3177,3 +3177,89 @@ openDMFromXProfile = function() {
   switchXTab('dm');
   openXDMThread(existingIdx);
 };
+var xPickerTarget = 'avatar';
+var blankNeutralAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23cbd5e1'/><circle cx='50' cy='38' r='18' fill='%23ffffff'/><path d='M20 90 C20 68, 80 68, 80 90' fill='%23ffffff'/></svg>";
+
+function openXInGamePicker(target) {
+  xPickerTarget = target;
+  document.getElementById('x-picker-title').textContent = (target === 'banner') ? "Escolher Capa (Header)" : "Escolher Foto de Perfil";
+  var grid = document.getElementById('x-picker-grid');
+  grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#536471; font-size:12px;">Carregando opções do jogo...</p>';
+  document.getElementById('x-ingame-picker').classList.remove('hidden');
+
+  var cat = (target === 'banner') ? 'waifu' : 'husbando';
+  var api = "https://" + ["nekos", "best"].join(".") + "/api/v2/" + cat + "?amount=9";
+
+  fetch(api).then(function(r) { return r.json(); }).then(function(d) {
+    grid.innerHTML = '';
+    var urls = (d && d.results) ? d.results.map(function(x) { return x.url; }) : [];
+    themesCatalog.slice(0, 6).forEach(function(item) { urls.push(item.url); });
+
+    urls.forEach(function(u) {
+      var img = document.createElement('img');
+      img.src = u;
+      img.style.cssText = "width:100%; height:92px; object-fit:cover; border-radius:10px; cursor:pointer; border:2px solid #e2e8f0;";
+      img.onclick = function() {
+        if (xPickerTarget === 'banner') {
+          myXCustomData.banner = u;
+          document.getElementById('xp-banner').style.background = "url('" + u + "') center/cover";
+        } else {
+          myXCustomData.avatar = u;
+          var topAv = document.getElementById('x-my-avatar');
+          if (topAv) topAv.src = u;
+          openMyXProfile();
+        }
+        document.getElementById('x-ingame-picker').classList.add('hidden');
+      };
+      grid.appendChild(img);
+    });
+  }).catch(function() {
+    grid.innerHTML = '';
+    themesCatalog.slice(0, 9).forEach(function(item) {
+      var img = document.createElement('img');
+      img.src = item.url;
+      img.style.cssText = "width:100%; height:92px; object-fit:cover; border-radius:10px; cursor:pointer;";
+      img.onclick = function() {
+        if (xPickerTarget === 'banner') myXCustomData.banner = item.url;
+        else myXCustomData.avatar = item.url;
+        openMyXProfile();
+        document.getElementById('x-ingame-picker').classList.add('hidden');
+      };
+      grid.appendChild(img);
+    });
+  });
+}
+openMyXProfile = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var myName = myXCustomData.name || ((s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você");
+  var myHandle = myXCustomData.handle || ("@" + myName.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  var myPic = myXCustomData.avatar || blankNeutralAvatar;
+
+  document.getElementById('xp-name').textContent = myName;
+  document.getElementById('xp-handle').textContent = myHandle;
+  document.getElementById('xp-bio').textContent = myXCustomData.bio || "";
+  document.getElementById('xp-verified').style.display = 'none';
+  document.getElementById('xp-following-count').textContent = Object.keys(followedXHandles).filter(function(k) { return followedXHandles[k]; }).length || 42;
+  document.getElementById('xp-followers-count').textContent = "125k";
+
+  document.getElementById('xp-my-buttons').classList.remove('hidden');
+  document.getElementById('xp-other-actions').classList.add('hidden');
+  document.getElementById('xp-banner-cam').classList.remove('hidden');
+  document.getElementById('xp-banner').style.background = myXCustomData.banner ? "url('" + myXCustomData.banner + "') center/cover" : "#cfd9de";
+
+  document.getElementById('xp-avatar-box').innerHTML =
+    '<div onclick="openXInGamePicker(\'avatar\')" style="cursor:pointer; position:relative;" title="Escolher Foto do Jogo">' +
+      '<img src="' + myPic + '" style="width:68px; height:68px; border-radius:50%; border:3px solid #ffffff; object-fit:cover; background:#cbd5e1;" />' +
+    '</div>';
+
+  document.getElementById('x-profile-view').classList.remove('hidden');
+  renderMyXProfilePosts();
+};
+
+var origRenderXNeutral = renderXTrends;
+renderXTrends = function() {
+  origRenderXNeutral();
+  var topAv = document.getElementById('x-my-avatar');
+  if (topAv) topAv.src = myXCustomData.avatar || blankNeutralAvatar;
+};
