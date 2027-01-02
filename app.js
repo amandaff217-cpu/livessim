@@ -2942,3 +2942,49 @@ function openMyXProfile() {
   document.getElementById('x-profile-view').classList.remove('hidden');
   renderMyXProfilePosts();
 }
+// === ABRIR PERFIL AO CLICAR NA FOTO OU NOME DENTRO DO POST ABERTO ===
+document.addEventListener('click', function(e) {
+  var threadBox = document.getElementById('x-thread-scroll');
+  if (!threadBox || !threadBox.contains(e.target)) return;
+
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var t = s && s.tweets[activeXTweetIndex];
+  if (!t) return;
+
+  var postBlocks = Array.from(threadBox.children);
+  var clickedBlock = e.target.closest('#x-thread-scroll > div');
+  if (!clickedBlock) return;
+  var blockIndex = postBlocks.indexOf(clickedBlock);
+
+  // Verifica se clicou na foto (IMG), na bolinha com inicial ou no nome (STRONG)
+  var isAvatarOrName = e.target.tagName === 'IMG' ||
+                       e.target.tagName === 'STRONG' ||
+                       (e.target.parentElement === clickedBlock && e.target.textContent.trim().length === 1) ||
+                       (e.target.parentElement && e.target.parentElement.parentElement === clickedBlock && e.target.textContent.trim().length === 1);
+
+  if (!isAvatarOrName) return;
+
+  e.stopPropagation();
+  var myName = myXCustomData.name || ((s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você");
+
+  // 1. Clicou no autor do post principal (bloco 0)
+  if (blockIndex === 0) {
+    if (t.author === myName) {
+      openMyXProfile();
+    } else {
+      openXUserProfile(t.author, t.handle, t.color || '#1d9bf0', !!t.isCeleb, t.bio, t.followers);
+    }
+    return;
+  }
+
+  // 2. Clicou em quem comentou (blocos 1 em diante)
+  var replyIdx = blockIndex - 1;
+  var r = t.replies && t.replies[replyIdx];
+  if (r) {
+    if (r.user === myName) {
+      openMyXProfile();
+    } else {
+      openXUserProfile(r.user, r.handle || ('@' + r.user.toLowerCase().replace(/[^a-z0-9_]/g, '')), r.color || '#8b5cf6', false);
+    }
+  }
+}, true);
