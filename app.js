@@ -1953,3 +1953,39 @@ function renderTemasApp() {
     applyStoryWallpapers(storyId);
   };
 })();
+function openMyXProfile() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var myName = (s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você";
+  var myHandle = "@" + myName.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  openXUserProfile(myName, myHandle, "#8b5cf6", true, "Conta oficial ✨ | Vivendo cada capítulo", "1,5 mi");
+  document.getElementById('xp-follow-btn').style.display = 'none';
+  document.getElementById('xp-avatar-box').innerHTML = '<img src="' + s.cover + '" style="width:64px; height:64px; border-radius:50%; border:3px solid #fff; object-fit:cover;" />';
+
+  var pList = document.getElementById('xp-posts-list');
+  pList.innerHTML = '';
+  var myTweets = s.tweets.filter(function(t) { return t.author === myName; });
+  if (myTweets.length === 0) {
+    pList.innerHTML = '<p style="text-align:center; color:#536471; padding:24px; font-size:13px;">Você ainda não postou nada no 𝕏.</p>';
+  } else {
+    myTweets.forEach(function(t) {
+      pList.innerHTML += '<div style="padding:12px 16px; border-bottom:1px solid #eff3f4;"><strong style="font-size:13px;">' + t.author + '</strong> <span style="color:#536471; font-size:12px;">' + t.handle + ' · ' + t.time + '</span><p style="font-size:13.5px; margin:6px 0 0;">' + t.text + '</p></div>';
+    });
+  }
+}
+
+// Garante que clicar em qualquer post do feed abra a thread de comentários
+document.addEventListener('click', function(e) {
+  var feed = document.getElementById('xtrends-feed');
+  if (!feed || !feed.contains(e.target)) return;
+  if (e.target.tagName === 'IMG' || e.target.tagName === 'STRONG' || e.target.tagName === 'SPAN') return;
+
+  var card = e.target.closest('#xtrends-feed > div');
+  if (card) {
+    var idx = Array.from(feed.children).indexOf(card) - 1;
+    if (idx >= 0 && typeof openXThread === 'function') {
+      openXThread(idx);
+    }
+  }
+});
