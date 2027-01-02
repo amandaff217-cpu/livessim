@@ -2249,3 +2249,198 @@ openXThread = function(idx) {
   if (view) view.classList.remove('hidden');
   renderXThread();
 };
+var xCurrentSubTab = 'foryou';
+
+var xInfiniteNames = [
+  "KAI • VANTA", "Minji (LUMINA)", "Dante Moretti", "Ravena", "Arquivo Fandom",
+  "sunnie_since_debut", "newdebut_lily", "la_local_kim", "lua_so_da_gia", "noctis_files",
+  "Mike | equipe de palco", "AfterHours Fofoca", "Diário VIP", "ChartWatch BR", "Central Pop",
+  "detetive_fandom", "cherry_blossom", "insider_br", "nina_tea", "kpop_alert",
+  "viral_tracker", "maju_comenta", "ceticismo_zero", "gabi_archive", "sol_de_seul"
+];
+
+var xInfiniteTopics = [
+  "ninguém estava preparado para o que acabou de acontecer nos bastidores hoje 👀🔥",
+  "alguém me explica como esse vídeo já passou de 1 milhão de views em duas horas?! 🚨📈",
+  "os olhares durante a entrevista entregaram absolutamente tudo, não tem como negar 😭❤️",
+  "fontes próximas confirmaram que vem anúncio gigante ainda essa semana ✨🎶",
+  "a timeline inteira parou pra comentar essa aparição surpresa de hoje 😱💜",
+  "eu tava tentando dormir mas o fandom descobriu uma pista nova e agora ninguém dorme 🔍😂",
+  "sério mesmo que ninguém vai falar sobre a química absurda nessa foto?! 🔥📸",
+  "melhor época pra acompanhar essa história, todo dia uma reviravolta diferente ☕👀"
+];
+
+function generateMoreForYouPosts(count, partnerName) {
+  var batch = [];
+  for (var i = 0; i < count; i++) {
+    var isCeleb = (i % 4 === 0);
+    var isFandomStar = (!isCeleb && i % 2 === 0);
+    var baseName = xInfiniteNames[Math.floor(Math.random() * xInfiniteNames.length)];
+    var displayName = isCeleb ? baseName : baseName + "_" + Math.floor(Math.random() * 999);
+    var handle = "@" + displayName.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    var topic = xInfiniteTopics[Math.floor(Math.random() * xInfiniteTopics.length)];
+    var text = (Math.random() > 0.45) ? partnerName + ": " + topic : topic;
+
+    var commentCount = isCeleb ? (1150 + Math.floor(Math.random() * 2400)) :
+                       isFandomStar ? (180 + Math.floor(Math.random() * 450)) :
+                       (3 + Math.floor(Math.random() * 18));
+
+    batch.push({
+      author: displayName,
+      handle: handle,
+      color: xCommentColors[Math.floor(Math.random() * xCommentColors.length)],
+      isCeleb: isCeleb,
+      isFandomStar: isFandomStar,
+      text: text,
+      time: (1 + Math.floor(Math.random() * 12)) + " h",
+      comments: commentCount,
+      retweets: isCeleb ? (2400 + Math.floor(Math.random() * 5000)) : (15 + Math.floor(Math.random() * 300)),
+      likes: isCeleb ? (18500 + Math.floor(Math.random() * 40000)) : (80 + Math.floor(Math.random() * 2500)),
+      views: isCeleb ? "1,4 mi" : (12 + Math.floor(Math.random() * 90)) + ",3 mil",
+      liked: false,
+      retweeted: false,
+      replies: []
+    });
+  }
+  return batch;
+}
+switchXSub = function(sub, btn) {
+  xCurrentSubTab = sub;
+  document.querySelectorAll('#x-sub-tabs button').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderXTrends();
+};
+
+function loadMoreXComments() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var t = s && s.tweets[activeXTweetIndex];
+  if (!t) return;
+  var myName = (s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você";
+  for (var k = 0; k < 25; k++) {
+    var extra = buildContextualXReplies(t, myName);
+    t.replies = t.replies.concat(extra);
+  }
+  renderXThread();
+}
+
+openXThread = function(idx) {
+  activeXTweetIndex = idx;
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var t = s && s.tweets[idx];
+  if (!t) return;
+
+  var myName = (s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você";
+  if (!t.scaledRepliesReady) {
+    t.scaledRepliesReady = true;
+    t.replies = [];
+    var batches = (t.isCeleb || t.author === myName || (t.comments && t.comments >= 1000)) ? 8 :
+                  (t.isFandomStar || (t.comments && t.comments >= 100)) ? 3 : 1;
+
+    for (var b = 0; b < batches; b++) {
+      t.replies = t.replies.concat(buildContextualXReplies(t, myName));
+    }
+    if (t.isCeleb || t.author === myName) {
+      t.comments = Math.max(t.comments || 0, 1248);
+    }
+  }
+
+  var view = document.getElementById('x-thread-view');
+  if (view) view.classList.remove('hidden');
+  renderXThread();
+};
+
+var origRenderXThreadScale = renderXThread;
+renderXThread = function() {
+  origRenderXThreadScale();
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var t = s && s.tweets[activeXTweetIndex];
+  var box = document.getElementById('x-thread-scroll');
+  if (!t || !box) return;
+
+  var remaining = (t.comments || 0) - (t.replies ? t.replies.length : 0);
+  if (remaining > 0) {
+    var moreDiv = document.createElement('div');
+    moreDiv.style.cssText = "text-align:center; padding:14px; color:#1d9bf0; font-size:13px; font-weight:700; cursor:pointer; background:#f8fafc;";
+    moreDiv.textContent = "💬 Mostrar mais comentários (" + remaining + " restantes de " + t.comments + ")";
+    moreDiv.onclick = loadMoreXComments;
+    box.appendChild(moreDiv);
+  }
+};
+renderXTrends = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var myAvatar = document.getElementById('x-my-avatar');
+  if (myAvatar) myAvatar.src = s.cover;
+
+  if (!s.xHugeFeedReady) {
+    s.xHugeFeedReady = true;
+    var partner = s.chats.main.name;
+    s.tweets = generateMoreForYouPosts(35, partner);
+  }
+
+  var feed = document.getElementById('xtrends-feed');
+  feed.innerHTML = '';
+
+  var listToShow = [];
+  s.tweets.forEach(function(t, realIdx) {
+    if (xCurrentSubTab === 'following') {
+      if (followedXHandles[t.handle]) {
+        listToShow.push({ tweet: t, index: realIdx });
+      }
+    } else {
+      listToShow.push({ tweet: t, index: realIdx });
+    }
+  });
+
+  if (xCurrentSubTab === 'following' && listToShow.length === 0) {
+    feed.innerHTML = '<div style="text-align:center; padding:40px 20px; color:#536471;"><strong style="display:block; color:#0f172a; font-size:15px; margin-bottom:6px;">Você ainda não segue ninguém</strong><span style="font-size:13px;">Entre no perfil de um famoso ou fã na aba "Para você" e clique em Seguir para ver os posts aqui!</span></div>';
+    return;
+  }
+
+  listToShow.forEach(function(entry) {
+    var t = entry.tweet;
+    var i = entry.index;
+    var div = document.createElement('div');
+    div.style.cssText = "display:flex; gap:10px; padding:12px 14px; border-bottom:1px solid #eff3f4; background:#ffffff; cursor:pointer;";
+    div.onclick = function() { openXThread(i); };
+
+    var safeAuthor = t.author.replace(/'/g, "");
+    var av = t.avatar
+      ? '<img src="' + t.avatar + '" onclick="event.stopPropagation(); openXUserProfile(\'' + safeAuthor + '\', \'' + t.handle + '\', \'#1d9bf0\', ' + (!!t.isCeleb) + ')" style="width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0;" />'
+      : '<div onclick="event.stopPropagation(); openXUserProfile(\'' + safeAuthor + '\', \'' + t.handle + '\', \'' + (t.color || '#1d9bf0') + '\', ' + (!!t.isCeleb) + ')" style="width:38px; height:38px; border-radius:50%; background:' + (t.color || '#1d9bf0') + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + t.author.charAt(0) + '</div>';
+
+    var verifiedMark = t.isCeleb ? ' <span style="color:#1d9bf0; font-size:12px;">✔</span>' : '';
+    var commentsLabel = t.comments >= 1000 ? (t.comments / 1000).toFixed(1).replace('.', ',') + ' mil' : (t.comments || 0);
+    var likesLabel = t.likes >= 1000 ? (t.likes / 1000).toFixed(1).replace('.', ',') + ' mil' : (t.likes || 0);
+
+    div.innerHTML =
+      av +
+      '<div style="flex:1; min-width:0;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<div style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong onclick="event.stopPropagation(); openXUserProfile(\'' + safeAuthor + '\', \'' + t.handle + '\', \'' + (t.color || '#1d9bf0') + '\', ' + (!!t.isCeleb) + ')" style="color:#0f172a;">' + t.author + '</strong>' + verifiedMark + ' <span style="color:#536471;">' + t.handle + ' · ' + (t.time || '3 h') + '</span></div>' +
+          '<span style="color:#536471; font-size:12px;">•••</span>' +
+        '</div>' +
+        '<p style="font-size:13.5px; color:#0f172a; line-height:1.38; margin:3px 0 8px;">' + t.text + '</p>' +
+        '<div style="display:flex; justify-content:space-between; color:#536471; font-size:12px; max-width:96%;">' +
+          '<span onclick="event.stopPropagation(); openXThread(' + i + ');" style="cursor:pointer;">💬 ' + commentsLabel + '</span>' +
+          '<span onclick="toggleRetweet(' + i + ', event)" style="cursor:pointer; color:' + (t.retweeted ? '#00ba7c' : '#536471') + '; font-weight:' + (t.retweeted ? '700' : '400') + ';">🔁 ' + (t.retweets || 0) + '</span>' +
+          '<span onclick="toggleLikeTweet(' + i + ', event)" style="cursor:pointer; color:' + (t.liked ? '#f91880' : '#536471') + '; font-weight:' + (t.liked ? '700' : '400') + ';">' + (t.liked ? '❤️' : '♡') + ' ' + likesLabel + '</span>' +
+          '<span>📊 ' + (t.views || '41,7 mil') + '</span>' +
+          '<span onclick="toggleBookmarkTweet(' + i + ', event)" style="cursor:pointer; color:' + (t.bookmarked ? '#1d9bf0' : '#536471') + ';">🔖</span>' +
+        '</div>' +
+      '</div>';
+    feed.appendChild(div);
+  });
+
+  if (xCurrentSubTab === 'foryou') {
+    var loadMoreBtn = document.createElement('button');
+    loadMoreBtn.style.cssText = "width:100%; padding:14px; background:#f8fafc; border:none; color:#1d9bf0; font-weight:700; font-size:13px; cursor:pointer;";
+    loadMoreBtn.textContent = "↻ Carregar +30 novos posts na timeline";
+    loadMoreBtn.onclick = function() {
+      var extraPosts = generateMoreForYouPosts(30, s.chats.main.name);
+      s.tweets = s.tweets.concat(extraPosts);
+      renderXTrends();
+    };
+    feed.appendChild(loadMoreBtn);
+  }
+};
