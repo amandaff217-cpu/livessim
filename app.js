@@ -1030,6 +1030,95 @@ openApp = function(app, cid) {
   if (app === 'sms') renderSMSApp();
   origOpenAppSMS(app, cid);
 };
+var infiniteFanFirstNames = [
+  "Mina", "Lucas", "Yuna", "Sofia", "Hana", "Mateo", "Gabi", "Sora", "Kaito", "Bianca",
+  "Haru", "Leticia", "Jisoo", "Noah", "Chloe", "Ren", "Duda", "Nayeon", "Enzo", "Momo",
+  "Valentina", "Riku", "Camila", "Taehyung_fan", "Aiko", "Pedro", "Lia", "Jin_love", "Clara", "Kenji"
+];
+var infiniteFanTags = ["_tv", "♡", "_br", "99", "_official", "✨", "_kr", "xoxo", "_fan", "🌙", ""];
+var infiniteFanColors = ["#f472b6", "#a855f7", "#38bdf8", "#fbbf24", "#34d399", "#fb7185", "#c084fc", "#f97316", "#06b6d4"];
+
+function generateInfiniteFan() {
+  var name = infiniteFanFirstNames[Math.floor(Math.random() * infiniteFanFirstNames.length)] +
+             infiniteFanTags[Math.floor(Math.random() * infiniteFanTags.length)];
+  var color = infiniteFanColors[Math.floor(Math.random() * infiniteFanColors.length)];
+  return { name: name, color: color };
+}
+
+function getSmartFanReplies(userMsg, charName) {
+  var q = userMsg.toLowerCase();
+  if (q.includes("como") || q.includes("tudo bem") || q.includes("estao") || q.includes("estão")) {
+    return [
+      "Agora que você apareceu aqui tô 1000% melhor!! 😭❤️",
+      "Eu tava morrendo de saudade, hoje meu dia tava tão cansativo!",
+      "Estamos todos bem aqui esperando você! E você, já comeu hoje? 🍱"
+    ];
+  }
+  if (q.includes("oi") || q.includes("ola") || q.includes("olá") || q.includes("bom dia") || q.includes("boa noite")) {
+    return [
+      "OIIII!! Não acredito que você tá online agora!! 😱💜",
+      "Oi meu amor!! Finalmente você entrou no Chatroom ♡",
+      "Aaaaa oi!! Eu tava atualizando a página agora mesmo!!"
+    ];
+  }
+  if (q.includes("musica") || q.includes("música") || q.includes("album") || q.includes("álbum") || q.includes("show") || q.includes("comeback")) {
+    return [
+      "Não paro de ouvir suas músicas no repeat o dia inteiro!! 🎧🔥",
+      "Por favor dá um spoiler do próximo lançamento pra gente!! 👀",
+      "Precisamos de um show aqui no Brasil urgente!! 🇧🇷❤️"
+    ];
+  }
+  if (q.includes("amo") || q.includes("love") || q.includes("lindo") || q.includes("linda") || q.includes("gostoso") || q.includes("crush")) {
+    return [
+      "NÓS TE AMAMOS MUITO MAIS!! ❤️❤️❤️",
+      "Para assim eu vou chorar de emoção aqui!! 😭💕",
+      "Você é literalmente a pessoa mais perfeita desse mundo!!"
+    ];
+  }
+  if (q.includes("segredo") || q.includes("namor") || q.includes("beijo") || q.includes("fofoca") || q.includes("quem")) {
+    return [
+      "CONTA TUDO AGORA!! A gente não conta pra ninguém 🤫👀",
+      "Eu sabia que tava rolando alguma coisa escondida!! ☕🔥",
+      "O chat inteiro parou pra ler essa resposta agora kkkkkk"
+    ];
+  }
+  return [
+    "Simmm!! Concordo totalmente com você! ✨💜",
+    "Você sempre sabe exatamente o que dizer pra deixar a gente feliz ♡",
+    "Alguém tira print disso porque esse momento tá histórico!! 📸😭",
+    "Responde a minha pergunta também por favor!! 🥺❤️"
+  ];
+}
+
+sendBubbleText = function(txt, love, fixedReply) {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var sp = s.specialChat;
+  sp.messages.push({ sender: "sent", text: txt });
+  renderSpecialChat();
+
+  // Sorteia 2 ou 3 fãs diferentes com nomes únicos para responderem à sua pergunta
+  var replies = getSmartFanReplies(txt, s.chats.main.name);
+  var count = 2 + Math.floor(Math.random() * 2);
+
+  for (var i = 0; i < count; i++) {
+    (function(idx) {
+      setTimeout(function() {
+        var fan = generateInfiniteFan();
+        var replyText = replies[idx % replies.length];
+        sp.messages.push({
+          sender: "fan",
+          user: fan.name,
+          text: replyText,
+          pt: replyText,
+          time: "Agora",
+          color: fan.color
+        });
+        renderSpecialChat();
+      }, 500 + (idx * 650));
+    })(i);
+  }
+};
 
 renderHub();
 (function enableLockSwipe() {
