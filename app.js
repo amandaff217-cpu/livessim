@@ -2468,3 +2468,118 @@ renderXTrends = function() {
     feed.appendChild(loadMoreBtn);
   }
 };
+// === GERADOR DE +30.000 RESPOSTAS ÚNICAS E SEM REPETIÇÃO NO 𝕏 ===
+var xRepPart1 = [
+  "Gente pelo amor de Deus,", "Eu sabia desde o começo,", "Alguém me explica como", "Sério mesmo que",
+  "Tô rindo demais porque", "Ninguém me convence que", "A internet inteira parou quando", "Eu tava tentando dormir mas",
+  "Fala sério,", "Pode anotar o que eu tô dizendo:", "Chocada que", "Simplesmente icônico,",
+  "Meu coração quase parou quando", "Olha a cara de quem", "Respira fandom porque", "Não tô sabendo lidar,",
+  "Alguém tira print disso porque", "Eu já desconfiava ontem que", "Que momento histórico,", "Não é possível,"
+];
+
+var xRepPart2ByTheme = {
+  bastidores: [
+    "esses bastidores sempre entregam muito mais do que mostram nas câmeras",
+    "a equipe de produção sempre deixa escapar as melhores pistas sem querer",
+    "o clima nos bastidores tá entregando tudo que a gente queria ver",
+    "ninguém estava preparado para essa exposição dos bastidores hoje",
+    "quem trabalha nos bastidores sabe de absolutamente tudo antes da gente"
+  ],
+  video: [
+    "esse vídeo já virou o maior viral da semana inteira em tempo recorde",
+    "eu já assisti esse vídeo umas quarenta vezes seguidas sem piscar",
+    "a repercussão desse vídeo dominou todos os assuntos do momento",
+    "cada segundo desse vídeo tem um detalhe diferente pra analisar",
+    "não tem como ver esse vídeo e fingir que nada aconteceu"
+  ],
+  romance: [
+    "a química entre os dois é impossível de esconder até de longe",
+    "esses olhares entregaram tudo que ninguém teve coragem de falar",
+    "se isso é só amizade imagina quando resolverem assumir de vez",
+    "todo mundo já percebeu que tem sentimento real rolando aí",
+    "o jeito que se olham faz qualquer roteiro de filme parecer pouco"
+  ],
+  musica: [
+    "esse próximo lançamento vai destruir todas as paradas musicais",
+    "ensaiando até tarde desse jeito vem coreografia e vocal impecáveis",
+    "eu não aguento mais esperar por essa novidade no estúdio",
+    "já sei que vou ouvir isso no repeat o ano inteiro sem cansar",
+    "solta pelo menos cinco segundos de prévia pra salvar o fandom"
+  ],
+  geral: [
+    "todo mundo na timeline só consegue falar sobre esse assunto hoje",
+    "cada atualização nova traz uma reviravolta melhor que a anterior",
+    "os detalhes dessa história estão fazendo todo sentido agora",
+    "a timeline simplesmente explodiu em questão de segundos",
+    "ninguém esperava essa atitude tão direta em público hoje"
+  ]
+};
+
+var xRepPart3 = [
+  "e vai render assunto até o mês que vem",
+  "e deixou todo mundo sem palavras aqui",
+  "e já virou o tópico mais comentado do dia",
+  "e ninguém consegue parar de comentar sobre isso",
+  "e eu tô surtando aqui no quarto lendo tudo",
+  "e simplesmente salvou a minha semana inteira",
+  "e provou que a gente tava certo desde o início",
+  "e fez o fandom inteiro acordar na hora"
+];
+
+var xRepEmojis = ["😭❤️", "👀🔥", "😂📸", "😱💜", "🚨📈", "✨🎶", "🔍☕", "🥺💕", "👏🔥", "💫"];
+
+var globalUsedXReplies = {};
+
+buildContextualXReplies = function(t, myName) {
+  var txt = (t.text || "").toLowerCase();
+  var themeKey = "geral";
+  if (txt.includes("bastidor") || txt.includes("palco") || txt.includes("foto") || txt.includes("vazou")) themeKey = "bastidores";
+  else if (txt.includes("vídeo") || txt.includes("views") || txt.includes("viral")) themeKey = "video";
+  else if (txt.includes("química") || txt.includes("olhares") || txt.includes("romance") || txt.includes("entrevista")) themeKey = "romance";
+  else if (txt.includes("estúdio") || txt.includes("ensaiando") || txt.includes("anúncio") || txt.includes("música")) themeKey = "musica";
+
+  var middles = xRepPart2ByTheme[themeKey];
+  var results = [];
+  var count = 6;
+
+  for (var i = 0; i < count; i++) {
+    var user = xCommentUsers[Math.floor(Math.random() * xCommentUsers.length)] + "_" + Math.floor(10 + Math.random() * 989);
+    var color = xCommentColors[Math.floor(Math.random() * xCommentColors.length)];
+    var finalMsg = "";
+
+    // Se o post for SEU, a primeira resposta reage diretamente às suas palavras
+    if (i === 0 && t.author === myName) {
+      finalMsg = "OLHA QUEM APARECEU POSTANDO \"" + t.text + "\"!! O fandom inteiro surtando agora 😭❤️";
+    } else {
+      for (var tries = 0; tries < 25; tries++) {
+        var p1 = xRepPart1[Math.floor(Math.random() * xRepPart1.length)];
+        var p2 = middles[Math.floor(Math.random() * middles.length)];
+        var p3 = xRepPart3[Math.floor(Math.random() * xRepPart3.length)];
+        var em = xRepEmojis[Math.floor(Math.random() * xRepEmojis.length)];
+        var candidate = p1 + " " + p2 + " " + p3 + " " + em;
+        if (!globalUsedXReplies[candidate]) {
+          globalUsedXReplies[candidate] = true;
+          finalMsg = candidate;
+          break;
+        }
+      }
+      if (!finalMsg) {
+        finalMsg = xRepPart1[i % xRepPart1.length] + " " + middles[i % middles.length] + " " + xRepEmojis[i % xRepEmojis.length];
+      }
+    }
+
+    results.push({
+      user: user,
+      handle: "@" + user.toLowerCase(),
+      color: color,
+      text: finalMsg,
+      time: (1 + Math.floor(Math.random() * 9)) + " h",
+      likes: 15 + Math.floor(Math.random() * 650),
+      retweets: 2 + Math.floor(Math.random() * 95),
+      views: (110 + Math.floor(Math.random() * 950)) + "",
+      liked: false,
+      retweeted: false
+    });
+  }
+  return results;
+};
