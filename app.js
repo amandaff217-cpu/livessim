@@ -2655,3 +2655,44 @@ generateMoreForYouPosts = function(count, partnerName) {
   });
   return list;
 };
+openXUserProfile = function(name, handle, color, isCeleb, bioText, followersText) {
+  activeXProfile = {
+    name: name,
+    handle: handle,
+    color: color || "#1d9bf0",
+    isCeleb: !!isCeleb,
+    bio: bioText || (isCeleb ? "Perfil oficial verificado ✨" : "Fã-clube oficial & atualizações 24h 💜"),
+    followers: followersText || (isCeleb ? "2,4 mi" : "18,5 mil")
+  };
+
+  var topName = document.getElementById('xp-top-name');
+  if (topName) topName.textContent = name;
+
+  document.getElementById('xp-name').textContent = name;
+  document.getElementById('xp-handle').textContent = handle;
+  document.getElementById('xp-bio').textContent = activeXProfile.bio;
+  document.getElementById('xp-followers-count').textContent = activeXProfile.followers;
+  document.getElementById('xp-following-count').textContent = isCeleb ? "24" : "142";
+  document.getElementById('xp-verified').style.display = activeXProfile.isCeleb ? 'inline' : 'none';
+
+  document.getElementById('xp-my-buttons').classList.add('hidden');
+  document.getElementById('xp-other-actions').classList.remove('hidden');
+  document.getElementById('xp-banner-cam').classList.add('hidden');
+  document.getElementById('xp-banner').style.background = "linear-gradient(135deg, #1d9bf0, #8b5cf6)";
+
+  document.getElementById('xp-avatar-box').innerHTML =
+    '<div style="width:68px; height:68px; border-radius:50%; border:3px solid #ffffff; background:' + activeXProfile.color + '; color:#ffffff; font-size:26px; font-weight:bold; display:flex; align-items:center; justify-content:center;">' + name.charAt(0).toUpperCase() + '</div>';
+
+  updateFollowBtnUI();
+
+  var pList = document.getElementById('xp-posts-list');
+  pList.innerHTML = '<div style="padding:12px 16px; border-bottom:1px solid #eff3f4;"><strong style="font-size:13px;">' + name + '</strong> <span style="color:#536471; font-size:12px;">' + handle + ' · 2 h</span><p style="font-size:13.5px; margin:6px 0 0;">' + (activeXProfile.isCeleb ? "Obrigado pelo carinho de sempre, nos vemos em breve no palco! ✨" : "Acompanhando absolutamente tudo o que tá acontecendo hoje!! 😭🔥") + '</p></div>';
+
+  document.getElementById('x-profile-view').classList.remove('hidden');
+};
+
+// Garante que clicar na sua fotinha no topo do 𝕏 sempre abra o seu perfil
+var myXAvBtn = document.getElementById('x-my-avatar');
+if (myXAvBtn) {
+  myXAvBtn.onclick = function() { openMyXProfile(); };
+}
