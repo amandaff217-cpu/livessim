@@ -2696,3 +2696,97 @@ var myXAvBtn = document.getElementById('x-my-avatar');
 if (myXAvBtn) {
   myXAvBtn.onclick = function() { openMyXProfile(); };
 }
+// === ZERO REPETIÇÃO DE NOMES E TEXTOS NO FEED DO 𝕏 ===
+var xFeedStarters = [
+  "gente do céu,", "alguém me explica como", "ninguém estava preparado mas", "sério mesmo que",
+  "eu tava tentando dormir mas", "a timeline inteira parou quando", "chocada que", "pelo amor de Deus,",
+  "todo mundo nos bastidores tá comentando que", "acabei de ver no vídeo viral que", "fala sério,",
+  "impossível não surtar depois que", "a internet simplesmente travou agora pouco porque", "olha isso:"
+];
+
+var xFeedCores = [
+  "vazou uma foto inédita dos bastidores e tá dando o que falar",
+  "os olhares durante a entrevista entregaram absolutamente tudo",
+  "esse vídeo já passou de 1 milhão de views em menos de duas horas",
+  "fontes próximas confirmaram que vem anúncio gigante ainda essa semana",
+  "o fandom descobriu uma pista nova e agora ninguém consegue dormir",
+  "essa aparição surpresa de hoje virou o maior assunto do momento",
+  "ensaiando até tarde no estúdio hoje, vem coisa muito grande por aí",
+  "a química nessa foto tá fazendo todo mundo perder o fôlego",
+  "marcaram uma reunião de última hora e os rumores já começaram",
+  "cada atualização nova traz uma reviravolta melhor que a anterior"
+];
+
+var xFeedEndings = [
+  "👀🔥", "😭❤️", "🚨📈", "😱📸", "✨🎶", "🔍😂", "☕👀", "💜💫", "🔥📸", "🥺💕"
+];
+
+var usedFeedCombos = {};
+var usedFeedNames = {};
+
+generateMoreForYouPosts = function(count, partnerName) {
+  var cleanPartner = partnerName.replace(/❤️/g, '').trim();
+  var batch = [];
+  var shuffledProfiles = twitterStyleProfiles.slice().sort(function() { return 0.5 - Math.random(); });
+
+  for (var i = 0; i < count; i++) {
+    var isCeleb = (i % 6 === 0);
+    var isFandomStar = (!isCeleb && i % 2 === 0);
+    var displayName, handle, color;
+
+    if (isCeleb) {
+      var celeb = xCelebAccounts[Math.floor(Math.random() * xCelebAccounts.length)];
+      displayName = celeb.name;
+      handle = celeb.handle;
+      color = celeb.color;
+    } else {
+      var baseProf = shuffledProfiles[i % shuffledProfiles.length];
+      var extraTags = ["", " • fã", " (taylor's version)", " ²", " archive", " daily", " updates", " br", " hq", " 24h"];
+      var tag = (i >= shuffledProfiles.length) ? extraTags[Math.floor(Math.random() * extraTags.length)] : "";
+      displayName = baseProf.name + tag;
+      handle = baseProf.handle + (i >= shuffledProfiles.length ? "_" + (i + 1) : "");
+      color = xCommentColors[(i * 3) % xCommentColors.length];
+    }
+
+    // Garante uma combinação de texto inédita que nunca foi usada
+    var finalText = "";
+    for (var attempt = 0; attempt < 20; attempt++) {
+      var p1 = xFeedStarters[Math.floor(Math.random() * xFeedStarters.length)];
+      var p2 = xFeedCores[Math.floor(Math.random() * xFeedCores.length)];
+      var p3 = xFeedEndings[Math.floor(Math.random() * xFeedEndings.length)];
+      var candidate = p1 + " " + p2 + " " + p3;
+      if (!usedFeedCombos[candidate]) {
+        usedFeedCombos[candidate] = true;
+        finalText = candidate;
+        break;
+      }
+    }
+    if (!finalText) finalText = xFeedStarters[i % xFeedStarters.length] + " " + xFeedCores[i % xFeedCores.length] + " ✨";
+
+    if (!isCeleb && Math.random() < 0.22) {
+      finalText = "sobre " + cleanPartner + ": " + finalText;
+    }
+
+    var commentCount = isCeleb ? (1150 + Math.floor(Math.random() * 2400)) :
+                       isFandomStar ? (180 + Math.floor(Math.random() * 450)) :
+                       (3 + Math.floor(Math.random() * 18));
+
+    batch.push({
+      author: displayName,
+      handle: handle,
+      color: color,
+      isCeleb: isCeleb,
+      isFandomStar: isFandomStar,
+      text: finalText,
+      time: (1 + (i % 11)) + " h",
+      comments: commentCount,
+      retweets: isCeleb ? (2400 + Math.floor(Math.random() * 5000)) : (15 + Math.floor(Math.random() * 300)),
+      likes: isCeleb ? (18500 + Math.floor(Math.random() * 40000)) : (80 + Math.floor(Math.random() * 2500)),
+      views: isCeleb ? "1,4 mi" : (12 + Math.floor(Math.random() * 90)) + ",3 mil",
+      liked: false,
+      retweeted: false,
+      replies: []
+    });
+  }
+  return batch;
+};
