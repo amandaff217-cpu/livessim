@@ -1045,13 +1045,34 @@ function generateInfiniteFan() {
   return { name: name, color: color };
 }
 
-function getSmartFanReplies(userMsg, charName) {
+var spontaneousFanChatter = [
+  { orig: "GENTE CORRE AQUI ELE(A) TÁ ONLINE!! 🚨😭", pt: "GENTE CORRE AQUI ELE(A) TÁ ONLINE!! 🚨😭" },
+  { orig: "Alguém tira print disso pelo amor de Deus 📸💜", pt: "Alguém tira print disso pelo amor de Deus 📸💜" },
+  { orig: "Eu tava estudando e larguei tudo só pra vir ler suas mensagens kkkk", pt: "Eu tava estudando e larguei tudo só pra vir ler suas mensagens kkkk" },
+  { orig: "진짜 너무 보고 싶었어요!! ❤️🥺", pt: "Eu estava com muita saudade mesmo!! ❤️🥺" },
+  { orig: "Não sai do chat ainda por favor fica mais um pouquinho!! 😭", pt: "Não sai do chat ainda por favor fica mais um pouquinho!! 😭" },
+  { orig: "Você sempre deixa meu dia 1000x mais feliz ♡", pt: "Você sempre deixa meu dia 1000x mais feliz ♡" },
+  { orig: "Tô surtando aqui no quarto kkkkkkk ✨", pt: "Tô surtando aqui no quarto kkkkkkk ✨" },
+  { orig: "Aaaaah eu consegui pegar o chat ao vivo pela primeira vez!! 🎉", pt: "Aaaaah eu consegui pegar o chat ao vivo pela primeira vez!! 🎉" },
+  { orig: "Beberam água hoje fandom? Vamos cuidar da saúde igual nosso fav pediu! 💧", pt: "Beberam água hoje fandom? Vamos cuidar da saúde igual nosso fav pediu! 💧" },
+  { orig: "I'm crying right now, love you so much!! 💕", pt: "Estou chorando agora, te amo muito!! 💕" }
+];
+
+function getContextFanReplies(userMsg) {
   var q = userMsg.toLowerCase();
+  if (q.includes("comi") || q.includes("comer") || q.includes("comida") || q.includes("jantar") || q.includes("almo") || q.includes("fome") || q.includes("japonesa") || q.includes("pizza") || q.includes("doce")) {
+    return [
+      "Comida japonesa é perfeição demais!! Qual peça de sushi você mais gosta? 🍣😍",
+      "Eu acabei de comer lámen aqui! Que bom que você se alimentou bem 🍜❤️",
+      "Deu até fome agora lendo isso kkkkk vou pedir comida também!",
+      "Você tem o melhor gosto pra comida, não tem jeito 😋✨"
+    ];
+  }
   if (q.includes("como") || q.includes("tudo bem") || q.includes("estao") || q.includes("estão")) {
     return [
       "Agora que você apareceu aqui tô 1000% melhor!! 😭❤️",
       "Eu tava morrendo de saudade, hoje meu dia tava tão cansativo!",
-      "Estamos todos bem aqui esperando você! E você, já comeu hoje? 🍱"
+      "Estamos todos bem aqui esperando você! E você, descansou hoje? 💜"
     ];
   }
   if (q.includes("oi") || q.includes("ola") || q.includes("olá") || q.includes("bom dia") || q.includes("boa noite")) {
@@ -1061,32 +1082,24 @@ function getSmartFanReplies(userMsg, charName) {
       "Aaaaa oi!! Eu tava atualizando a página agora mesmo!!"
     ];
   }
-  if (q.includes("musica") || q.includes("música") || q.includes("album") || q.includes("álbum") || q.includes("show") || q.includes("comeback")) {
+  if (q.includes("musica") || q.includes("música") || q.includes("estudio") || q.includes("estúdio") || q.includes("album") || q.includes("show") || q.includes("novidade")) {
     return [
       "Não paro de ouvir suas músicas no repeat o dia inteiro!! 🎧🔥",
       "Por favor dá um spoiler do próximo lançamento pra gente!! 👀",
-      "Precisamos de um show aqui no Brasil urgente!! 🇧🇷❤️"
+      "Já sei que vem hit do ano por aí!! 🚨🎶"
     ];
   }
-  if (q.includes("amo") || q.includes("love") || q.includes("lindo") || q.includes("linda") || q.includes("gostoso") || q.includes("crush")) {
+  if (q.includes("amo") || q.includes("love") || q.includes("lindo") || q.includes("linda") || q.includes("saudade")) {
     return [
       "NÓS TE AMAMOS MUITO MAIS!! ❤️❤️❤️",
       "Para assim eu vou chorar de emoção aqui!! 😭💕",
-      "Você é literalmente a pessoa mais perfeita desse mundo!!"
-    ];
-  }
-  if (q.includes("segredo") || q.includes("namor") || q.includes("beijo") || q.includes("fofoca") || q.includes("quem")) {
-    return [
-      "CONTA TUDO AGORA!! A gente não conta pra ninguém 🤫👀",
-      "Eu sabia que tava rolando alguma coisa escondida!! ☕🔥",
-      "O chat inteiro parou pra ler essa resposta agora kkkkkk"
+      "A saudade tava apertando muito por aqui também 🥺💜"
     ];
   }
   return [
-    "Simmm!! Concordo totalmente com você! ✨💜",
-    "Você sempre sabe exatamente o que dizer pra deixar a gente feliz ♡",
-    "Alguém tira print disso porque esse momento tá histórico!! 📸😭",
-    "Responde a minha pergunta também por favor!! 🥺❤️"
+    "Simmm!! Concordo demais com você! ✨💜",
+    "Olha o jeito que fala com a gente, impossível não amar 😭♡",
+    "Lê a minha mensagem também por favor!! 🥺❤️"
   ];
 }
 
@@ -1097,28 +1110,38 @@ sendBubbleText = function(txt, love, fixedReply) {
   sp.messages.push({ sender: "sent", text: txt });
   renderSpecialChat();
 
-  // Sorteia 2 ou 3 fãs diferentes com nomes únicos para responderem à sua pergunta
-  var replies = getSmartFanReplies(txt, s.chats.main.name);
-  var count = 2 + Math.floor(Math.random() * 2);
+  var contextPool = getContextFanReplies(txt).slice();
+  var randomPool = spontaneousFanChatter.slice();
+  contextPool.sort(function() { return 0.5 - Math.random(); });
+  randomPool.sort(function() { return 0.5 - Math.random(); });
 
-  for (var i = 0; i < count; i++) {
-    (function(idx) {
-      setTimeout(function() {
-        var fan = generateInfiniteFan();
-        var replyText = replies[idx % replies.length];
-        sp.messages.push({
-          sender: "fan",
-          user: fan.name,
-          text: replyText,
-          pt: replyText,
-          time: "Agora",
-          color: fan.color
-        });
-        renderSpecialChat();
-      }, 500 + (idx * 650));
-    })(i);
-  }
+  // Mistura 3 respostas diretas ao assunto + 4 reações naturais de fãs na sala (7 mensagens!)
+  var wave = [
+    { orig: contextPool[0], pt: contextPool[0] },
+    randomPool[0],
+    { orig: contextPool[1 % contextPool.length], pt: contextPool[1 % contextPool.length] },
+    randomPool[1],
+    randomPool[2],
+    { orig: contextPool[2 % contextPool.length], pt: contextPool[2 % contextPool.length] },
+    randomPool[3]
+  ];
+
+  wave.forEach(function(item, idx) {
+    setTimeout(function() {
+      var fan = generateInfiniteFan();
+      sp.messages.push({
+        sender: "fan",
+        user: fan.name,
+        text: item.orig,
+        pt: item.pt,
+        time: "Agora",
+        color: fan.color
+      });
+      renderSpecialChat();
+    }, 350 + (idx * 550));
+  });
 };
+
 // Sobrescreve o botão enviar (➤) e o Enter do StarBubble para os fãs responderem com seus nomes
 sendBubbleMessage = function() {
   var inp = document.getElementById('bubble-input');
