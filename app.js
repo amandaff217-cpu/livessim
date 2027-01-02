@@ -929,6 +929,107 @@ renderSpecialChat = function() {
   });
 };
 
+var activeSMSIndex = 0;
+
+function renderSMSApp() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+
+  if (!s.smsThreads) {
+    s.smsThreads = [
+      {
+        sender: "Número Desconhecido",
+        badge: "🔒",
+        time: "21:18",
+        msgs: [
+          { from: "them", text: "Não conte para ninguém que eu te mandei isso... " + s.chats.main.name + " está tentando falar com você o dia inteiro." }
+        ]
+      },
+      {
+        sender: s.chats.main.name + " (SMS)",
+        badge: "💬",
+        time: "19:45",
+        msgs: [
+          { from: "them", text: "Se você não responder no WhatsApp, vou aparecer aí pessoalmente hoje à noite. ❤️" }
+        ]
+      },
+      {
+        sender: "Alerta VIP • 8842",
+        badge: "🔔",
+        time: "Ontem",
+        msgs: [
+          { from: "them", text: "Código de acesso privado: 4920. Sua agenda secreta desta semana foi atualizada." }
+        ]
+      }
+    ];
+  }
+
+  document.getElementById('sms-list').classList.remove('hidden');
+  document.getElementById('sms-room').classList.add('hidden');
+
+  var list = document.getElementById('sms-list');
+  list.innerHTML = '';
+  s.smsThreads.forEach(function(th, idx) {
+    var lastMsg = th.msgs[th.msgs.length - 1].text;
+    var row = document.createElement('div');
+    row.style.cssText = "display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid #f1f5f9; cursor:pointer;";
+    row.innerHTML =
+      '<div style="width:42px; height:42px; border-radius:50%; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">' + th.badge + '</div>' +
+      '<div style="flex:1; min-width:0;">' +
+        '<div style="display:flex; justify-content:space-between; margin-bottom:2px;"><strong style="font-size:14px; color:#0f172a;">' + th.sender + '</strong><span style="font-size:11px; color:#64748b;">' + th.time + ' ›</span></div>' +
+        '<p style="font-size:12.5px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">' + lastMsg + '</p>' +
+      '</div>';
+    row.onclick = function() { openSMSThread(idx); };
+    list.appendChild(row);
+  });
+}
+
+function openSMSThread(idx) {
+  activeSMSIndex = idx;
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var th = s.smsThreads[idx];
+
+  document.getElementById('sms-list').classList.add('hidden');
+  document.getElementById('sms-room').classList.remove('hidden');
+  document.getElementById('sms-sender-title').textContent = th.sender;
+
+  var box = document.getElementById('sms-messages-box');
+  box.innerHTML = '';
+  th.msgs.forEach(function(m) {
+    var d = document.createElement('div');
+    d.style.cssText = m.from === 'me'
+      ? "align-self:flex-end; background:#007aff; color:#ffffff; padding:9px 14px; border-radius:18px 18px 4px 18px; max-width:78%; font-size:13.5px;"
+      : "align-self:flex-start; background:#e9e9eb; color:#000000; padding:9px 14px; border-radius:18px 18px 18px 4px; max-width:78%; font-size:13.5px;";
+    d.textContent = m.text;
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function closeSMSThread() {
+  renderSMSApp();
+}
+
+function sendSMSReply() {
+  var inp = document.getElementById('sms-input');
+  var txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var th = s.smsThreads[activeSMSIndex];
+  th.msgs.push({ from: 'me', text: txt });
+  openSMSThread(activeSMSIndex);
+  setTimeout(function() {
+    th.msgs.push({ from: 'them', text: "Mensagem recebida. Fique atento(a) ao que vai acontecer hoje à noite... 👀" });
+    openSMSThread(activeSMSIndex);
+  }, 700);
+}
+
+var origOpenAppSMS = openApp;
+openApp = function(app, cid) {
+  if (app === 'sms') renderSMSApp();
+  origOpenAppSMS(app, cid);
+};
 
 renderHub();
 (function enableLockSwipe() {
