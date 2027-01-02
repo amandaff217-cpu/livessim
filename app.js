@@ -2251,15 +2251,22 @@ openXThread = function(idx) {
 };
 var xCurrentSubTab = 'foryou';
 
-var xInfiniteNames = [
-  "KAI • VANTA", "Minji (LUMINA)", "Dante Moretti", "Ravena", "Arquivo Fandom",
-  "sunnie_since_debut", "newdebut_lily", "la_local_kim", "lua_so_da_gia", "noctis_files",
-  "Mike | equipe de palco", "AfterHours Fofoca", "Diário VIP", "ChartWatch BR", "Central Pop",
-  "detetive_fandom", "cherry_blossom", "insider_br", "nina_tea", "kpop_alert",
-  "viral_tracker", "maju_comenta", "ceticismo_zero", "gabi_archive", "sol_de_seul"
+var xCelebAccounts = [
+  { name: "KAI • VANTA", handle: "@kai_vanta_official", color: "#111827" },
+  { name: "Minji (LUMINA)", handle: "@minji_lumina", color: "#ec4899" },
+  { name: "Dante Moretti", handle: "@dante_m_vip", color: "#b45309" },
+  { name: "Ravena", handle: "@ravena_music", color: "#6d28d9" },
+  { name: "Diário VIP", handle: "@diariovip_now", color: "#059669" },
+  { name: "ChartWatch BR", handle: "@chartwatch_br", color: "#2563eb" }
 ];
 
-var xInfiniteTopics = [
+var xRegularNames = [
+  "Arquivo Fandom", "sunnie_since_debut", "newdebut_lily", "la_local_kim", "lua_so_da_gia",
+  "noctis_files", "Mike | equipe de palco", "AfterHours Fofoca", "detetive_fandom",
+  "cherry_blossom", "insider_br", "nina_tea", "kpop_alert", "viral_tracker", "maju_comenta"
+];
+
+var xNaturalPosts = [
   "ninguém estava preparado para o que acabou de acontecer nos bastidores hoje 👀🔥",
   "alguém me explica como esse vídeo já passou de 1 milhão de views em duas horas?! 🚨📈",
   "os olhares durante a entrevista entregaram absolutamente tudo, não tem como negar 😭❤️",
@@ -2267,19 +2274,35 @@ var xInfiniteTopics = [
   "a timeline inteira parou pra comentar essa aparição surpresa de hoje 😱💜",
   "eu tava tentando dormir mas o fandom descobriu uma pista nova e agora ninguém dorme 🔍😂",
   "sério mesmo que ninguém vai falar sobre a química absurda nessa foto?! 🔥📸",
-  "melhor época pra acompanhar essa história, todo dia uma reviravolta diferente ☕👀"
+  "melhor época pra acompanhar essa história, todo dia uma reviravolta diferente ☕👀",
+  "ensaiando até tarde no estúdio hoje... vocês não perdem por esperar 🎧🔥",
+  "vazou uma foto dos bastidores e a internet simplesmente travou agora pouco 😱📸"
 ];
 
 function generateMoreForYouPosts(count, partnerName) {
+  var cleanPartner = partnerName.replace(/❤️/g, '').trim();
   var batch = [];
   for (var i = 0; i < count; i++) {
-    var isCeleb = (i % 4 === 0);
+    var isCeleb = (i % 5 === 0);
     var isFandomStar = (!isCeleb && i % 2 === 0);
-    var baseName = xInfiniteNames[Math.floor(Math.random() * xInfiniteNames.length)];
-    var displayName = isCeleb ? baseName : baseName + "_" + Math.floor(Math.random() * 999);
-    var handle = "@" + displayName.toLowerCase().replace(/[^a-z0-9_]/g, '');
-    var topic = xInfiniteTopics[Math.floor(Math.random() * xInfiniteTopics.length)];
-    var text = (Math.random() > 0.45) ? partnerName + ": " + topic : topic;
+    var displayName, handle, color;
+
+    if (isCeleb) {
+      var celeb = xCelebAccounts[Math.floor(Math.random() * xCelebAccounts.length)];
+      displayName = celeb.name;
+      handle = celeb.handle;
+      color = celeb.color;
+    } else {
+      var base = xRegularNames[Math.floor(Math.random() * xRegularNames.length)];
+      displayName = isFandomStar ? base : base + "_" + Math.floor(Math.random() * 99);
+      handle = "@" + displayName.toLowerCase().replace(/[^a-z0-9_]/g, '');
+      color = xCommentColors[Math.floor(Math.random() * xCommentColors.length)];
+    }
+
+    var basePost = xNaturalPosts[Math.floor(Math.random() * xNaturalPosts.length)];
+    var text = (!isCeleb && Math.random() < 0.25)
+      ? "gente, sobre " + cleanPartner + ": " + basePost
+      : basePost;
 
     var commentCount = isCeleb ? (1150 + Math.floor(Math.random() * 2400)) :
                        isFandomStar ? (180 + Math.floor(Math.random() * 450)) :
@@ -2288,7 +2311,7 @@ function generateMoreForYouPosts(count, partnerName) {
     batch.push({
       author: displayName,
       handle: handle,
-      color: xCommentColors[Math.floor(Math.random() * xCommentColors.length)],
+      color: color,
       isCeleb: isCeleb,
       isFandomStar: isFandomStar,
       text: text,
@@ -2304,6 +2327,7 @@ function generateMoreForYouPosts(count, partnerName) {
   }
   return batch;
 }
+
 switchXSub = function(sub, btn) {
   xCurrentSubTab = sub;
   document.querySelectorAll('#x-sub-tabs button').forEach(function(b) { b.classList.remove('active'); });
