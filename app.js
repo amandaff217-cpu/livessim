@@ -1979,13 +1979,29 @@ function openMyXProfile() {
 document.addEventListener('click', function(e) {
   var feed = document.getElementById('xtrends-feed');
   if (!feed || !feed.contains(e.target)) return;
+
+  // Ignora se clicou na foto, no nome ou nos botões de 💬, 🔁, ♡
   if (e.target.tagName === 'IMG' || e.target.tagName === 'STRONG' || e.target.tagName === 'SPAN') return;
 
   var card = e.target.closest('#xtrends-feed > div');
   if (card) {
-    var idx = Array.from(feed.children).indexOf(card) - 1;
+    var hasRefreshBar = feed.firstElementChild && feed.firstElementChild.textContent.indexOf('Mostrar mais') !== -1;
+    var idx = Array.from(feed.children).indexOf(card) - (hasRefreshBar ? 1 : 0);
     if (idx >= 0 && typeof openXThread === 'function') {
       openXThread(idx);
     }
   }
 });
+
+// Garante que clicar em Like ou Retweet no post do feed funcione sem abrir a thread
+var origToggleLike = toggleLikeTweet;
+toggleLikeTweet = function(idx) {
+  if (window.event) window.event.stopPropagation();
+  origToggleLike(idx);
+};
+
+var origToggleRT = toggleRetweet;
+toggleRetweet = function(idx) {
+  if (window.event) window.event.stopPropagation();
+  origToggleRT(idx);
+};
