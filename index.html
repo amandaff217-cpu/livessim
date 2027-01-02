@@ -562,16 +562,39 @@
       </nav>
     </section>
 
-    <!-- MODAL DE POSTAR NO 𝕏 -->
-    <div id="x-compose-modal" class="modal hidden">
-      <div class="modal-card" style="background:#ffffff; color:#0f172a;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <button onclick="document.getElementById('x-compose-modal').classList.add('hidden')" style="background:none; border:none; color:#536471; font-size:14px; cursor:pointer;">Cancelar</button>
-          <button onclick="submitNewXPulse()" style="background:#1d9bf0; color:#ffffff; border:none; padding:6px 16px; border-radius:18px; font-weight:bold; font-size:13px; cursor:pointer;">Postar</button>
+        <!-- TELA CHEIA DE POSTAR NO 𝕏 -->
+    <div id="x-compose-modal" class="hidden" style="position:absolute; inset:0; background:#ffffff; z-index:96; display:flex; flex-direction:column; color:#0f172a;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px;">
+        <button onclick="document.getElementById('x-compose-modal').classList.add('hidden')" style="background:none; border:none; color:#0f172a; font-size:15px; cursor:pointer;">Cancelar</button>
+        <button onclick="submitNewXPulse()" style="background:#1d9bf0; color:#ffffff; border:none; padding:6px 18px; border-radius:20px; font-weight:700; font-size:14px; cursor:pointer;">Post</button>
+      </div>
+      <div style="display:flex; gap:12px; padding:10px 16px; flex:1;">
+        <img id="x-compose-avatar" src="" style="width:38px; height:38px; border-radius:50%; object-fit:cover; background:#e2e8f0; flex-shrink:0;" />
+        <textarea id="new-tweet-text" maxlength="280" oninput="document.getElementById('x-char-count').textContent = this.value.length + '/280'" placeholder="O que está acontecendo?" style="flex:1; border:none; outline:none; resize:none; font-size:16px; color:#0f172a; background:transparent; font-family:inherit;"></textarea>
+      </div>
+      <div style="padding:8px 16px; border-top:1px solid #eff3f4; color:#1d9bf0; font-size:12px; font-weight:600;">🌐 Everyone can reply</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-top:1px solid #eff3f4; color:#1d9bf0; font-size:14px;">
+        <div style="display:flex; gap:16px; align-items:center;">
+          <span>🖼️</span><span>📷</span><span>✨</span><strong style="font-size:11px;">LIVE</strong><strong style="font-size:11px; border:1px solid #1d9bf0; padding:1px 4px; border-radius:4px;">GIF</strong>
         </div>
-        <textarea id="new-tweet-text" rows="4" placeholder="O que está acontecendo?" style="background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0; margin-top:8px;"></textarea>
+        <span id="x-char-count" style="font-size:12px; color:#536471;">0/280</span>
       </div>
     </div>
+
+    <!-- TELA DE THREAD / COMENTÁRIOS DO POST ABERTA -->
+    <div id="x-thread-view" class="hidden" style="position:absolute; inset:0; background:#ffffff; z-index:92; display:flex; flex-direction:column; color:#0f172a;">
+      <header style="display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-bottom:1px solid #eff3f4;">
+        <button onclick="closeXThread()" style="background:none; border:none; font-size:22px; color:#0f172a; cursor:pointer;">‹</button>
+        <strong style="font-size:16px;">Postar</strong>
+        <span style="color:#536471;">•••</span>
+      </header>
+      <div id="x-thread-scroll" style="flex:1; overflow-y:auto;"></div>
+      <div style="display:flex; gap:8px; padding:8px 14px; border-top:1px solid #eff3f4; background:#ffffff;">
+        <input type="text" id="x-thread-reply-input" placeholder="Poste sua resposta" style="flex:1; background:#eff3f4; border:none; border-radius:20px; padding:9px 14px; font-size:13px; color:#0f172a; outline:none;" />
+        <button onclick="sendXThreadReply()" style="background:#1d9bf0; color:#ffffff; border:none; border-radius:18px; padding:0 14px; font-weight:bold; font-size:12px; cursor:pointer;">Responder</button>
+      </div>
+    </div>
+
     <!-- PERFIL DO USUÁRIO / FAMOSO NO 𝕏 -->
     <div id="x-profile-view" class="hidden" style="position:absolute; inset:0; background:#ffffff; z-index:94; display:flex; flex-direction:column; color:#0f172a;">
       <header style="display:flex; align-items:center; gap:14px; padding:10px 16px; border-bottom:1px solid #eff3f4;">
@@ -689,6 +712,6 @@
       <div class="ios-home-bar"></div>
     </div>
   </div>
- <script src="app.js?v=14000"></script>
+ <script src="app.js?v=16000"></script>
 </body>
 </html>
