@@ -1453,6 +1453,160 @@ renderXTrends = function() {
     });
   }
 };
+var xFamousUsers = [
+  { name: "KAI • VANTA", handle: "@kai_vanta_official", verified: true, bio: "Main Dancer & Vocalist @ VANTA 🖤✨ | New album out now", followers: "4,8 mi", following: "18", color: "#111827", isCeleb: true, post: "ensaiando até tarde hoje... quem aí tá acordado? 👀🔥" },
+  { name: "Minji (LUMINA)", handle: "@minji_lumina", verified: true, bio: "Líder do LUMINA 🌸 | Música, moda e bastidores", followers: "6,2 mi", following: "24", color: "#ec4899", isCeleb: true, post: "amei encontrar tanta gente talentosa no festival ontem!! 💖✨" },
+  { name: "Dante Moretti", handle: "@dante_m_vip", verified: true, bio: "Empresário • Milão / NY 🥂", followers: "980 mil", following: "45", color: "#b45309", isCeleb: true, post: "alguns segredos não duram muito tempo em festas privadas..." },
+  { name: "Ravena", handle: "@ravena_music", verified: true, bio: "Cantora & Compositora 🌙🔮", followers: "3,1 mi", following: "12", color: "#6d28d9", isCeleb: true, post: "escrevendo uma música sobre encontros inesperados 🎶" }
+];
+
+var activeXProfile = null;
+var followedXHandles = {};
+var activeDMPartner = "";
+
+function openXUserProfile(name, handle, color, isCeleb, bioText, followersText) {
+  activeXProfile = {
+    name: name,
+    handle: handle,
+    color: color || "#1d9bf0",
+    isCeleb: !!isCeleb,
+    bio: bioText || (isCeleb ? "Perfil oficial verificado ✨" : "Fã-clube oficial & atualizações 24h 💜"),
+    followers: followersText || (isCeleb ? "2,4 mi" : "18,5 mil")
+  };
+
+  document.getElementById('xp-top-name').textContent = name;
+  document.getElementById('xp-name').textContent = name;
+  document.getElementById('xp-handle').textContent = handle;
+  document.getElementById('xp-bio').textContent = activeXProfile.bio;
+  document.getElementById('xp-followers-count').textContent = activeXProfile.followers;
+  document.getElementById('xp-verified').style.display = activeXProfile.isCeleb ? 'inline' : 'none';
+  document.getElementById('xp-avatar-box').innerHTML = '<div style="width:64px; height:64px; border-radius:50%; border:3px solid #fff; background:' + activeXProfile.color + '; color:#fff; font-size:24px; font-weight:bold; display:flex; align-items:center; justify-content:center;">' + name.charAt(0).toUpperCase() + '</div>';
+
+  updateFollowBtnUI();
+
+  var pList = document.getElementById('xp-posts-list');
+  pList.innerHTML = '<div style="padding:12px 16px; border-bottom:1px solid #eff3f4;"><strong style="font-size:13px;">' + name + '</strong> <span style="color:#536471; font-size:12px;">' + handle + ' · 2 h</span><p style="font-size:13.5px; margin:6px 0 0;">' + (activeXProfile.isCeleb ? "Obrigado pelo carinho de sempre, nos vemos em breve no palco! ✨" : "Acompanhando absolutamente tudo o que tá acontecendo hoje!! 😭🔥") + '</p></div>';
+
+  document.getElementById('x-profile-view').classList.remove('hidden');
+}
+
+function updateFollowBtnUI() {
+  if (!activeXProfile) return;
+  var btn = document.getElementById('xp-follow-btn');
+  var isFollowing = !!followedXHandles[activeXProfile.handle];
+  if (isFollowing) {
+    btn.textContent = "Seguindo";
+    btn.style.background = "#ffffff";
+    btn.style.color = "#0f172a";
+    btn.style.border = "1px solid #cfd9de";
+  } else {
+    btn.textContent = "Seguir";
+    btn.style.background = "#0f172a";
+    btn.style.color = "#ffffff";
+    btn.style.border = "none";
+  }
+}
+function toggleFollowXUser() {
+  if (!activeXProfile) return;
+  var h = activeXProfile.handle;
+  var nowFollowing = !followedXHandles[h];
+  followedXHandles[h] = nowFollowing;
+  updateFollowBtnUI();
+
+  if (nowFollowing) {
+    var s = stories.find(function(x) { return x.id === currentStoryId; });
+    if (!s.xMentions) s.xMentions = [];
+
+    if (activeXProfile.isCeleb) {
+      // Fãs surtam se você seguir um famoso!
+      s.xMentions.unshift({ user: "fofoca_pop_br", text: "🚨 URGENTE: ACABOU DE SEGUIR " + activeXProfile.name + " (" + h + ") NO 𝕏!! Será que vem colaboração ou romance por aí?! 👀🔥", time: "Agora", color: "#dc2626" });
+      s.xMentions.unshift({ user: "sunnie_since_debut", text: "GENTE OLHA QUEM ACABOU DE SER SEGUIDO: " + activeXProfile.name + "!! EU TÔ SURTANDO AQUI 😱💜", time: "Agora", color: "#ec4899" });
+    } else {
+      // O fã surta de felicidade se você seguir ele!
+      s.xMentions.unshift({ user: activeXProfile.name, text: "ME SEGUIU DE VOLTA!! EU NÃO TÔ RESPIRANDO, MELHOR DIA DA MINHA VIDA 😭❤️👑", time: "Agora", color: activeXProfile.color });
+    }
+
+    var badge = document.getElementById('x-notif-badge');
+    if (badge) { badge.style.display = 'inline-block'; badge.textContent = s.xMentions.length; }
+  }
+}
+
+function openDMFromXProfile() {
+  if (!activeXProfile) return;
+  activeDMPartner = activeXProfile.name;
+  document.getElementById('x-profile-view').classList.add('hidden');
+  document.getElementById('x-thread-view').classList.add('hidden');
+  switchXTab('dm');
+  document.getElementById('x-header-title').textContent = "DM • " + activeDMPartner;
+  var dmBox = document.getElementById('x-dm-messages');
+  dmBox.innerHTML = '<div class="msg received">Olá! Vi que você entrou no meu perfil agora... quer conversar? ✨</div>';
+}
+
+var origSendXDM = sendXDM;
+sendXDM = function() {
+  var inp = document.getElementById('x-dm-input');
+  var txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  var box = document.getElementById('x-dm-messages');
+  box.innerHTML += '<div class="msg sent">' + txt + '</div>';
+  setTimeout(function() {
+    var who = activeDMPartner || "Contato Privado";
+    box.innerHTML += '<div class="msg received"><strong>' + who + ':</strong> Amei sua mensagem! Vamos manter essa conversa só entre nós... 👀❤️</div>';
+    box.scrollTop = box.scrollHeight;
+  }, 600);
+};
+
+// Adiciona famosos no feed e torna todos os nomes/fotos clicáveis para abrir o perfil
+var origRenderX3 = renderXTrends;
+renderXTrends = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (s && !s.celebsAdded) {
+    s.celebsAdded = true;
+    xFamousUsers.forEach(function(c, idx) {
+      s.tweets.splice(idx * 2 + 1, 0, {
+        author: c.name,
+        handle: c.handle,
+        color: c.color,
+        isCeleb: true,
+        bio: c.bio,
+        followers: c.followers,
+        text: c.post,
+        time: (idx + 1) + " h",
+        comments: 140 + idx * 30,
+        retweets: 820 + idx * 110,
+        likes: 12400 + idx * 900,
+        views: "320,5 mil",
+        liked: false,
+        retweeted: false
+      });
+    });
+  }
+  origRenderX3();
+
+  // Torna o avatar e o nome de cada tweet clicável para abrir o perfil da pessoa
+  var cards = document.getElementById('xtrends-feed').children;
+  for (var i = 1; i < cards.length; i++) {
+    (function(tIdx, cardEl) {
+      var t = s.tweets[tIdx];
+      if (!t) return;
+      var avatarEl = cardEl.firstElementChild;
+      var nameEl = cardEl.querySelector('strong');
+      if (avatarEl) {
+        avatarEl.onclick = function(e) {
+          e.stopPropagation();
+          openXUserProfile(t.author, t.handle, t.color, t.isCeleb, t.bio, t.followers);
+        };
+      }
+      if (nameEl) {
+        nameEl.onclick = function(e) {
+          e.stopPropagation();
+          openXUserProfile(t.author, t.handle, t.color, t.isCeleb, t.bio, t.followers);
+        };
+      }
+    })(i - 1, cards[i]);
+  }
+};
 
 renderHub();
 (function enableLockSwipe() {
