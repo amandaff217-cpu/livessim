@@ -572,6 +572,39 @@
         <textarea id="new-tweet-text" rows="4" placeholder="O que está acontecendo?" style="background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0; margin-top:8px;"></textarea>
       </div>
     </div>
+    <!-- PERFIL DO USUÁRIO / FAMOSO NO 𝕏 -->
+    <div id="x-profile-view" class="hidden" style="position:absolute; inset:0; background:#ffffff; z-index:94; display:flex; flex-direction:column; color:#0f172a;">
+      <header style="display:flex; align-items:center; gap:14px; padding:10px 16px; border-bottom:1px solid #eff3f4;">
+        <button onclick="document.getElementById('x-profile-view').classList.add('hidden')" style="background:none; border:none; font-size:22px; color:#0f172a; cursor:pointer;">‹</button>
+        <div>
+          <strong id="xp-top-name" style="font-size:15px; display:block;">Nome</strong>
+          <span style="font-size:11px; color:#536471;">Perfil no 𝕏</span>
+        </div>
+      </header>
+      <div style="flex:1; overflow-y:auto;">
+        <div id="xp-banner" style="height:105px; background:linear-gradient(135deg, #1d9bf0, #8b5cf6);"></div>
+        <div style="padding:0 16px 14px; border-bottom:1px solid #eff3f4;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:-32px; margin-bottom:10px;">
+            <div id="xp-avatar-box"></div>
+            <div style="display:flex; gap:8px;">
+              <button onclick="openDMFromXProfile()" style="width:36px; height:36px; border-radius:50%; border:1px solid #cfd9de; background:#ffffff; font-size:15px; cursor:pointer;" title="Enviar DM">✉️</button>
+              <button id="xp-follow-btn" onclick="toggleFollowXUser()" style="padding:7px 18px; border-radius:20px; border:none; background:#0f172a; color:#ffffff; font-weight:700; font-size:13px; cursor:pointer;">Seguir</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <strong id="xp-name" style="font-size:17px;">Nome</strong>
+            <span id="xp-verified" style="color:#1d9bf0; font-size:14px;">✔</span>
+          </div>
+          <div id="xp-handle" style="font-size:13px; color:#536471; margin-bottom:8px;">@handle</div>
+          <p id="xp-bio" style="font-size:13px; color:#0f172a; line-height:1.4; margin:0 0 10px;">Bio do perfil</p>
+          <div style="display:flex; gap:14px; font-size:12px; color:#536471;">
+            <span><strong id="xp-following-count" style="color:#0f172a;">142</strong> Seguindo</span>
+            <span><strong id="xp-followers-count" style="color:#0f172a;">1,2 mi</strong> Seguidores</span>
+          </div>
+        </div>
+        <div id="xp-posts-list"></div>
+      </div>
+    </div>
 
 
     <section id="app-instasnap" class="screen app-view light-theme">
@@ -656,6 +689,6 @@
       <div class="ios-home-bar"></div>
     </div>
   </div>
- <script src="app.js?v=9900"></script>
+ <script src="app.js?v=12500"></script>
 </body>
 </html>
