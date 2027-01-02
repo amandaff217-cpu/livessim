@@ -3309,3 +3309,91 @@ switchXNotifSub = function(sub, btn) {
   origSwitchNotifSubFix(sub, btn);
   renderXNotificationsNow();
 };
+// === SINCRONIZA FOTO ESCOLHIDA NOS TWEETS + ABRE O POST AO CLICAR NA MENÇÃO ===
+var origOpenPickerSync = openXInGamePicker;
+openXInGamePicker = function(target) {
+  origOpenPickerSync(target);
+  setTimeout(function() {
+    var imgs = document.querySelectorAll('#x-picker-grid img');
+    imgs.forEach(function(img) {
+      var origClick = img.onclick;
+      img.onclick = function() {
+        var chosenUrl = img.src;
+        if (origClick) origClick();
+        if (target === 'avatar') {
+          var s = stories.find(function(x) { return x.id === currentStoryId; });
+          var myName = (typeof myXCustomData !== 'undefined' && myXCustomData.name) ? myXCustomData.name : "Você";
+          if (s && s.tweets) {
+            s.tweets.forEach(function(t) {
+              if (t.author === myName || t.author === "Você") t.avatar = chosenUrl;
+            });
+          }
+          renderXTrends();
+        }
+      };
+    });
+  }, 600);
+};
+
+// Atualiza os avatares nos tweets existentes e conecta o clique da menção direto ao post
+var origRenderXAvatarSync = renderXTrends;
+renderXTrends = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var chosenAv = (typeof myXCustomData !== 'undefined' && myXCustomData.avatar) ? myXCustomData.avatar : null;
+  var myName = (typeof myXCustomData !== 'undefined' && myXCustomData.name) ? myXCustomData.name : "Você";
+  if (s && chosenAv && s.tweets) {
+    s.tweets.forEach(function(t) {
+      if (t.author === myName || t.author === "Você") t.avatar = chosenAv;
+    });
+  }
+  origRenderXAvatarSync();
+};
+
+renderXNotificationsNow = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var mFeed = document.getElementById('x-mentions-feed');
+  if (!s || !mFeed) return;
+
+  mFeed.innerHTML = '';
+  (s.xMentions || []).forEach(function(m) {
+    var mDiv = document.createElement('div');
+    mDiv.style.cssText = "display:flex; gap:10px; padding:12px 14px; border-bottom:1px solid #eff3f4; background:#ffffff; cursor:pointer;";
+    mDiv.onclick = function() {
+      // Encontra o post mais recente seu (ou o primeiro post) e abre direto na thread de comentários
+      var myName = (typeof myXCustomData !== 'undefined' && myXCustomData.name) ? myXCustomData.name : "Você";
+      var targetIdx = s.tweets.findIndex(function(t) { return t.author === myName || t.author === "Você"; });
+      if (targetIdx === -1) targetIdx = 0;
+
+      var targetTweet = s.tweets[targetIdx];
+      if (targetTweet) {
+        if (!targetTweet.replies) targetTweet.replies = [];
+        // Garante que o comentário exato dessa menção apareça no topo da thread
+        var alreadyIn = targetTweet.replies.some(function(r) { return r.text === m.text; });
+        if (!alreadyIn) {
+          targetTweet.replies.unshift({
+            user: m.user,
+            handle: '@' + m.user.toLowerCase().replace(/[^a-z0-9_]/g, ''),
+            color: m.color || '#8b5cf6',
+            text: m.text,
+            time: m.time || 'Agora',
+            likes: 85,
+            retweets: 12,
+            views: '540',
+            liked: false,
+            retweeted: false
+          });
+        }
+        openXThread(targetIdx);
+      }
+    };
+
+    mDiv.innerHTML =
+      '<div style="width:36px; height:36px; border-radius:50%; background:' + (m.color || '#8b5cf6') + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + m.user.charAt(0).toUpperCase() + '</div>' +
+      '<div style="flex:1;">' +
+        '<div style="display:flex; justify-content:space-between;"><strong style="font-size:13px; color:#0f172a;">' + m.user + '</strong><span style="font-size:11px; color:#536471;">' + (m.time || 'Agora') + '</span></div>' +
+        '<div style="font-size:11px; color:#536471; margin-bottom:3px;">replied to you</div>' +
+        '<p style="font-size:13px; color:#0f172a; line-height:1.35; margin:0;">' + m.text + '</p>' +
+      '</div>';
+    mFeed.appendChild(mDiv);
+  });
+};
