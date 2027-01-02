@@ -1103,13 +1103,9 @@ function getContextFanReplies(userMsg) {
   ];
 }
 
-sendBubbleText = function(txt, love, fixedReply) {
-  var s = stories.find(function(x) { return x.id === currentStoryId; });
-  if (!s) return;
-  var sp = s.specialChat;
-  sp.messages.push({ sender: "sent", text: txt });
-  renderSpecialChat();
+
 var fanOpeners = [
+
   "GENTE CORRE AQUI", "Não acredito nisso", "Alguém me segura", "Socorro", "Eu tava estudando e parei tudo porque",
   "Aaaaah", "Meu coração quase parou", "Tô surtando aqui no quarto", "Gente do céu", "Pelo amor de Deus",
   "Olha isso", "Chorei de emoção", "Não tô sabendo lidar", "Fandom acorda!!", "Primeira vez pegando ao vivo e",
