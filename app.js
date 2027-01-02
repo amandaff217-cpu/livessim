@@ -1607,6 +1607,27 @@ renderXTrends = function() {
     })(i - 1, cards[i]);
   }
 };
+var origRenderXFinal = renderXTrends;
+renderXTrends = function() {
+  origRenderXFinal();
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+
+  var feed = document.getElementById('xtrends-feed');
+  if (!feed) return;
+  var cards = feed.children;
+
+  // Pula o primeiro item (botão "Mostrar mais posts") e ativa o clique nos posts
+  for (var i = 1; i < cards.length; i++) {
+    (function(tweetIdx, cardEl) {
+      if (!s.tweets[tweetIdx]) return;
+      cardEl.style.cursor = 'pointer';
+      cardEl.onclick = function() {
+        openXThread(tweetIdx);
+      };
+    })(i - 1, cards[i]);
+  }
+};
 
 renderHub();
 (function enableLockSwipe() {
