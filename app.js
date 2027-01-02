@@ -2988,3 +2988,192 @@ document.addEventListener('click', function(e) {
     }
   }
 }, true);
+// === DMS DO 𝕏 IGUAIS AO TWITTER REAL (LISTA + CHAT IDENTIFICADO) ===
+var activeXDMIndex = 0;
+
+function ensureXDMThreads(s) {
+  if (s.xDMThreads) return;
+  var partner = s.chats.main;
+  var pHandle = "@" + partner.name.replace(/❤️/g, '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  s.xDMThreads = [
+    {
+      name: partner.name.replace(/❤️/g, '').trim(),
+      handle: pHandle,
+      avatar: partner.avatar,
+      color: "#8b5cf6",
+      isCeleb: true,
+      time: "Agora",
+      unread: true,
+      messages: [
+        { from: "them", text: "Vi o que está rolando na timeline hoje... podemos conversar em segredo por aqui? 👀", time: "21:18" }
+      ]
+    },
+    {
+      name: "KAI • VANTA",
+      handle: "@kai_vanta_official",
+      color: "#111827",
+      isCeleb: true,
+      time: "1 h",
+      unread: true,
+      messages: [
+        { from: "them", text: "E aí! Vi seu perfil por aqui agora pouco. Curti demais seu trabalho, bora marcar algo qualquer dia ✨", time: "20:10" }
+      ]
+    },
+    {
+      name: "central de fofocas",
+      handle: "@fofocacentral",
+      color: "#ec4899",
+      isCeleb: false,
+      time: "3 h",
+      unread: false,
+      messages: [
+        { from: "them", text: "Oi! Recebemos uma informação exclusiva dos bastidores sobre você e queríamos confirmar antes de postar 👀📸", time: "18:45" }
+      ]
+    },
+    {
+      name: "sunnie ♡",
+      handle: "@sunnie_luv",
+      color: "#f59e0b",
+      isCeleb: false,
+      time: "Ontem",
+      unread: false,
+      messages: [
+        { from: "them", text: "Só passei pra dizer que te acompanho desde o começo e te admiro muito 💜🥺", time: "Ontem" }
+      ]
+    }
+  ];
+}
+
+function renderXDMList() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  ensureXDMThreads(s);
+
+  document.getElementById('x-dm-list-screen').classList.remove('hidden');
+  document.getElementById('x-dm-chat-screen').classList.add('hidden');
+  document.getElementById('x-header-title').textContent = 'Mensagens';
+
+  var q = (document.getElementById('x-dm-search').value || '').toLowerCase();
+  var listEl = document.getElementById('x-dm-threads-list');
+  listEl.innerHTML = '';
+
+  s.xDMThreads.forEach(function(th, idx) {
+    if (q && th.name.toLowerCase().indexOf(q) === -1 && th.handle.toLowerCase().indexOf(q) === -1) return;
+    var lastMsg = th.messages[th.messages.length - 1];
+    var avHtml = th.avatar
+      ? '<img src="' + th.avatar + '" style="width:44px; height:44px; border-radius:50%; object-fit:cover; flex-shrink:0;" />'
+      : '<div style="width:44px; height:44px; border-radius:50%; background:' + th.color + '; color:#fff; font-weight:bold; font-size:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + th.name.charAt(0).toUpperCase() + '</div>';
+
+    var verified = th.isCeleb ? ' <span style="color:#1d9bf0; font-size:12px;">✔</span>' : '';
+    var dot = th.unread ? '<span style="width:8px; height:8px; border-radius:50%; background:#1d9bf0; flex-shrink:0;"></span>' : '';
+
+    var row = document.createElement('div');
+    row.style.cssText = "display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid #eff3f4; cursor:pointer; background:" + (th.unread ? '#f8fafc' : '#ffffff') + ";";
+    row.innerHTML =
+      avHtml +
+      '<div style="flex:1; min-width:0;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">' +
+          '<div style="font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong style="color:#0f172a;">' + th.name + '</strong>' + verified + ' <span style="color:#536471; font-size:12px;">' + th.handle + '</span></div>' +
+          '<span style="font-size:11px; color:#536471; flex-shrink:0;">' + th.time + '</span>' +
+        '</div>' +
+        '<p style="font-size:13px; color:' + (th.unread ? '#0f172a' : '#536471') + '; font-weight:' + (th.unread ? '600' : '400') + '; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">' + lastMsg.text + '</p>' +
+      '</div>' +
+      dot;
+    row.onclick = function() { openXDMThread(idx); };
+    listEl.appendChild(row);
+  });
+}
+
+function openXDMThread(idx) {
+  activeXDMIndex = idx;
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var th = s.xDMThreads[idx];
+  if (!th) return;
+  th.unread = false;
+
+  document.getElementById('x-dm-list-screen').classList.add('hidden');
+  document.getElementById('x-dm-chat-screen').classList.remove('hidden');
+
+  document.getElementById('xdm-chat-name').textContent = th.name;
+  document.getElementById('xdm-chat-handle').textContent = th.handle;
+  document.getElementById('xdm-chat-verified').style.display = th.isCeleb ? 'inline' : 'none';
+  document.getElementById('xdm-chat-avatar').innerHTML = th.avatar
+    ? '<img src="' + th.avatar + '" style="width:34px; height:34px; border-radius:50%; object-fit:cover;" />'
+    : '<div style="width:34px; height:34px; border-radius:50%; background:' + th.color + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center;">' + th.name.charAt(0).toUpperCase() + '</div>';
+
+  var box = document.getElementById('x-dm-messages');
+  box.innerHTML = '';
+  th.messages.forEach(function(m) {
+    var wrap = document.createElement('div');
+    wrap.style.cssText = m.from === 'me' ? "align-self:flex-end; max-width:78%;" : "align-self:flex-start; max-width:78%;";
+    var bubbleStyle = m.from === 'me'
+      ? "background:#1d9bf0; color:#ffffff; padding:9px 14px; border-radius:18px 18px 4px 18px; font-size:13.5px; line-height:1.35;"
+      : "background:#eff3f4; color:#0f172a; padding:9px 14px; border-radius:18px 18px 18px 4px; font-size:13.5px; line-height:1.35;";
+    wrap.innerHTML = '<div style="' + bubbleStyle + '">' + m.text + '</div><div style="font-size:10px; color:#536471; margin-top:2px; text-align:' + (m.from === 'me' ? 'right' : 'left') + ';">' + (m.time || 'Agora') + '</div>';
+    box.appendChild(wrap);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function closeXDMThread() {
+  renderXDMList();
+}
+
+function openXProfileFromDM() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var th = s && s.xDMThreads[activeXDMIndex];
+  if (th) openXUserProfile(th.name, th.handle, th.color, th.isCeleb);
+}
+
+var origSwitchXTabDM = switchXTab;
+switchXTab = function(tab) {
+  origSwitchXTabDM(tab);
+  if (tab === 'dm') renderXDMList();
+};
+
+sendXDM = function() {
+  var inp = document.getElementById('x-dm-input');
+  var txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var th = s.xDMThreads[activeXDMIndex];
+  th.messages.push({ from: 'me', text: txt, time: 'Agora' });
+  th.time = 'Agora';
+  openXDMThread(activeXDMIndex);
+
+  setTimeout(function() {
+    var replyText = th.isCeleb
+      ? "Ainda bem que você respondeu! Vamos manter essa conversa só entre a gente por aqui... 👀✨"
+      : "NÃO ACREDITO QUE VOCÊ ME RESPONDEU NA DM!! Vou guardar esse print pra sempre 😭💜";
+    th.messages.push({ from: 'them', text: replyText, time: 'Agora' });
+    openXDMThread(activeXDMIndex);
+  }, 650);
+};
+
+openDMFromXProfile = function() {
+  if (!activeXProfile) return;
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  ensureXDMThreads(s);
+
+  var existingIdx = s.xDMThreads.findIndex(function(item) { return item.handle === activeXProfile.handle; });
+  if (existingIdx === -1) {
+    s.xDMThreads.unshift({
+      name: activeXProfile.name,
+      handle: activeXProfile.handle,
+      color: activeXProfile.color,
+      isCeleb: activeXProfile.isCeleb,
+      time: "Agora",
+      unread: false,
+      messages: [{ from: "them", text: "Oi! Vi que você visitou meu perfil agora... tudo bem? ✨", time: "Agora" }]
+    });
+    existingIdx = 0;
+  }
+
+  document.getElementById('x-profile-view').classList.add('hidden');
+  document.getElementById('x-thread-view').classList.add('hidden');
+  switchXTab('dm');
+  openXDMThread(existingIdx);
+};
