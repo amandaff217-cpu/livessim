@@ -3397,3 +3397,103 @@ renderXNotificationsNow = function() {
     mFeed.appendChild(mDiv);
   });
 };
+// === 1. CORRIGE FOTO NA TELA DE POSTAR + 2. ABRE COMENTÁRIO INDIVIDUAL EM FOCO (IGUAL IMAGEM 2) ===
+openXComposeModal = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var myPic = (typeof myXCustomData !== 'undefined' && myXCustomData.avatar) ? myXCustomData.avatar : blankNeutralAvatar;
+  var compAv = document.getElementById('x-compose-avatar');
+  if (compAv) compAv.src = myPic;
+  document.getElementById('x-char-count').textContent = '0/280';
+  document.getElementById('x-compose-modal').classList.remove('hidden');
+  setTimeout(function() { document.getElementById('new-tweet-text').focus(); }, 100);
+};
+
+function openFocusedCommentView(user, handle, color, text, timeStr, viewsStr) {
+  var box = document.getElementById('x-thread-scroll');
+  var view = document.getElementById('x-thread-view');
+  if (!box || !view) return;
+
+  var safeUser = user.replace(/'/g, "");
+  var safeHandle = handle || ('@' + safeUser.toLowerCase().replace(/[^a-z0-9_]/g, ''));
+  var isFollowing = (typeof followedXHandles !== 'undefined' && followedXHandles[safeHandle]);
+
+  box.innerHTML =
+    '<div style="padding:14px 16px; border-bottom:1px solid #eff3f4;">' +
+      '<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">' +
+        '<div onclick="openXUserProfile(\'' + safeUser + '\', \'' + safeHandle + '\', \'' + (color || '#8b5cf6') + '\', false)" style="display:flex; align-items:center; gap:10px; cursor:pointer;">' +
+          '<div style="width:42px; height:42px; border-radius:50%; background:' + (color || '#8b5cf6') + '; color:#fff; font-weight:bold; font-size:16px; display:flex; align-items:center; justify-content:center;">' + user.charAt(0).toUpperCase() + '</div>' +
+          '<div><strong style="font-size:14.5px; display:block; color:#0f172a;">' + user + '</strong><span style="font-size:12.5px; color:#536471;">' + safeHandle + '</span></div>' +
+        '</div>' +
+        '<button onclick="followedXHandles[\'' + safeHandle + '\']=!followedXHandles[\'' + safeHandle + '\']; this.textContent=followedXHandles[\'' + safeHandle + '\']?\'Following\':\'Follow\'; this.style.background=followedXHandles[\'' + safeHandle + '\']?\'#fff\':\'#0f172a\'; this.style.color=followedXHandles[\'' + safeHandle + '\']?\'#0f172a\':\'#fff\'; this.style.border=followedXHandles[\'' + safeHandle + '\']?\'1px solid #cfd9de\':\'none\';" style="padding:6px 16px; border-radius:20px; font-weight:700; font-size:12.5px; cursor:pointer; background:' + (isFollowing ? '#ffffff' : '#0f172a') + '; color:' + (isFollowing ? '#0f172a' : '#ffffff') + '; border:' + (isFollowing ? '1px solid #cfd9de' : 'none') + ';">' + (isFollowing ? 'Following' : 'Follow') + '</button>' +
+      '</div>' +
+      '<p style="font-size:15.5px; line-height:1.45; color:#0f172a; margin:0 0 14px;">' + text + '</p>' +
+      '<div style="font-size:12px; color:#536471; padding-bottom:12px; border-bottom:1px solid #eff3f4;">' + (timeStr || '01:16') + ' · 02/01/27 · <strong style="color:#0f172a;">' + (viewsStr || '216') + '</strong> Views</div>' +
+      '<div style="display:flex; justify-content:space-around; padding-top:10px; color:#536471; font-size:15px;">' +
+        '<span onclick="document.getElementById(\'x-thread-reply-input\').focus()" style="cursor:pointer;">💬</span>' +
+        '<span onclick="this.style.color=\'#00ba7c\'" style="cursor:pointer;">🔁</span>' +
+        '<span onclick="this.textContent=this.textContent===\'♡\'?\'❤️\':\'♡\'" style="cursor:pointer;">♡</span>' +
+        '<span onclick="this.style.color=\'#1d9bf0\'" style="cursor:pointer;">🔖</span>' +
+        '<span style="cursor:pointer;">📤</span>' +
+      '</div>' +
+    '</div>' +
+    '<div id="focused-sub-replies" style="padding:36px 16px; text-align:center; color:#536471; font-size:13.5px;">Nenhuma resposta ainda</div>';
+
+  // Faz a barra inferior "Poste sua resposta" responder direto a esse comentário focado
+  var replyBtn = document.querySelector('#x-thread-view button[onclick="sendXThreadReply()"]');
+  if (replyBtn) {
+    replyBtn.onclick = function() {
+      var inp = document.getElementById('x-thread-reply-input');
+      var val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      var subBox = document.getElementById('focused-sub-replies');
+      if (subBox.textContent === 'Nenhuma resposta ainda') {
+        subBox.innerHTML = '';
+        subBox.style.textAlign = 'left';
+        subBox.style.padding = '0';
+      }
+      var s = stories.find(function(x) { return x.id === currentStoryId; });
+      var myName = (typeof myXCustomData !== 'undefined' && myXCustomData.name) ? myXCustomData.name : "Você";
+      var myPic = (typeof myXCustomData !== 'undefined' && myXCustomData.avatar) ? myXCustomData.avatar : blankNeutralAvatar;
+      subBox.innerHTML +=
+        '<div style="display:flex; gap:10px; padding:12px 16px; border-bottom:1px solid #eff3f4;">' +
+          '<img src="' + myPic + '" style="width:36px; height:36px; border-radius:50%; object-fit:cover;" />' +
+          '<div><strong style="font-size:13px; color:#0f172a;">' + myName + '</strong> <span style="color:#536471; font-size:12px;">Agora</span><p style="font-size:13.5px; margin:4px 0 0; color:#0f172a;">' + val + '</p></div>' +
+        '</div>';
+    };
+  }
+
+  view.classList.remove('hidden');
+}
+
+// Abre qualquer comentário em foco ao clicar nele (tanto na aba @ Mentions quanto dentro dos posts)
+document.addEventListener('click', function(e) {
+  // 1. Clique em item da aba @ Mentions
+  var mentionItem = e.target.closest('#x-mentions-feed > div');
+  if (mentionItem) {
+    e.stopPropagation();
+    var s = stories.find(function(x) { return x.id === currentStoryId; });
+    var idx = Array.from(document.getElementById('x-mentions-feed').children).indexOf(mentionItem);
+    var m = s && s.xMentions && s.xMentions[idx];
+    if (m) {
+      openFocusedCommentView(m.user, '@' + m.user.toLowerCase().replace(/[^a-z0-9_]/g, ''), m.color, m.text, '01:16', '216');
+    }
+    return;
+  }
+
+  // 2. Clique no texto de qualquer comentário dentro da thread aberta
+  var replyBlock = e.target.closest('#x-thread-scroll > div');
+  if (replyBlock && e.target.tagName === 'P') {
+    var allBlocks = Array.from(document.getElementById('x-thread-scroll').children);
+    var bIdx = allBlocks.indexOf(replyBlock);
+    if (bIdx > 0) {
+      e.stopPropagation();
+      var s2 = stories.find(function(x) { return x.id === currentStoryId; });
+      var t2 = s2 && s2.tweets[activeXTweetIndex];
+      var r = t2 && t2.replies && t2.replies[bIdx - 1];
+      if (r) {
+        openFocusedCommentView(r.user, r.handle, r.color, r.text, '01:16', r.views || '216');
+      }
+    }
+  }
+}, true);
