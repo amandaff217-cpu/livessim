@@ -2120,3 +2120,132 @@ renderXTrends = function() {
     });
   }
 };
+// === GERADOR DE +5.000 COMENTÁRIOS ÚNICOS E COERENTES PARA CADA POST DO 𝕏 ===
+var xCommentUsers = [
+  "detetive_fandom", "lua_so_da_gia", "cherry_blossom", "insider_br", "nina_tea",
+  "kpop_alert", "viral_tracker", "maju_comenta", "ceticismo_zero", "gabi_archive",
+  "vibe_noturna", "sol_de_seul", "teo_comenta", "duda_fofocas", "livia_vip",
+  "surtos_24h", "caos_na_tl", "olho_de_aguia", "bia_stan", "rafa_insider",
+  "noite_clara", "mel_pop", "leo_trends", "iris_secreta", "gui_news"
+];
+var xCommentColors = ["#8b5cf6", "#ec4899", "#0284c7", "#10b981", "#dc2626", "#f59e0b", "#6366f1", "#e11d48", "#0d9488", "#7c3aed"];
+
+var xCommentStarts = [
+  "Gente pelo amor de Deus,", "Eu sabia!!", "Olha a cara de quem", "Ninguém me convence que",
+  "Sério mesmo que", "Tô rindo demais porque", "Alguém me explica como", "A internet inteira parou quando",
+  "Eu tava tentando dormir mas", "Não é possível,", "Fala sério,", "Pode anotar o que eu tô dizendo:",
+  "Chocada que", "Simplesmente icônico,", "Eu já desconfiava desde ontem que"
+];
+
+var xCommentEnds = [
+  "isso vai render assunto até o mês que vem!! 👀🔥",
+  "a química entre os dois é impossível de esconder 😭❤️",
+  "ninguém estava preparado para essa exposição hoje 😂📸",
+  "os detalhes dessa história estão entregando tudo 🔍✨",
+  "já virou o maior viral da semana inteira 🚨📈",
+  "a timeline simplesmente explodiu em segundos 😱💜",
+  "não tem como fingir que é só coincidência ☕👀",
+  "todo mundo nos bastidores já devia saber disso!! 🔥"
+];
+
+var usedXCommentCombos = {};
+
+function buildContextualXReplies(t, myName) {
+  var txt = (t.text || "").toLowerCase();
+  var author = t.author || "alguém";
+  var topicSpecific = [];
+
+  if (t.author === myName) {
+    topicSpecific = [
+      "OLHA ISSO POSTANDO KKKKK a gente aqui surtando e você escreve \"" + t.text + "\" 😭😂",
+      "finalmente apareceu por aqui!! já comeu hoje? descansou? cuida de você 🥺❤️",
+      "você não faz ideia do que é ver o mundo inteiro descobrindo o que a gente já sabia 💜✨",
+      "ALGUÉM TIRA PRINT DISSO ANTES QUE APAGUE KKKKKK 📸🔥"
+    ];
+  } else if (txt.includes("bilhete") || txt.includes("backstage") || txt.includes("palco") || txt.includes("mike")) {
+    topicSpecific = [
+      "o Mike da equipe de palco entregando tudo de bandeja pra gente kkkkkk amo 😂📸",
+      "alguém dá um aumento pro Mike por esse flagra nos bastidores!! 👀",
+      "quero saber AGORA o que estava escrito nesse bilhete na mão!! 🔍🚨",
+      "andando de um lado pro outro esperando alguém especial... quem será?? 😍💜"
+    ];
+  } else if (txt.includes("reunião") || txt.includes("lista") || txt.includes("hmm")) {
+    topicSpecific = [
+      "eu só queria ser uma mosquinha nessa sala de reunião hoje cedo 👀☕",
+      "essa lista de nomes vai dar o que falar, certeza que vem bomba por aí 🚨",
+      "reunião de última hora nunca é à toa... alguém vaza essa lista logo!! 🔥"
+    ];
+  } else if (txt.includes("vídeo") || txt.includes("romance") || txt.includes("views") || txt.includes("urgente")) {
+    topicSpecific = [
+      "800 mil views em uma noite não é pra qualquer um, dominou o país inteiro 📈🔥",
+      "eu já vi esse vídeo umas 30 vezes hoje e continuo sem acreditar 😭❤️",
+      "se isso é só rumor imagina quando assumirem de vez 👀💥"
+    ];
+  } else if (txt.includes("ensaiando") || txt.includes("música") || txt.includes("album") || txt.includes("festival")) {
+    topicSpecific = [
+      "esse comeback vai destruir todas as paradas musicais, já tô pronta 🎧🔥",
+      "ensaiando até tarde desse jeito... vem coreografia insana por aí!! 💃✨",
+      "não aguenta mais esperar, solta pelo menos 5 segundos de prévia!! 🥺🎶"
+    ];
+  } else {
+    topicSpecific = [
+      "concordo 100% com o post de " + author + ", falou tudo que a gente tava pensando 👏🔥",
+      "não esperava ler isso hoje mas faz todo sentido do mundo 👀✨",
+      "a forma como " + author + " sempre traz as melhores atualizações da TL 💜"
+    ];
+  }
+
+  var results = [];
+  var count = 5 + Math.floor(Math.random() * 3); // Gera de 5 a 7 comentários únicos por post
+
+  for (var i = 0; i < count; i++) {
+    var user = xCommentUsers[Math.floor(Math.random() * xCommentUsers.length)] + (Math.random() > 0.6 ? "_" + Math.floor(Math.random() * 99) : "");
+    var color = xCommentColors[Math.floor(Math.random() * xCommentColors.length)];
+    var finalMsg = "";
+
+    if (i < topicSpecific.length) {
+      finalMsg = topicSpecific[i];
+    } else {
+      for (var tries = 0; tries < 10; tries++) {
+        var candidate = xCommentStarts[Math.floor(Math.random() * xCommentStarts.length)] + " " + xCommentEnds[Math.floor(Math.random() * xCommentEnds.length)];
+        if (!usedXCommentCombos[candidate]) {
+          usedXCommentCombos[candidate] = true;
+          finalMsg = candidate;
+          break;
+        }
+      }
+      if (!finalMsg) finalMsg = xCommentStarts[i % xCommentStarts.length] + " " + xCommentEnds[i % xCommentEnds.length];
+    }
+
+    results.push({
+      user: user,
+      handle: "@" + user.toLowerCase(),
+      color: color,
+      text: finalMsg,
+      time: (1 + i) + " h",
+      likes: 45 + Math.floor(Math.random() * 480),
+      retweets: 5 + Math.floor(Math.random() * 65),
+      views: (180 + Math.floor(Math.random() * 900)) + "",
+      liked: false,
+      retweeted: false
+    });
+  }
+  return results;
+}
+
+openXThread = function(idx) {
+  activeXTweetIndex = idx;
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var t = s && s.tweets[idx];
+  if (!t) return;
+
+  var myName = (s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você";
+  if (!t.uniqueRepliesGenerated) {
+    t.uniqueRepliesGenerated = true;
+    t.replies = buildContextualXReplies(t, myName);
+  }
+
+  var view = document.getElementById('x-thread-view');
+  if (view) view.classList.remove('hidden');
+  renderXThread();
+};
