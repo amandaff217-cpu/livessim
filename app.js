@@ -1290,6 +1290,169 @@ renderSpecialChat = function() {
     }
   });
 };
+var xCurrentTab = 'home';
+
+function openXComposeModal() {
+  document.getElementById('x-compose-modal').classList.remove('hidden');
+  setTimeout(function() { document.getElementById('new-tweet-text').focus(); }, 100);
+}
+
+function switchXTab(tab) {
+  xCurrentTab = tab;
+  document.getElementById('x-timeline-view').classList.toggle('hidden', tab !== 'home');
+  document.getElementById('x-notif-view').classList.toggle('hidden', tab !== 'notif');
+  document.getElementById('x-dm-view').classList.toggle('hidden', tab !== 'dm');
+
+  document.getElementById('x-sub-tabs').classList.toggle('hidden', tab !== 'home');
+  document.getElementById('x-notif-tabs').classList.toggle('hidden', tab !== 'notif');
+  document.getElementById('x-compose-fab').classList.toggle('hidden', tab === 'dm');
+
+  var titleEl = document.getElementById('x-header-title');
+  if (tab === 'notif') {
+    titleEl.textContent = 'Notifications';
+    document.getElementById('x-notif-badge').style.display = 'none';
+  } else if (tab === 'dm') {
+    titleEl.textContent = 'Mensagens';
+  } else {
+    titleEl.textContent = '𝕏';
+  }
+}
+
+function switchXSub(sub, btn) {
+  document.querySelectorAll('#x-sub-tabs button').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderXTrends();
+}
+
+function switchXNotifSub(sub, btn) {
+  document.querySelectorAll('#x-notif-tabs button').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderXTrends();
+}
+
+function submitNewXPulse() {
+  var inp = document.getElementById('new-tweet-text');
+  var txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  document.getElementById('x-compose-modal').classList.add('hidden');
+
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var myName = (s.specialChat && s.specialChat.stageName) ? s.specialChat.stageName : "Você";
+  var myHandle = "@" + myName.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  s.tweets.unshift({
+    author: myName,
+    handle: myHandle,
+    avatar: s.cover,
+    text: txt,
+    time: "Agora",
+    comments: 24,
+    retweets: 671,
+    likes: 9400,
+    views: "151,1 mil",
+    liked: false,
+    retweeted: false,
+    replies: []
+  });
+
+  // Gera várias menções e respostas automáticas na aba @ Mentions (igual imagem 3!)
+  if (!s.xMentions) s.xMentions = [];
+  var reactors = [
+    { user: "Lari", msg: "interessante que a primeira coisa pública seja \"" + txt + "\" em português coloquial. não é nada demais, só acho que dava pra ter sido mais cuidadoso com o momento 👀", color: "#8b5cf6" },
+    { user: "marina_sm", msg: "eu tô rindo que essa é a primeira coisa que posta depois de viralizar. sem textão, sem propaganda, só \"" + txt + "\". amo 😂💜", color: "#ec4899" },
+    { user: "noctis_files", msg: "apareceu no feed 😭 vou perguntar de novo: O QUE TÁ ROLANDO NOS BASTIDORES??", color: "#0284c7" },
+    { user: "lua_so_da_gia", msg: "curiosíssima pra saber se agora que virou o nome do momento ainda vai ter tempo pra responder fã que era fã antes 🥺", color: "#f59e0b" },
+    { user: "fan_da_bota_branca", msg: "RESPONDE A MINHA NOTIFICAÇÃO EU IMPLORO 😭❤️", color: "#10b981" }
+  ];
+  reactors.forEach(function(r) {
+    s.xMentions.unshift({ user: r.user, text: r.msg, time: "Agora", color: r.color });
+  });
+
+  var badge = document.getElementById('x-notif-badge');
+  if (badge) { badge.style.display = 'inline-block'; badge.textContent = s.xMentions.length; }
+  renderXTrends();
+}
+
+renderXTrends = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (!s) return;
+  var partner = s.chats.main.name;
+  var myAvatar = document.getElementById('x-my-avatar');
+  if (myAvatar) myAvatar.src = s.cover;
+
+  // Popula feed inicial estilo fofoca/bastidores (igual imagem 2)
+  if (!s.xSeeded) {
+    s.xSeeded = true;
+    s.tweets = [
+      {
+        author: "noctis_files", handle: "@noctis_files", avatar: getAIImage("night", 11),
+        text: "gente o post do Mike da equipe de palco... \"encontraram " + partner + " andando com um bilhete secreto na mão\"?? alguém investiga por favor 🚨",
+        time: "7 h", comments: 4, retweets: 209, likes: 2927, views: "47,2 mil", liked: false, retweeted: false
+      },
+      {
+        author: "Mike | equipe de palco", handle: "@mike_stagecrew", avatar: getAIImage("stage", 12),
+        text: "coisa fofa ontem no backstage: " + partner + " estava andando de um lado pro outro esperando encontrar alguém especial. tava bem determinado(a), não esperava 😂",
+        time: "7 h", comments: 12, retweets: 186, likes: 2599, views: "41,7 mil", liked: false, retweeted: false
+      },
+      {
+        author: "AfterHours Fofoca", handle: "@afterhours_tea", avatar: getAIImage("gossip", 13),
+        text: "👀 dizem que marcaram uma reunião de última hora hoje cedo, e um nome na lista é muito interessante. hmm...",
+        time: "8 h", comments: 230, retweets: 64, likes: 890, views: "28,4 mil", liked: false, retweeted: false
+      },
+      {
+        author: "Diário VIP", handle: "@diariovip_now", avatar: getAIImage("news", 14),
+        text: "📰 Urgente hoje: rumores ligando " + partner + " a um romance secreto ganham força e vídeo já passa de 800 mil views em uma noite!",
+        time: "10 h", comments: 45, retweets: 107, likes: 1500, views: "24,1 mil", liked: false, retweeted: false
+      }
+    ];
+    s.xMentions = [
+      { user: "need_the_link", text: "cade o link dessa gravação ao vivo, alguém me poupa 20 minutos de pesquisa 👀", time: "7 h", color: "#3b82f6" },
+      { user: "noctis_files", text: "apareceu no feed 😭 vou perguntar de novo: o que tá acontecendo entre vocês??", time: "7 h", color: "#0f172a" }
+    ];
+  }
+
+  var feed = document.getElementById('xtrends-feed');
+  feed.innerHTML = '';
+  s.tweets.forEach(function(t, i) {
+    var div = document.createElement('div');
+    div.style.cssText = "display:flex; gap:10px; padding:12px 14px; border-bottom:1px solid #eff3f4; background:#ffffff;";
+    div.innerHTML =
+      '<img src="' + (t.avatar || s.cover) + '" style="width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0;" />' +
+      '<div style="flex:1; min-width:0;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<div style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong style="color:#0f172a;">' + t.author + '</strong> <span style="color:#536471;">' + t.handle + ' · ' + (t.time || '7 h') + '</span></div>' +
+          '<span style="color:#536471; font-size:12px;">•••</span>' +
+        '</div>' +
+        '<p style="font-size:13.5px; color:#0f172a; line-height:1.38; margin:3px 0 8px;">' + t.text + '</p>' +
+        '<div style="display:flex; justify-content:space-between; color:#536471; font-size:12px; max-width:92%;">' +
+          '<span onclick="replyTweet(' + i + ')" style="cursor:pointer;">💬 ' + t.comments + '</span>' +
+          '<span onclick="toggleRetweet(' + i + ')" style="cursor:pointer; color:' + (t.retweeted ? '#00ba7c' : '#536471') + ';">🔁 ' + t.retweets + '</span>' +
+          '<span onclick="toggleLikeTweet(' + i + ')" style="cursor:pointer; color:' + (t.liked ? '#f91880' : '#536471') + ';">' + (t.liked ? '❤️' : '♡') + ' ' + t.likes + '</span>' +
+          '<span>📊 ' + (t.views || '41,7 mil') + '</span>' +
+        '</div>' +
+      '</div>';
+    feed.appendChild(div);
+  });
+
+  // Renderiza a aba Notifications / @ Mentions (igual imagem 3)
+  var mFeed = document.getElementById('x-mentions-feed');
+  if (mFeed) {
+    mFeed.innerHTML = '';
+    (s.xMentions || []).forEach(function(m) {
+      var mDiv = document.createElement('div');
+      mDiv.style.cssText = "display:flex; gap:10px; padding:12px 14px; border-bottom:1px solid #eff3f4; background:#ffffff;";
+      mDiv.innerHTML =
+        '<div style="width:36px; height:36px; border-radius:50%; background:' + (m.color || '#8b5cf6') + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + m.user.charAt(0).toUpperCase() + '</div>' +
+        '<div style="flex:1;">' +
+          '<div style="display:flex; justify-content:space-between;"><strong style="font-size:13px; color:#0f172a;">' + m.user + '</strong><span style="font-size:11px; color:#536471;">' + m.time + '</span></div>' +
+          '<div style="font-size:11px; color:#536471; margin-bottom:3px;">replied to you</div>' +
+          '<p style="font-size:13px; color:#0f172a; line-height:1.35; margin:0;">' + m.text + '</p>' +
+        '</div>';
+      mFeed.appendChild(mDiv);
+    });
+  }
+};
 
 renderHub();
 (function enableLockSwipe() {
