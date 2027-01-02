@@ -2583,3 +2583,75 @@ buildContextualXReplies = function(t, myName) {
   }
   return results;
 };
+// === GERADOR DE PERFIS E @ ESTILIZADOS IGUAL AO TWITTER REAL ===
+var twitterStyleProfiles = [
+  { name: "lari 🌙", handle: "@lari_moonlight" },
+  { name: "duda.", handle: "@dudacomenta" },
+  { name: "sunnie ♡", handle: "@sunnie_luv" },
+  { name: "central de fofocas", handle: "@fofocacentral" },
+  { name: "vini", handle: "@vinixz_" },
+  { name: "bia 🦋", handle: "@bia_butterflies" },
+  { name: "nina ☕", handle: "@ninateatime" },
+  { name: "gabi", handle: "@gabistan_br" },
+  { name: "acervo pop", handle: "@acervopop_br" },
+  { name: "luiza ✨", handle: "@luizinha_star" },
+  { name: "teo", handle: "@teozinho_twt" },
+  { name: "clara 🍒", handle: "@claracherry_" },
+  { name: "plantão VIP", handle: "@plantaovip" },
+  { name: "maju", handle: "@majuzita_" },
+  { name: "kaito", handle: "@kaitovibes" },
+  { name: "sofia 🦢", handle: "@sofia_swan" },
+  { name: "rafa", handle: "@rafacomenta" },
+  { name: "giovanna 🎧", handle: "@giovannabeats" },
+  { name: "pedro", handle: "@pedro_offline" },
+  { name: "mel 🍯", handle: "@melzinha_honey" },
+  { name: "iris 🔮", handle: "@irismystic" },
+  { name: "lucas", handle: "@lucas_twt" },
+  { name: "mariana 🌸", handle: "@marisakura_" },
+  { name: "diário dos bastidores", handle: "@bastidores_tv" },
+  { name: "camila", handle: "@camilavip_" },
+  { name: "enzo", handle: "@enzox_br" },
+  { name: "letícia 💫", handle: "@leticia_cosmos" },
+  { name: "hana", handle: "@hanakpop_" },
+  { name: "isabela 🧸", handle: "@isabelabear" },
+  { name: "fofoca em dia", handle: "@fofocaemdia" }
+];
+
+var usedTwitterProfiles = {};
+
+function getStylishTwitterUser() {
+  var p = twitterStyleProfiles[Math.floor(Math.random() * twitterStyleProfiles.length)];
+  var suffixOptions = ["", "", "", ".", "br", "tv", "hq", "s2"];
+  var suf = suffixOptions[Math.floor(Math.random() * suffixOptions.length)];
+  return {
+    name: p.name,
+    handle: p.handle + suf,
+    color: xCommentColors[Math.floor(Math.random() * xCommentColors.length)]
+  };
+}
+
+var origBuildRepliesNames = buildContextualXReplies;
+buildContextualXReplies = function(t, myName) {
+  var list = origBuildRepliesNames(t, myName);
+  list.forEach(function(item) {
+    var prof = getStylishTwitterUser();
+    item.user = prof.name;
+    item.handle = prof.handle;
+    item.color = prof.color;
+  });
+  return list;
+};
+
+var origGenPostsNames = generateMoreForYouPosts;
+generateMoreForYouPosts = function(count, partnerName) {
+  var list = origGenPostsNames(count, partnerName);
+  list.forEach(function(post) {
+    if (!post.isCeleb) {
+      var prof = getStylishTwitterUser();
+      post.author = prof.name;
+      post.handle = prof.handle;
+      post.color = prof.color;
+    }
+  });
+  return list;
+};
