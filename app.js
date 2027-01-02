@@ -3263,3 +3263,49 @@ renderXTrends = function() {
   var topAv = document.getElementById('x-my-avatar');
   if (topAv) topAv.src = myXCustomData.avatar || blankNeutralAvatar;
 };
+// === RENDERIZAÇÃO DIRETA DA ABA DE NOTIFICAÇÕES (ALL E @ MENTIONS) ===
+function renderXNotificationsNow() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  var mFeed = document.getElementById('x-mentions-feed');
+  if (!s || !mFeed) return;
+
+  if (!s.xMentions || s.xMentions.length === 0) {
+    s.xMentions = [
+      { user: "lari 🌙", text: "curtiu e repostou a sua publicação recente 💜✨", time: "2 h", color: "#8b5cf6" },
+      { user: "central de fofocas", text: "mencionou você em uma publicação sobre os bastidores 👀🔥", time: "5 h", color: "#ec4899" }
+    ];
+  }
+
+  mFeed.innerHTML = '';
+  s.xMentions.forEach(function(m) {
+    var mDiv = document.createElement('div');
+    mDiv.style.cssText = "display:flex; gap:10px; padding:12px 14px; border-bottom:1px solid #eff3f4; background:#ffffff; cursor:pointer;";
+    mDiv.onclick = function() {
+      if (typeof openXUserProfile === 'function') {
+        openXUserProfile(m.user, '@' + m.user.toLowerCase().replace(/[^a-z0-9_]/g, ''), m.color || '#8b5cf6', false);
+      }
+    };
+    mDiv.innerHTML =
+      '<div style="width:36px; height:36px; border-radius:50%; background:' + (m.color || '#8b5cf6') + '; color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + m.user.charAt(0).toUpperCase() + '</div>' +
+      '<div style="flex:1;">' +
+        '<div style="display:flex; justify-content:space-between;"><strong style="font-size:13px; color:#0f172a;">' + m.user + '</strong><span style="font-size:11px; color:#536471;">' + (m.time || 'Agora') + '</span></div>' +
+        '<div style="font-size:11px; color:#536471; margin-bottom:3px;">replied to you</div>' +
+        '<p style="font-size:13px; color:#0f172a; line-height:1.35; margin:0;">' + m.text + '</p>' +
+      '</div>';
+    mFeed.appendChild(mDiv);
+  });
+}
+
+var origSwitchXNotifFix = switchXTab;
+switchXTab = function(tab) {
+  origSwitchXNotifFix(tab);
+  if (tab === 'notif') {
+    renderXNotificationsNow();
+  }
+};
+
+var origSwitchNotifSubFix = switchXNotifSub;
+switchXNotifSub = function(sub, btn) {
+  origSwitchNotifSubFix(sub, btn);
+  renderXNotificationsNow();
+};
