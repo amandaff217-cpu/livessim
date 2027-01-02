@@ -757,20 +757,64 @@ function replyToWAStatus() {
   openChat('main');
   sendChatMessage("💬 Respondeu ao seu status: " + txt, 15, "*Abre um sorriso assim que vê sua resposta no status* Você viu meu status? Estava mesmo esperando você falar comigo... ❤️");
 }
-var fanBubblesPool = [
-  { user: "萌萌", orig: "人呢?? 🥺", pt: "Cadê você?? 🥺", time: "15:03", color: "#f472b6" },
-  { user: "서아", orig: "버블 방 너무 조용해요~", pt: "A sala do Bubble está tão quietinha~", time: "15:05", color: "#a855f7" },
-  { user: "lucas", orig: "noticias por favor", pt: "Notícias por favor!", time: "15:09", color: "#38bdf8" },
-  { user: "Bam", orig: "คัมแบ็คเมื่อไหร่ 🎵", pt: "Quando vai ser o comeback? 🎵", time: "15:16", color: "#fbbf24" },
-  { user: "Sky", orig: "It's raining so much outside", pt: "Está chovendo muito lá fora", time: "15:18", color: "#34d399" },
-  { user: "鹿鹿", orig: "好想你啊😭", pt: "Estou com tanta saudade de você 😭", time: "15:27", color: "#fb7185" },
-  { user: "Pixie", orig: "listening to your album on repeat T_T", pt: "Ouvindo seu álbum no repeat T_T", time: "15:29", color: "#c084fc" }
-];
+var fanPoolsByCategory = {
+  idol: [
+    { user: "萌萌", orig: "人呢?? 🥺", pt: "Cadê você?? 🥺", color: "#f472b6" },
+    { user: "서아", orig: "버블 방 너무 조용해요~", pt: "A sala do Bubble está tão quietinha~", color: "#a855f7" },
+    { user: "lucas", orig: "noticias por favor", pt: "Notícias por favor!", color: "#38bdf8" },
+    { user: "Bam", orig: "คัมแบ็คเมื่อไหร่ 🎵", pt: "Quando vai ser o comeback? 🎵", color: "#fbbf24" },
+    { user: "Pixie", orig: "listening to your album on repeat T_T", pt: "Ouvindo seu álbum no repeat T_T", color: "#c084fc" },
+    { user: "Hana", orig: "오늘 무대 진짜 최고였어요!! ❤️", pt: "O palco de hoje foi realmente o melhor!! ❤️", color: "#fb7185" }
+  ],
+  mafia: [
+    { user: "Viper_IT", orig: "Il carico è arrivato al porto.", pt: "A carga chegou ao porto.", color: "#d97706" },
+    { user: "Silenzio", orig: "Attento ai traditori stasera...", pt: "Cuidado com os traidores esta noite...", color: "#dc2626" },
+    { user: "Nero", orig: "La famiglia aspetta il tuo ordine.", pt: "A família aguarda a sua ordem.", color: "#52525b" },
+    { user: "BellaM", orig: "Ci vediamo al casinò alle 23? 🥂", pt: "Nos vemos no cassino às 23h? 🥂", color: "#eab308" },
+    { user: "Shadow", orig: "Nobody crosses the Don and walks away.", pt: "Ninguém cruza o caminho do Don e sai ileso.", color: "#991b1b" }
+  ],
+  sobrenatural: [
+    { user: "Noctis", orig: "La luna rossa sorge stanotte 🩸", pt: "A lua de sangue nasce esta noite 🩸", color: "#991b1b" },
+    { user: "Lilith_X", orig: "Shadows are whispering your name...", pt: "As sombras estão sussurrando o seu nome...", color: "#7e22ce" },
+    { user: "Kaelen", orig: "The hunters are near the castle.", pt: "Os caçadores estão perto do castelo.", color: "#be123c" },
+    { user: "Morrigan", orig: "Il patto è stato sigillato 🔥", pt: "O pacto foi selado 🔥", color: "#b91c1c" },
+    { user: "Elara", orig: "Be careful after midnight...", pt: "Tome cuidado depois da meia-noite...", color: "#6d28d9" }
+  ],
+  cod: [
+    { user: "Bravo_6", orig: "Going dark. Eyes on target.", pt: "Entrando no escuro. Olhos no alvo.", color: "#10b981" },
+    { user: "Roach", orig: "Extraction chopper ready in 5 mikes.", pt: "Helicóptero de extração pronto em 5 minutos.", color: "#059669" },
+    { user: "Valkyrie", orig: "Enemy patrol spotted near sector 4.", pt: "Patrulha inimiga avistada perto do setor 4.", color: "#3b82f6" },
+    { user: "Sniper_01", orig: "I've got your six, Lieutenant.", pt: "Estou cobrindo suas costas, Tenente.", color: "#047857" },
+    { user: "Kestrel", orig: "Comms are encrypted. Speak freely.", pt: "Comunicações criptografadas. Fale livremente.", color: "#1d4ed8" }
+  ]
+};
 
-function translateFanBubble(btn, ptText) {
-  var bubbleP = btn.previousElementSibling;
-  if (bubbleP) {
-    bubbleP.textContent = ptText;
+var fanQuestionsByCategory = {
+  idol: [
+    { name: "Bianca", q: "Rolou algo engraçado com o grupo esses dias? Conta ☕" },
+    { name: "Mina", q: "Qual música você não consegue parar de ouvir hoje? 🎧" },
+    { name: "Duda", q: "Quando vai fazer live de madrugada com a gente? 🥺" }
+  ],
+  mafia: [
+    { name: "Informante", q: "Qual será o próximo passo contra a família rival? 🥃" },
+    { name: "Enzo", q: "Podemos confiar na nova aliança de Milão? 🔫" }
+  ],
+  sobrenatural: [
+    { name: "Oráculo", q: "Você vai proteger o segredo antes da lua cheia? 🌙" },
+    { name: "Astaroth", q: "O que você faria pela imortalidade? 🩸" }
+  ],
+  cod: [
+    { name: "Central 141", q: "Qual é o status da missão na zona de perigo? 💀" },
+    { name: "Gaz", q: "A equipe aguarda suas coordenadas para avançar. 🪖" }
+  ]
+};
+
+function translateBubble(btn) {
+  var ptText = btn.getAttribute('data-pt');
+  var wrapper = btn.parentElement;
+  var textEl = wrapper.querySelector('.fan-msg-text');
+  if (textEl && ptText) {
+    textEl.textContent = ptText;
     btn.textContent = "✓ Traduzido";
     btn.style.color = "#64748b";
   }
@@ -779,7 +823,8 @@ function translateFanBubble(btn, ptText) {
 function loadMoreFanBubbles() {
   var s = stories.find(function(x) { return x.id === currentStoryId; });
   if (!s) return;
-  var randomFan = fanBubblesPool[Math.floor(Math.random() * fanBubblesPool.length)];
+  var pool = fanPoolsByCategory[s.category] || fanPoolsByCategory.idol;
+  var randomFan = pool[Math.floor(Math.random() * pool.length)];
   s.specialChat.messages.push({
     sender: "fan",
     user: randomFan.user,
@@ -790,113 +835,6 @@ function loadMoreFanBubbles() {
   });
   renderSpecialChat();
 }
-
-var origSwitchSB = switchSBTab;
-switchSBTab = function(tab) {
-  origSwitchSB(tab);
-  var s = stories.find(function(x) { return x.id === currentStoryId; });
-  var isChat = (tab === 'chatroom');
-  document.getElementById('sb-chatroom-sub').classList.toggle('hidden', !isChat);
-  document.getElementById('sb-online-pill').classList.toggle('hidden', isChat);
-  document.getElementById('sb-dots-btn').classList.toggle('hidden', !isChat);
-
-  if (s && isChat) {
-    var firstName = s.chats.main.name.split(' ')[0];
-    document.getElementById('special-app-title').textContent = firstName + "'s Fan Chatroom ♡";
-  } else if (s) {
-    document.getElementById('special-app-title').textContent = s.specialAppTitle;
-  }
-};
-
-renderSpecialChat = function() {
-  var s = stories.find(function(x) { return x.id === currentStoryId; });
-  var sp = s.specialChat;
-  var box = document.getElementById('bubble-messages');
-  var rep = document.getElementById('bubble-replies');
-
-  // Fundo estilizado de palco/luzes suaves
-  var stageHost = ["images", "unsplash", "com"].join(".");
-  var stageUrl = "https://" + stageHost + "/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=600&q=85";
-  box.style.background = "linear-gradient(to bottom, rgba(233,213,255,0.82), rgba(216,180,254,0.88)), url('" + stageUrl + "') center / cover no-repeat";
-
-  // Preenche com mensagens iniciais dos fãs internacionais na primeira abertura
-  if (!sp.seeded) {
-    sp.seeded = true;
-    var firstName = s.chats.main.name.split(' ')[0];
-    sp.messages = fanBubblesPool.map(function(f) {
-      return {
-        sender: "fan",
-        user: f.user,
-        text: f.orig.replace("Baek", firstName),
-        pt: f.pt,
-        time: f.time,
-        color: f.color
-      };
-    });
-  }
-
-  box.innerHTML = '';
-  sp.messages.forEach(function(m) {
-    if (m.sender === 'fan') {
-      var row = document.createElement('div');
-      row.style.cssText = "display:flex; align-items:flex-start; gap:8px; margin-bottom:6px;";
-      row.innerHTML =
-        '<div style="width:30px; height:30px; border-radius:50%; background:' + (m.color || '#c084fc') + '; color:#fff; font-size:12px; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">' + m.user.charAt(0).toUpperCase() + '</div>' +
-        '<div style="max-width:75%;">' +
-          '<div style="font-size:11px; color:#475569; font-weight:600; margin-bottom:2px;">' + m.user + '</div>' +
-          '<div style="display:flex; align-items:flex-end; gap:5px;">' +
-            '<div style="background:#ffffff; color:#1e293b; padding:7px 11px; border-radius:4px 14px 14px 14px; font-size:13px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">' +
-              '<p style="margin:0;">' + m.text + '</p>' +
-            '</div>' +
-            '<span style="font-size:9px; color:#64748b;">' + (m.time || '15:29') + '</span>' +
-          '</div>' +
-          '<button onclick="translateFanBubble(this.previousElementSibling.querySelector(\'p\'), \'' + m.pt.replace(/'/g, "\\'") + '\'); this.textContent=\'✓ Traduzido\';" style="background:none; border:none; color:#7e22ce; font-size:11px; font-weight:600; padding:2px 0; cursor:pointer;">🌐 Traduzir</button>' +
-        '</div>';
-      box.appendChild(row);
-    } else {
-      var d = document.createElement('div');
-      d.className = 'msg ' + m.sender;
-      d.style.background = (m.sender === 'sent') ? '#9333ea' : '#ffffff';
-      d.style.color = (m.sender === 'sent') ? '#ffffff' : '#1e293b';
-      d.textContent = m.text;
-      box.appendChild(d);
-    }
-  });
-  box.scrollTop = box.scrollHeight;
-
-  rep.innerHTML = '';
-  sp.options.forEach(function(o) {
-    var b = document.createElement('button');
-    b.textContent = o.text;
-    b.onclick = function() { sendBubbleText(o.text, o.love, o.reply); };
-    rep.appendChild(b);
-  });
-};
-var fanBubblesPool = [
-  { user: "萌萌", orig: "人呢?? 🥺", pt: "Cadê você?? 🥺", time: "15:03", color: "#f472b6" },
-  { user: "서아", orig: "버블 방 너무 조용해요~", pt: "A sala do Bubble está tão quietinha~", time: "15:05", color: "#a855f7" },
-  { user: "lucas", orig: "noticias por favor", pt: "Notícias por favor!", time: "15:09", color: "#38bdf8" },
-  { user: "Bam", orig: "คัมแบ็คเมื่อไหร่ 🎵", pt: "Quando vai ser o comeback? 🎵", time: "15:16", color: "#fbbf24" },
-  { user: "Sky", orig: "It's raining so much outside", pt: "Está chovendo muito lá fora", time: "15:18", color: "#34d399" },
-  { user: "鹿鹿", orig: "好想你啊😭", pt: "Estou com tanta saudade de você 😭", time: "15:27", color: "#fb7185" },
-  { user: "Pixie", orig: "listening to your album on repeat T_T", pt: "Ouvindo seu álbum no repeat T_T", time: "15:29", color: "#c084fc" }
-];
-
-function loadMoreFanBubbles() {
-  var s = stories.find(function(x) { return x.id === currentStoryId; });
-  if (!s) return;
-  var randomFan = fanBubblesPool[Math.floor(Math.random() * fanBubblesPool.length)];
-  s.specialChat.messages.push({
-    sender: "fan",
-    user: randomFan.user,
-    text: randomFan.orig,
-    pt: randomFan.pt,
-    time: "Agora",
-    color: randomFan.color
-  });
-  renderSpecialChat();
-}
-
 var origSwitchSB = switchSBTab;
 switchSBTab = function(tab) {
   origSwitchSB(tab);
@@ -926,24 +864,38 @@ renderSpecialChat = function() {
 
   if (!sp.seeded) {
     sp.seeded = true;
-    var firstName = s.chats.main.name.split(' ')[0];
-    sp.messages = fanBubblesPool.map(function(f) {
+    var pool = (fanPoolsByCategory[s.category] || fanPoolsByCategory.idol).slice();
+    pool.sort(function() { return 0.5 - Math.random(); });
+    var chosenFans = pool.slice(0, 4);
+    var times = ["15:03", "15:09", "15:18", "15:29"];
+
+    sp.messages = chosenFans.map(function(f, idx) {
       return {
         sender: "fan",
         user: f.user,
-        text: f.orig.replace("Baek", firstName),
+        text: f.orig,
         pt: f.pt,
-        time: f.time,
+        time: times[idx] || "15:30",
         color: f.color
       };
     });
+
+    var qPool = fanQuestionsByCategory[s.category] || fanQuestionsByCategory.idol;
+    var chosenQ = qPool[Math.floor(Math.random() * qPool.length)];
+    var qBox = document.getElementById('sb-fan-question-box');
+    if (qBox) {
+      qBox.classList.remove('hidden');
+      qBox.querySelector('strong').textContent = chosenQ.name;
+      document.getElementById('sb-fan-q-text').textContent = chosenQ.q;
+    }
   }
 
   box.innerHTML = '';
   sp.messages.forEach(function(m) {
-       if (m.sender === 'fan') {
+    if (m.sender === 'fan') {
       var row = document.createElement('div');
       row.style.cssText = "display:flex; align-items:flex-start; gap:8px; margin-bottom:6px;";
+      var safePt = (m.pt || m.text).replace(/"/g, '&quot;');
       row.innerHTML =
         '<div style="width:30px; height:30px; border-radius:50%; background:' + (m.color || '#c084fc') + '; color:#fff; font-size:12px; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">' + m.user.charAt(0).toUpperCase() + '</div>' +
         '<div style="max-width:76%;">' +
@@ -954,17 +906,8 @@ renderSpecialChat = function() {
             '</div>' +
             '<span style="font-size:9px; color:#64748b;">' + (m.time || '15:29') + '</span>' +
           '</div>' +
-          '<button class="btn-translate-fan" style="background:none; border:none; color:#7e22ce; font-size:11px; font-weight:600; padding:2px 0; cursor:pointer;">🌐 Traduzir</button>' +
+          '<button data-pt="' + safePt + '" onclick="translateBubble(this)" style="background:none; border:none; color:#7e22ce; font-size:11px; font-weight:600; padding:2px 0; cursor:pointer;">🌐 Traduzir</button>' +
         '</div>';
-
-      var trBtn = row.querySelector('.btn-translate-fan');
-      var msgSpan = row.querySelector('.fan-msg-text');
-      trBtn.onclick = function() {
-        msgSpan.textContent = m.pt;
-        trBtn.textContent = '✓ Traduzido';
-        trBtn.style.color = '#64748b';
-      };
-
       box.appendChild(row);
     } else {
       var d = document.createElement('div');
@@ -985,6 +928,7 @@ renderSpecialChat = function() {
     rep.appendChild(b);
   });
 };
+
 
 renderHub();
 (function enableLockSwipe() {
