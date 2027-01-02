@@ -1119,6 +1119,37 @@ sendBubbleText = function(txt, love, fixedReply) {
     })(i);
   }
 };
+// Sobrescreve o botão enviar (➤) e o Enter do StarBubble para os fãs responderem com seus nomes
+sendBubbleMessage = function() {
+  var inp = document.getElementById('bubble-input');
+  var txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  sendBubbleText(txt);
+};
+
+// Atualiza as pílulas de resposta rápida para falas de ídolo com os fãs (sem frases românticas fora de contexto)
+var origRenderSpecial = renderSpecialChat;
+renderSpecialChat = function() {
+  var s = stories.find(function(x) { return x.id === currentStoryId; });
+  if (s && s.specialChat) {
+    s.specialChat.options = [
+      { text: "Oi amores! Como vocês estão hoje? ♡", love: 5, reply: "" },
+      { text: "Tô no estúdio preparando novidade pra vocês 🎵✨", love: 5, reply: "" },
+      { text: "Já comeram hoje? Não fiquem sem comer! 🍱💜", love: 5, reply: "" },
+      { text: "Obrigado por sempre me apoiarem, amo vocês! 🥺❤️", love: 5, reply: "" }
+    ];
+  }
+  origRenderSpecial();
+
+  // Esconde o botão "Traduzir" apenas nas mensagens que já estão em português
+  document.querySelectorAll('#bubble-messages .btn-translate-fan, #bubble-messages button[data-pt]').forEach(function(btn) {
+    var span = btn.parentElement.querySelector('.fan-msg-text');
+    if (span && span.textContent === btn.getAttribute('data-pt')) {
+      btn.style.display = 'none';
+    }
+  });
+};
 
 renderHub();
 (function enableLockSwipe() {
