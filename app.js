@@ -2790,3 +2790,25 @@ generateMoreForYouPosts = function(count, partnerName) {
   }
   return batch;
 };
+// === CLIQUE DIRETO PARA ABRIR QUALQUER PERFIL NO 𝕏 ===
+document.addEventListener('click', function(e) {
+  // 1. Se clicou na sua foto no topo do 𝕏 -> abre o Seu Perfil
+  if (e.target && e.target.id === 'x-my-avatar') {
+    e.stopPropagation();
+    if (typeof openMyXProfile === 'function') openMyXProfile();
+    return;
+  }
+
+  // 2. Se clicou na foto redonda ou no nome em negrito dentro do Feed do 𝕏
+  var feedCard = e.target.closest('#xtrends-feed > div');
+  if (feedCard && (e.target.tagName === 'IMG' || e.target.tagName === 'STRONG' || (e.target.parentElement === feedCard && e.target.textContent.trim().length === 1))) {
+    e.stopPropagation();
+    var s = stories.find(function(x) { return x.id === currentStoryId; });
+    var feed = document.getElementById('xtrends-feed');
+    var idx = Array.from(feed.children).indexOf(feedCard);
+    var t = s && s.tweets && s.tweets[idx];
+    if (t && typeof openXUserProfile === 'function') {
+      openXUserProfile(t.author, t.handle, t.color || '#1d9bf0', !!t.isCeleb, t.bio, t.followers);
+    }
+  }
+}, true);
