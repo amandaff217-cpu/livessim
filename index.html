@@ -619,7 +619,7 @@
       </div>
     </div>
 
-    <!-- PERFIL DO USUÁRIO / MEU PERFIL NO 𝕏 (ÍCONES MONOCROMÁTICOS OFICIAIS) -->
+      <!-- PERFIL DO USUÁRIO / MEU PERFIL NO 𝕏 (ÍCONES LIMPOS + GALERIA INTERNA) -->
     <div id="x-profile-view" class="hidden" style="position:absolute; inset:0; background:#ffffff; z-index:94; display:flex; flex-direction:column; color:#0f172a;">
       <div style="flex:1; overflow-y:auto; position:relative;">
         <div id="xp-banner" style="height:125px; background:#cfd9de; position:relative; display:flex; align-items:center; justify-content:center; background-size:cover; background-position:center;">
@@ -629,10 +629,9 @@
           <button onclick="alert('Pesquisar posts deste perfil')" style="position:absolute; top:12px; right:14px; width:32px; height:32px; border-radius:50%; background:rgba(15,23,42,0.65); color:#fff; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
           </button>
-          <label id="xp-banner-cam" style="width:40px; height:40px; border-radius:50%; background:rgba(15,23,42,0.45); display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Alterar Capa">
+          <button id="xp-banner-cam" onclick="openXInGamePicker('banner')" style="width:40px; height:40px; border-radius:50%; background:rgba(15,23,42,0.45); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Escolher Capa do Jogo">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <input type="file" accept="image/*" hidden onchange="changeMyXBanner(event)" />
-          </label>
+          </button>
         </div>
 
         <div style="padding:0 16px 12px;">
@@ -653,7 +652,7 @@
           <div id="xp-handle" style="font-size:13px; color:#536471; margin-bottom:8px;">@voce</div>
           <p id="xp-bio" style="font-size:13px; color:#0f172a; line-height:1.4; margin:0 0 8px;"></p>
 
-          <div style="display:flex; align-items:center; gap:5px; font-size:12.5px; color:#536471; margin-bottom:8px; cursor:pointer;" onclick="alert('Conta criada em Novembro de 2026')">
+          <div style="display:flex; align-items:center; gap:5px; font-size:12.5px; color:#536471; margin-bottom:8px;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#536471" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             <span>Joined November 2026 ›</span>
           </div>
@@ -708,6 +707,16 @@
       </nav>
     </div>
 
+    <!-- GALERIA INTERNA DO JOGO PARA FOTO E CAPA (SEM ABRIR PASTAS DO PC) -->
+        <div id="x-ingame-picker" class="hidden" style="position:absolute; inset:0; background:rgba(15,23,42,0.85); z-index:99; display:flex; align-items:center; justify-content:center; padding:16px;">
+      <div style="background:#ffffff; width:100%; max-height:82%; border-radius:18px; padding:14px; display:flex; flex-direction:column; color:#0f172a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong id="x-picker-title" style="font-size:15px;">Escolher Foto do Perfil</strong>
+          <button onclick="document.getElementById('x-ingame-picker').classList.add('hidden')" style="background:none; border:none; font-size:18px; color:#536471; cursor:pointer;">✕</button>
+        </div>
+        <div id="x-picker-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; overflow-y:auto;"></div>
+      </div>
+    </div>
 
 
 
@@ -793,6 +802,6 @@
       <div class="ios-home-bar"></div>
     </div>
   </div>
- <script src="app.js?v=80000"></script>
+ <script src="app.js?v=86000"></script>
 </body>
 </html>
